@@ -1,0 +1,509 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Prime-Grid Cauchy-Hermite Minimax Tapers, Odd-Prime Locality, and Depth-Adaptive Nonuniform Packing for Boolean Tensor Contraction},
+  pdfauthor={Cristian Bulgaru},
+  pdfcreator={LaTeX},
+  pdfproducer={pdfTeX}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calK}{\mathcal{K}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calL}{\mathcal{L}}
+
+\title{Prime-Grid Cauchy--Hermite Minimax Tapers, Odd-Prime Locality, and Depth-Adaptive Nonuniform Packing for Boolean Tensor Contraction}
+
+\author{Cristian Bulgaru}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The recent subexponential contraction theorem for Boolean tensor networks (OpenAI, October 2026) contracts an $M$-wire bipartite network in deterministic time $2^{O(M/\sqrt{\log_2 M})}$ via a $2$-adic Cauchy deformation and tapered Hermite recovery. Vandebroek (November 2026) made the contraction exponent explicit using a finite Newton-difference mode basis, obtaining $(C_\delta + 1 + o(1))M/\sqrt{\log_2 s}$ with $C_0 + 1 \approx 66.52$ for bounded degree and $C_{0.90} + 1 \approx 223.62$ for degree $\Delta \le s^{0.90}$. Assuming the contraction framework of those manuscripts, we prove four structural and quantitative results:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Prime-grid $q$-adic minimax taper (Theorem~\ref{thm:minimax-taper}).} For every prime $q \ge 2$ and nonsingular active-shell grid, the normalized $q$-adic valuation-loss matrix $A^{(q)}$ is an upper-triangular $M$-matrix, so the real relaxation admits the unique globally minimax optimal taper $x^* = \kappa^*_q (A^{(q)})^{-1}\1$, with infinite-grid generating function $Z_q(x) = \frac{(q-1)^2(q-x)^2}{q(1-x)^2(q^2-x)}$, uniform limits $C_{\mathrm{shell}}(q) = \frac{q(q+1)}{(q-1)^3}$ and $C_{\mathrm{slot}}(q) = \frac{2(q+1)}{(q-1)^2}$, exact finite-grid intercept $d(q) = \frac{q}{q^2-1} + \sum_{k \ge 0} \delta_k y_k$ ($d(2) \approx 9.292213898246$), and interval-certified binary Dedekind-eta saddle threshold $u = 83$ ($W_u < 2$ for all $1 \le u \le 82$, $W_{83} > 2$).
+  \item \textbf{Odd-prime locality classification (Theorem~\ref{thm:odd-prime}).} Fixed-group packets with $k$ live digits admit a crossing diagonal if and only if $k = 2$ ($K_{k,k}\setminus I_k$ obstruction). Sparse two-digit slots on doubled $q$-adic grids lose $O(1/u)$ decay uniformly ($T_* \ge \frac{q-2}{2q}$). Constructive cyclic-word leading-unit groupings restore full $q^a$ capacity and strict $r$-child contraction for every odd prime $q \ge 3$, yet within that balanced cyclic-word root Hardy--Ramanujan model, binary $q = 2$ strictly dominates every odd prime: $J_q(r) > J_2(r)$ for all odd primes $q \ge 3$ and all $r \ge 3$.
+  \item \textbf{Depth-adaptive nonuniform packing (Theorems~\ref{thm:contraction-constants}--\ref{thm:finite-3sat}).} Combining nonuniform orientation-class packing ($A_2(r)=2r^2-r$, $B_2(r)=r^2+r$) under a joint variance potential, uniform-mass crossing fraction $(r-1)/r$ (up to additive packing error), depth-adaptive group counts $r_d$ with H\"older-optimal tail scheduling, and leaf cutoff $H = \lceil s/\lambda\rceil$ (eliminating the $+1$ leaf constant) cuts Vandebroek's contraction constants nearly in half: bounded degree drops from $66.52$ to \textbf{$33.97$} ($34.31$ at explicit $0.98$ margin), and $\Delta \le s^\delta$ ($\delta \in [0.25, 1)$) drops to $K_{\mathrm{opt}}/\sqrt{1-\delta}$ with $K_{\mathrm{opt}} \le 33.41$ vs.\ $62.97$ (e.g.\ $\delta=0.90$: $223.62 \to \mathbf{105.66}$, or $118.19$ at $0.98$ margin). A whole-cell interval-enclosed finite-size certificate (incorporating repaired bipartite group degree $\Delta_0 \le 6g^3+g$, outer $(1+\eta_N)$ placement, explicit branching bits, and an all-sizes analytic tail bound) lowers the $\#\text{3-SAT}$ density-$4.27$ exponential-factor threshold from $\log_2 n \ge 2.45\times 10^5$ to \textbf{$\log_2 n \ge 8.2\times 10^4$}.
+  \item \textbf{Color-preserving trivalent wire bound and crossover estimates (Theorem~\ref{thm:trivalent-wires}).} Splitting a color-$A$ equality vertex of arity $d \ge 3$ into a bipartite tree of maximum degree $3$ requires exactly $b_d = d - 3 + \1_{3\nmid d}$ added internal wires. We record the resulting leading-term crossover updates for prime-field ECDLP and note the effect on the contraction subroutine used in subexponential $\mathrm{NTIME}$ simulation.
+\end{enumerate}
+Core discrete and algebraic subclaims (13 theorems) are machine-checked in standalone Lean~4 (\texttt{anc/PrimeGridCauchyHermite.lean}, zero \texttt{sorry}), and all numerical bounds and interval enclosures are certified in 50-digit interval arithmetic (\texttt{anc/verify\_all.py}).
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+OpenAI~\cite{OpenAI26} and Anthropic~\cite{Anthropic26} recently obtained deterministic and randomized $2^{O(n/\sqrt{\log n})}$ algorithms for fixed-density $k$-SAT and $\#k$-SAT (and $2^{O(n\log\log n/\sqrt{\log n})}$ for unrestricted clause density), refuting the Exponential Time Hypothesis~\cite{IPZ01}. Shortly thereafter, the Boolean tensor network (BTN) contraction engine of~\cite{OpenAI26} was applied to subexponential prime-field elliptic-curve discrete logarithms (ECDLP)~\cite{Bochum26,Kaarelson26,LZR26} and, via a segmented Cook--Levin transfer theorem of Strassle and Subercaseaux~\cite{SS26}, to deterministic simulation $\mathrm{NTIME}[t] \subseteq \mathrm{DTIME}[2^{O(t/\sqrt{\log t})}]$. In parallel, Majdoddin~\cite{Majdoddin26} analyzed the signed-network-sum framework of~\cite{Anthropic26}, and Vandebroek~\cite{Vandebroek26} made every constant in the Cauchy--Hermite contraction theorem of~\cite{OpenAI26} explicit, introducing a finite Newton-difference mode basis that reduces the leading exponent constant from roughly $19{,}530$ to $C_0 + 1 \approx 66.52$ (bounded degree) and $C_{0.90} + 1 \approx 223.62$ ($\Delta \le s^{0.90}$).
+
+As in~\cite{Vandebroek26}, we assume the natural-language contraction theorem of~\cite{OpenAI26} (Appendix~D, file \nolinkurl{quantitative-contraction.tex}, revised 25~October~2026) and the finite Newton-difference mode basis of~\cite[Theorem~1.2]{Vandebroek26} as stated, and examine two foundational questions:
+\begin{enumerate}[leftmargin=*]
+  \item \emph{Can the Hermite interpolation taper or the prime base $q = 2$ be improved?} Both~\cite{OpenAI26} and~\cite{Vandebroek26} employ a linear $2$-adic taper $q_t = h\max(0, u-i)$ without proving global optimality, and leave open whether an odd prime base $q \ge 3$ improves valuation loss or crossover scale.
+  \item \emph{How far can the explicit contraction constants $C_\delta$ and finite-size thresholds of~\cite{Vandebroek26} be tightened within the binary Cauchy--Hermite + Newton-mode architecture?}
+\end{enumerate}
+
+Our results give sharp answers to both questions. First, we establish exact $q$-adic minimax taper theory (Theorem~\ref{thm:minimax-taper}) and classify odd-prime packet locality across fixed-group, sparse doubled-grid, and balanced cyclic-word leading-unit constructions (Theorem~\ref{thm:odd-prime}): although $C_{\mathrm{shell}}(q) = q(q+1)/(q-1)^3$ shrinks as $O(1/q)$, every odd prime $q \ge 3$ fails fixed-group locality, loses $O(1/u)$ decay under sparse two-digit slots, and strictly loses to $q = 2$ in the equal-loss root Hardy--Ramanujan comparison for balanced cyclic-word leading-unit packets. Second, within the binary base $q = 2$, four refinements—nonuniform orientation-class packing under a joint variance potential, the uniform-mass crossing fraction $(r-1)/r$, depth-adaptive group counts $r_d$ with H\"older-optimal tail scheduling, and leaf cutoff $H = \lceil s/\lambda\rceil$—cut Vandebroek's constants nearly in half across every degree regime (Table~\ref{tab:headline}) and lower the explicit finite-size $\#\text{3-SAT}$ density-$4.27$ threshold nearly threefold in $\log_2 n$.
+
+\begin{table}[t]
+\centering
+\caption{Asymptotic total contraction exponent constants $C_{\mathrm{total}}$ (including leaf cost) in $(s+\calL)^{O(1)} 2^{C_{\mathrm{total}} M/\sqrt{\log_2 s} + o(s/\sqrt{\log_2 s})}$ (for $s = M$, $(C_{\mathrm{total}}+o(1))M/\sqrt{\log_2 M}$). All new upper bounds are certified inside 50-digit \texttt{mpmath.iv} interval arithmetic (\texttt{anc/verify\_all.py}).}
+\label{tab:headline}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Degree regime & OpenAI~\cite{OpenAI26} & Vandebroek~\cite{Vandebroek26} & Ours ($\mu=.98$) & Ours ($\mu=1$) & Drop \\
+\midrule
+Bounded ($\Delta = O(1)$) & $\approx 19{,}530$ & $66.52$ ($65.52+1$) & $\mathbf{34.31}$ & $\mathbf{33.97}$ & $-48.9\%$ \\
+$\Delta \le s^{0.51}$ & --- & $92.85$ ($91.85+1$) & $\mathbf{48.73}$ & $\mathbf{47.72}$ & $-48.6\%$ \\
+$\Delta \le s^{0.76}$ & --- & $135.24$ ($134.24+1$) & $\mathbf{71.22}$ & $\mathbf{68.19}$ & $-49.6\%$ \\
+$\Delta \le s^{0.90}$ & $\approx 19{,}530$ & $223.62$ ($222.62+1$) & $\mathbf{118.19}$ & $\mathbf{105.66}$ & $-52.8\%$ \\
+Universal $K$ ($\delta \in [.25,\mu)$) & --- & $62.97$ (excl.\ $+1$) & $\mathbf{33.41}$ & $\mathbf{33.41}$ & $-47.0\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Prime-Grid \texorpdfstring{$q$}{q}-Adic Minimax Tapers}
+\label{sec:minimax}
+
+Let $q \ge 2$ be prime, let $a \ge 1$ and $1 \le c \le q$ be integers, and let $S \subset \Z$ be any grid of $N = c q^a$ consecutive integers containing $0$ (e.g.\ $S = [-q^a, q^a-1]$ for $c=2$, or $S = [0, q^a-1]$ for $c=1$). Partition $S \setminus \{0\}$ into $q$-adic valuation shells $S_i = \{t \in S\setminus\{0\} : v_q(t) = i\}$ of cardinalities
+\[
+ D_i = c(q-1)q^{a-i-1} \quad (0 \le i < a), \qquad D_a = c - 1.
+\]
+Assign uniform multiplicity $m_i$ to all $t \in S_i$ on active shells $0 \le i < u \le a$, and $m_i = 0$ for $i \ge u$. In the tapered Hermite recovery lemma (\cite[Appendix~D, \texttt{lem:tapered-hermite}]{OpenAI26}), recovering a polynomial $F$ of degree at most $M(N-1)$ requires total multiplicity $\sum_{i<u} D_i m_i \ge M(N-1)+1$, while the Hermite basis factor $E_t(T) = \prod_{s \in S\setminus\{0,t\}} ((T-s)/(t-s))^{m_{v_q(s)}}$ at $t \in S_i$ suffers $q$-adic valuation loss
+\begin{equation}\label{eq:qadic-loss}
+ B_i \coloneqq -v_q(E_t(0)) = \sum_{j=1}^{a-i} j D_{i+j}(m_i - m_{i+j}).
+\end{equation}
+Indeed, nonzero differences in $S$ have absolute value strictly below $q^{a+1}$ and valuation at most $a$, and the counts of multiples of $q^j$ ($j \le a$) in $S$ are translation-invariant; hence points with $v_q(s) < i$ contribute zero, and for each $1 \le j \le a-i$ translation by $t$ matches the $D_{i+j}$ points having $v_q(s) = i+j$ against $D_{i+j}$ points having $v_q(t-s) = i+j$ and $v_q(s) = i$.
+
+In the real relaxation $x_i = m_i / M \in \R_{\ge 0}$, define shell weights $w_i = D_i / D_0 = q^{-i}$ ($0 \le i < u$) and normalized shell loss $\ell_i = B_i / (M D_i) = (A^{(q)} x)_i$, where $A^{(q)} \in \Q^{u \times u}$ is the upper-triangular matrix
+\begin{equation}\label{eq:Aq-matrix}
+ A^{(q)}_{i,i} = \sum_{j=1}^{a-i} j \frac{D_{i+j}}{D_i}, \qquad
+ A^{(q)}_{i, i+j} = -j \frac{D_{i+j}}{D_i} \quad (1 \le j < u-i), \qquad
+ A^{(q)}_{i,k} = 0 \quad (k < i).
+\end{equation}
+Let $B_0(a,M) = \frac{M(c q^a - 1)+1}{M c(q-1)q^{a-1}}$ be the finite degree-certificate budget, with asymptotic limit $B_0 = \frac{q}{q-1}$. We also define the \emph{slot-normalized} loss at $c = 2$ by dividing $B_i$ by $M q^{a-i}$ (matching OpenAI/Vandebroek's $D_t = 2^{a-i}$ at $q = 2$): since $D_i = 2(q-1)q^{a-i-1} = \frac{2(q-1)}{q} q^{a-i}$, we have $\ell_i^{\mathrm{slot}} \coloneqq \frac{B_i}{M q^{a-i}} = \frac{2(q-1)}{q}\ell_i$.
+
+\begin{theorem}[Prime-grid $q$-adic minimax taper]\label{thm:minimax-taper}
+Let $q \ge 2$ be prime, $1 \le c \le q$, and $1 \le u \le a$.
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Singular endpoint.} If $c = 1$ and $a = u$, then $D_a = 0$, the last row of $A^{(q)}$ is identically zero, and constant multiplicities $m_i \equiv m_*$ achieve exact zero valuation loss $B_i = 0$ on every active shell.
+  \item \textbf{Global minimax optimality (real relaxation).} Whenever a nonzero shell lies above $u-1$ ($c \ge 2$ and $a \ge u$, or $c = 1$ and $a \ge u+1$), $A^{(q)}$ is a nonsingular upper-triangular $M$-matrix with $(A^{(q)})^{-1} \ge 0$ entrywise. Among all $x \in \R_{\ge 0}^u$ satisfying $w^\top x \ge B$ (where $B = B_0$, or $B = B_0(a,M)$ for the finite degree certificate), the unique taper minimizing $\max_{0 \le i < u} (A^{(q)} x)_i$ is
+  \[
+   x^* = \kappa^*_q (A^{(q)})^{-1} \1, \qquad \kappa^*_q(u,a,c) = \frac{B}{w^\top (A^{(q)})^{-1}\1}.
+  \]
+  \item \textbf{Infinite-grid generating function and exact finite-grid intercept.} In the infinite-grid limit ($a - u \to \infty$), the reversed inverse solution $z_k = ((A^{(q)}_\infty)^{-1}\1)_{u-1-k}$ ($k \ge 0$) has ordinary generating function
+  \begin{equation}\label{eq:Zq-gf}
+   Z_q(x) = \sum_{k=0}^\infty z_k x^k = \frac{(q-1)^2(q-x)^2}{q(1-x)^2(q^2-x)}.
+  \end{equation}
+  For $c = 2$ and $a = u$, the reversed finite-grid inverse entries $y_k \coloneqq ((A^{(q)})^{-1}\1)_{u-1-k}$ form a single sequence independent of $u$, satisfying the recurrence $(\lambda_q - \delta_k)y_k = 1 + \sum_{j=1}^k j q^{-j} y_{k-j}$ with $\lambda_q = \frac{q}{(q-1)^2}$ and $\delta_k = q^{-k}(\frac{k+1}{2(q-1)} + \frac{1}{(q-1)^2})$. Consequently,
+  \begin{equation}\label{eq:Cshell-Cslot}
+   C_{\mathrm{shell}}(q) \coloneqq \lim_{u \to \infty} u\,\kappa^*_q(u,u,2) = \frac{q(q+1)}{(q-1)^3}, \qquad
+   C_{\mathrm{slot}}(q) \coloneqq \frac{2(q-1)}{q}\,C_{\mathrm{shell}}(q) = \frac{2(q+1)}{(q-1)^2},
+  \end{equation}
+  and the exact finite-grid expansion is
+  \begin{equation}\label{eq:finite-intercept}
+   \frac{C_{\mathrm{shell}}(q)}{\kappa^*_q(u,u,2)} = u + d(q) + O(u^2 q^{-u}), \qquad
+   d(q) = \frac{q}{q^2-1} + \sum_{k=0}^\infty \delta_k y_k,
+  \end{equation}
+  where $d(2) \in [9.292213898245982, 9.292213898245984]$.
+  \item \textbf{Exact binary Dedekind-eta saddle threshold.} For $F(\theta) = \sum_{j \ge 1} -\ln(1 - e^{-j\theta})$, define the colored-partition saddle rate $H(\gamma, \beta) \coloneqq \inf_{\theta > 0}(\theta\beta + \gamma F(\theta))/\ln 2$, attained at the unique $\theta > 0$ solving $-F'(\theta) = \beta/\gamma$. In the balanced $3$-group binary root saddle-rate model ($q = 2$, $c = 2$, $a = u$, crossing density $s = 4/3$, shell cap $h_i$ defined by $H(s/D_i, D_i h_i) = 1$, i.e.\ $h_i = s(-F'(\theta_i))/D_i^2$ where $\theta_i(-F'(\theta_i)) + F(\theta_i) = (D_i/s)\ln 2$), the feasibility functional $W_u = w^\top (A^{(2)})^{-1} h$ satisfies $W_u < 2$ for every $1 \le u \le 82$ ($W_{82} \le 1.995674004006718$) and $W_{83} \ge 2.013929029527238 > 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) When $c = 1$ and $a = u$, $D_a = 0$, so $A^{(q)}_{u-1,u-1} = 0$ and $m_i \equiv m_*$ gives $B_i = 0$ in~\eqref{eq:qadic-loss}.
+
+(2) When $D_a > 0$ or $a > u$, every active row has $A^{(q)}_{i,i} > 0$ and $A^{(q)}_{i,j} \le 0$ for $j > i$. Backward induction on $u - 1 - i$ proves $A^{(q)} v \ge 0 \implies v \ge 0$, so $(A^{(q)})^{-1} \ge 0$ entrywise (the integer comparison core is machine-checked in \nolinkurl{anc/PrimeGridCauchyHermite.lean}, \nolinkurl{upper_tri_m_matrix_nonneg} and \nolinkurl{upper_tri_m_matrix_minimax}). If any $x \ge 0$ satisfies $A^{(q)} x \le \kappa \1$, then $A^{(q)}(\kappa (A^{(q)})^{-1}\1 - x) \ge 0$ implies $x \le \kappa (A^{(q)})^{-1}\1$, so $B_0 \le w^\top x \le (\kappa/\kappa^*_q) B_0$ with equality iff $x = x^*$ (since $w_i = q^{-i} > 0$).
+
+(3) On the infinite grid ($D_{i+j}/D_i = q^{-j}$), $A^{(q)}_{i,i} = \sum_{j \ge 1} j q^{-j} = \lambda_q = \frac{q}{(q-1)^2}$, and $\lambda_q z_k - \sum_{j=1}^k j q^{-j} z_{k-j} = 1$. Multiplying by $x^k$ and summing over $k \ge 0$ yields
+\[
+ \left(\frac{q}{(q-1)^2} - \frac{qx}{(q-x)^2}\right) Z_q(x) = \frac{1}{1-x},
+\]
+and simplifying $\frac{q}{(q-1)^2} - \frac{qx}{(q-x)^2} = \frac{q(1-x)(q^2-x)}{(q-1)^2(q-x)^2}$ establishes~\eqref{eq:Zq-gf}.
+
+On the finite grid $c = 2, a = u$, $D_i = 2(q-1)q^k$ where $k = u - 1 - i \ge 0$ and $D_u = 1$, so the matrix coefficients in row $i$ depend solely on $k$: the off-diagonal terms are $-j q^{-j}$ ($1 \le j \le k$) and the diagonal is
+\[
+ \sum_{j=1}^k j q^{-j} + \frac{k+1}{2(q-1)q^k} = \lambda_q - \delta_k, \qquad
+ \delta_k = \sum_{j=k+1}^\infty j q^{-j} - \frac{k+1}{2(q-1)q^k} = q^{-k}\left(\frac{k+1}{2(q-1)} + \frac{1}{(q-1)^2}\right).
+\]
+Thus $y_k$ is independent of $u$ and satisfies $\lambda_q y_k - \sum_{j=1}^k j q^{-j} y_{k-j} = 1 + e_k$ with $e_k \coloneqq \delta_k y_k$. By induction on $k$, there exists an explicit constant $C_y(q) > 0$ such that $0 < y_k \le C_y(q)(k+1)$ for all $k \ge 0$: indeed, for $k \ge K_0(q)$ where $r_{2,k} + (k+1)\delta_k \le \frac{1}{2} C_{\mathrm{shell}}(q)$ (with $r_{2,k} = \sum_{j>k} j^2 q^{-j}$), substituting $y_j \le C_y (j+1)$ ($j < k$) into the recurrence gives
+\[
+ (\lambda_q - \delta_k) C_y(k+1) - \sum_{j=1}^k j q^{-j} C_y(k-j+1) \ge C_y\bigl(C_{\mathrm{shell}}(q) - r_{2,k} - (k+1)\delta_k\bigr) \ge \frac{C_y}{2} C_{\mathrm{shell}}(q) \ge 1
+\]
+whenever $C_y \ge \max(\max_{j<K_0} y_j/(j+1), 2/C_{\mathrm{shell}}(q))$. Hence $e_k = O(k^2 q^{-k})$, so $E_q(x) = \sum_{k \ge 0} e_k x^k$ is analytic on $|x| < q$, and the generating function $Y_q(x) = \sum_{k \ge 0} y_k x^k$ satisfies the exact identity
+\[
+ Y_q(x) = Z_q(x)\bigl(1 + (1-x) E_q(x)\bigr).
+\]
+Now $w^\top y = \sum_{k=0}^{u-1} q^{-(u-1-k)} y_k = [x^{u-1}] \frac{Y_q(x)}{1 - x/q}$. Write
+\[
+ \frac{Z_q(x)}{1 - x/q} = \frac{(q-1)^2(q-x)}{(1-x)^2(q^2-x)}
+ = \frac{\alpha_q}{(1-x)^2} + \frac{\beta_q}{1-x} + \frac{\gamma_q}{q^2-x},
+\]
+where $\alpha_q = \frac{(q-1)^2}{q+1}$ and $\frac{\beta_q}{\alpha_q} = \frac{q}{q^2-1}$ (checked directly from the derivative at $x=1$: $\frac{d}{dx}\frac{q-x}{q^2-x}\big|_{x=1} = \frac{-q^2+q}{(q^2-1)^2} = \frac{-q}{(q^2-1)(q+1)}$, giving $\beta_q/\alpha_q = \frac{q}{q^2-1} - 1 + 1$; explicitly $[x^{u-1}]\bigl(\frac{\alpha_q}{(1-x)^2} + \frac{\beta_q}{1-x}\bigr) = \alpha_q(u + \frac{q}{q^2-1})$). Meanwhile,
+\[
+ \frac{Z_q(x)(1-x)E_q(x)}{1 - x/q} = \frac{\alpha_q E_q(1)}{1-x} + \frac{R_q(x)}{1-x/q},
+\]
+where the analytic remainder has Taylor coefficients $O(u^2 q^{-u})$ because $e_k = O(k^2 q^{-k})$ and $q^2 > q$. Dividing $C_{\mathrm{shell}}(q)/\kappa^*_q(u,u,2) = \frac{C_{\mathrm{shell}}(q)}{B_0} w^\top y = \frac{1}{\alpha_q} w^\top y$ gives~\eqref{eq:Cshell-Cslot} and~\eqref{eq:finite-intercept}. Truncating $\sum_{k \ge 0} \delta_k y_k$ at $K = 90$ and bounding $\sum_{k \ge 90} \delta_k y_k \le C_y(q)\sum_{k \ge 90} (k+1)\delta_k$ in 50-digit \texttt{mpmath.iv} certifies $d(q)$ for every prime in Table~\ref{tab:qadic}.
+
+(4) For $q = 2$, $c = 2$, $a = u$, $D_k = 2^{k+1}$ depends only on $k = u - 1 - i$. For each $1 \le u \le 83$, \texttt{anc/verify\_all.py} encloses $F(\theta) = \sum_{j \ge 1} -\ln(1 - e^{-j\theta})$ and $-F'(\theta) = \sum_{j \ge 1} j/(e^{j\theta}-1)$ with explicit analytic series tail bounds and the Dedekind-eta modular identity, strictly brackets the unique monotone root of $g(\theta) = \theta(-F'(\theta)) + F(\theta) = (D_k/s)\ln 2$ in 50-digit \texttt{mpmath.iv}, and propagates the interval enclosures through the exact triangular recurrence for $W_u$. This certifies $W_u < 2$ for every $1 \le u \le 82$ and $W_{83} > 2$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact $q$-adic minimax constants (Theorem~\ref{thm:minimax-taper}), $K_{q,q}\setminus I_q$ crossing orientations, sparse-slot floor $\frac{q-2}{2q}$, and balanced cyclic-word root prices $J_q(3)$ (Theorem~\ref{thm:odd-prime}).}
+\label{tab:qadic}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Prime $q$ & $C_{\mathrm{shell}}(q)$ & $C_{\mathrm{slot}}(q)$ & Certified $d(q)$ & $K_{q,q}\setminus I_q$ & Sparse floor & $J_q(3)$ \\
+\midrule
+$2$  & $6$        & $6$     & $9.292213898246$ & $\mathbf{2}$ & ---    & $\mathbf{15.6276}$ \\
+$3$  & $3/2$      & $2$     & $4.637828573690$ & $0$          & $1/6$  & $20.7627$ ($1.33\times$) \\
+$5$  & $15/32$    & $3/4$   & $2.670652980660$ & $0$          & $3/10$ & $30.7920$ ($1.97\times$) \\
+$7$  & $7/27$     & $4/9$   & $2.077904761751$ & $0$          & $5/14$ & $39.4491$ ($2.52\times$) \\
+$11$ & $33/250$   & $6/25$  & $1.628727246955$ & $0$          & $9/22$ & $54.2036$ ($3.47\times$) \\
+$13$ & $91/864$   & $7/36$  & $1.520079414372$ & $0$          & $11/26$ & $61.0725$ ($3.91\times$) \\
+$17$ & $153/2048$ & $9/64$  & $1.386390642409$ & $0$          & $15/34$ & $74.0840$ ($4.74\times$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Odd-Prime Packet Locality Classification}
+\label{sec:odd-prime}
+
+Because $C_{\mathrm{shell}}(q) = q(q+1)/(q-1)^3$ decays as $O(1/q)$, one might hope that an odd prime base $q \ge 3$ shrinks the contraction exponent. We classify three natural odd-prime packet constructions—establishing a fixed-group locality obstruction, a sparse-slot precision floor, and strict binary dominance within the balanced cyclic-word root Hardy--Ramanujan model.
+
+\begin{theorem}[Odd-prime locality classification]\label{thm:odd-prime}
+Let $q \ge 3$ be an odd prime and $r \ge 3$ the number of vertex groups.
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Fixed-group obstruction ($K_{k,k}\setminus I_k$).} Suppose a packet uses $k \ge 2$ live base-$q$ digits at coordinate $i$ with one fixed row map $R$ and one fixed column map $C$ into $[r]$. Making $W(t)$ local for all $t \in S_i$ requires $R(j) = C(\ell)$ for all live $j \ne \ell$. For $k \ge 3$, this forces $R(j) = C(j)$ for all $j$ (zero crossing diagonals); crossing orientations exist if and only if $k = 2$.
+  \item \textbf{Sparse-slot floor on doubled grids.} Restricting to $k = 2$ live digits $\{0,1\}$ on the doubled grid $S = [-q^a, q^a-1]$ restores locality with $2^a$ live slots per packet, but the exact minimax precision per live tile $T_* = \min_{x \ge 0, w^\top x \ge b_*} \max_{i < u} \frac{B_i}{M 2^{a-i}}$ obeys
+  \begin{equation}\label{eq:sparse-floor}
+   T_* = \frac{b_*}{w^\top (A^{(q)})^{-1} s} \ge \frac{q - 2}{2q} \qquad \text{for all } a \ge u \ge 1,
+  \end{equation}
+  where $s_i = 2^{a-i}/D_i$ and $b_* = \frac{M(2q^a-1)+1}{M D_0}$. Thus sparse slots lose $O(1/u)$ decay completely.
+  \item \textbf{Constructive leading-unit groupings.} At node $t \in S_i$ with leading unit $h = (t/q^i)\bmod q \in \F_q^\times$, locality at $W(t)$ holds iff $R_h(j) = C_h(j+h)$ for all $j \in \F_q$. Assigning each row vertex one symbol per coordinate, each column vertex a $(q-1)$-tuple indexed by $h \in \F_q^\times$, and each packet coordinate a cyclic word $w \in [r]^q$ via $R(j) = w_j$ and $C_h(j) = w_{j-h}$ satisfies $R(j) = C_h(j+h)$ identically for every $h \in \F_q^\times$. Grouping words modulo cyclic rotation gives packing parameters
+  \begin{equation}\label{eq:Aq-Bq}
+   A_q(r) = \sum_G s_G^2 = q r^q - (q-1)r, \qquad B_q(r) = q\, \#G = r^q + (q-1)r,
+  \end{equation}
+  full capacity $q^a$, $r$ children per evaluation, padded slot count $\le M + \sqrt{2 M \Delta A_q^a} + B_q^a$, and child wire count $(2/r + o(1))M$ whenever $M \gg \Delta A_q^a + B_q^a$.
+  \item \textbf{Binary dominance in the balanced cyclic-word root HR model.} In the construction of~(3), a uniform pointed word $w \in [r]^q$ gives mean target fanout per column tile $t_q(r) = (r-1)\bigl[1 - (1 - 1/r)^{q-1}\bigr]$. At equal-loss root precision $p_t = (C_{\mathrm{slot}}(q) + o(1)) M q^{a-i} / u$ with $a = u$, $M = a^2 A_q(r)^a$, and geometric mode count $V = (t_q(r) + o(1)) M q^{i+1}/q^a$ per weight, the Hardy--Ramanujan rate $\varrho_q = \frac{2}{\ln 2}\sqrt{\zeta(2) p_t V}/M$ satisfies
+  \begin{equation}\label{eq:Jq-def}
+   \varrho_q^2 \cdot \log_2 M = \frac{4\pi^2}{3(\ln 2)^2}\,\bigl(1 + o(1)\bigr)\,J_q(r), \qquad
+   J_q(r) \coloneqq t_q(r)\,\frac{q(q+1)}{(q-1)^2}\,\log_2 A_q(r),
+  \end{equation}
+  with a $q$-independent prefactor $\frac{4\pi^2}{3(\ln 2)^2}$. For every odd prime $q \ge 3$ and every integer $r \ge 3$, $J_q(r) > J_2(r)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) If $k \ge 3$, for any live $j$ pick distinct live digits $m, p \notin \{j\}$; then $R(j) = C(m) = R(p) = C(j)$. For $k = 2$, $R(0) = C(1) \ne R(1) = C(0)$ works (Lean: \nolinkurl{fixed_group_no_crossing_of_ge_three}, \nolinkurl{fixed_group_crossing_exists_two}).
+
+(2) Extending inactive multiplicities by $x_i = 0$ ($i \ge u$) and indexing by $l = a - i \ge 1$ with $g = 2(q-1)/q$, we have $s_i = (2/q)^l/g$, $A^{(q)}_{i,i} \ge \frac{1}{2(q-1)}$, and $A^{(q)}_{i,i} > \sum_{j=1}^{l-1} |A^{(q)}_{i,i+j}|$. If $(A^{(q)} x)_i \le T s_i$ for all $i < u$ and $M_l = \max_{l' \le l} x_{a-l'}$ ($M_0 = 0$), then row $i = a - l$ gives $A^{(q)}_{i,i}(x_{a-l} - M_{l-1}) \le T s_i$, so $M_l - M_{l-1} \le 2(q-1) T (2/q)^l / g = q T (2/q)^l$. Summing over $l \ge 1$ yields $\max_{i<u} x_i \le \frac{2q}{q-2} T$, whereas $w^\top x \ge b_*$ with $\sum_{i=0}^{a-1} q^{-i} = \frac{q-q^{1-a}}{q-1} \le b_*$ forces $\max_{i<u} x_i \ge 1$, giving~\eqref{eq:sparse-floor}.
+
+(3) The identity $R(j) = w_j = C_h((j+h)\bmod q)$ holds for all $j, h \in \F_q$ (Lean: \nolinkurl{leading_unit_cyclic_word_locality}), and any crossing row $x$ and tile $y_0 + q^{i+1}j$ satisfy $v_q(t - y_0 + x) \le i$. For prime $q$, $[r]^q$ splits into $r$ constant orbits ($s_G = 1$) and $(r^q-r)/q$ nonconstant orbits ($s_G = q$), yielding~\eqref{eq:Aq-Bq} (Lean: \nolinkurl{orbit_sum_sq_identity}, \nolinkurl{orbit_count_identity}). Each ordered orientation in $[r]^q$ bijectively specifies one row symbol $w_j$ and the $(q-1)$-tuple $(w_{j-h})_{h\ne 0}$ of column symbols, so uniform marginal mass gives $M/r$ ports per side and symbol; under $M \gg \Delta A_q^a + B_q^a$, Cauchy--Schwarz against $\sum_w (X_w - M/r^{qa})^2 \le 2M\Delta$ bounds padded slots by $M + \sqrt{2M\Delta A_q^a} + B_q^a$ and each child's real wires by $(2/r + o(1))M$.
+
+(4) For a uniform pointed word $w \in [r]^q$, each of the $r-1$ symbols other than the tile's column symbol occurs among the remaining $q-1$ coordinates with probability $1 - (1 - 1/r)^{q-1}$, giving $t_q(r)$ distinct target groups per column tile. Multiplying $p_t = (C_{\mathrm{slot}}(q)+o(1)) M q^{a-i}/u$ by $V = (t_q(r)+o(1)) M q^{i+1}/q^a$ cancels $q^{a-i}$ and gives
+\[
+ \frac{p_t V}{M^2} = (1+o(1))\frac{q\,C_{\mathrm{slot}}(q)\,t_q(r)}{u} = (1+o(1))\frac{2 q(q+1) t_q(r)}{(q-1)^2 u}.
+\]
+Substituting $\varrho_q^2 = \frac{4\zeta(2)}{(\ln 2)^2}\frac{p_t V}{M^2}$, $\zeta(2) = \pi^2/6$, and $\log_2 M = (u + o(u))\log_2 A_q(r)$ gives $\varrho_q^2 \log_2 M = (1+o(1))\frac{4\pi^2}{3(\ln 2)^2} J_q(r)$, establishing~\eqref{eq:Jq-def} (checked numerically in \texttt{anc/verify\_all.py}).
+
+To prove $J_q(r) > J_2(r)$ for all odd primes $q \ge 3$ and $r \ge 3$, put $\delta = 1 - 1/r \in [2/3, 1)$, so $t_q(r)/t_2(r) = \sum_{j=0}^{q-2} \delta^j \ge \sum_{j=0}^{q-2} (2/3)^j$. Since $A_2(r) < r^3$ and $A_q(r) \ge r^{q-2} A_2(r)$ (Lean: \texttt{A2\_lt\_r\_cube}, \texttt{Aq\_ge\_shift\_A2}), we have $\frac{\log_2 A_q(r)}{\log_2 A_2(r)} \ge 1 + (q-2)\frac{\log_2 r}{\log_2 A_2(r)} > \frac{q+1}{3}$. Therefore
+\[
+ \frac{J_q(r)}{J_2(r)} > \left(\sum_{j=0}^{q-2} \left(\frac{2}{3}\right)^j\right) \cdot \frac{q(q+1)}{6(q-1)^2} \cdot \frac{q+1}{3}.
+\]
+The right-hand side equals $\frac{10}{9} > 1$ at $q = 3$, $\frac{325}{216} > 1$ at $q = 5$, and for all $q \ge 7$ exceeds $\frac{65}{27}\cdot\frac{q(q+1)^2}{18(q-1)^2} > 1$ (Lean: \texttt{binary\_dominance\_rational\_cases}).
+\end{proof}
+
+\begin{remark}[Scope of Theorem~\ref{thm:odd-prime}]
+Part~(2) applies to the full doubled Cauchy polynomial on $[-q^a, q^a-1]$; a reduced Cauchy polynomial on a sparse difference set (e.g.\ balanced ternary on $[-(3^a-1)/2, (3^a-1)/2]$) changes~\eqref{eq:qadic-loss}. Part~(4) proves binary dominance specifically for the balanced cyclic-word leading-unit construction under the equal-loss root Hardy--Ramanujan price; it does not rule out unrestricted non-uniform or multi-unit encodings. Note that finite Newton differences have asymptotic valuation slope $q/(q-1)$ (maximized at $q = 2$), reinforcing binary's advantage in the same model.
+\end{remark}
+
+% ============================================================================
+\section{Sharpened Contraction Constants via Depth-Adaptive Nonuniform Packing}
+\label{sec:contraction}
+
+We now work in the binary base $q = 2$ under the input model of~\cite[Theorem~D.1]{OpenAI26} and~\cite[Theorem~2.1]{Vandebroek26}: a bipartite Boolean tensor network with $M \le C s$ wires, maximum degree $\Delta$, polynomially many vertices, and entries in $\mathcal{B}_{P_0,\ell} = (\Z/2^{P_0}\Z)[V]/(V^\ell)$ ($1 \le P_0, \ell \le C s$), each entry computable in time $(s+\calL)^b 2^{A s^{9/10}}$ and space $(s+\calL)^b$.
+
+\subsection{Nonuniform Orientation-Class Packing with a Joint Potential}
+\label{subsec:nonuniform-packing}
+
+\begin{lemma}[Nonuniform binary packing with joint variance potential]\label{lem:nonuniform-pack}
+Let $G$ be a bipartite tensor network with $M$ wires and maximum degree $\Delta$, and let $r \ge 3$ and $a \ge 1$ be integers. Put $L = 2^a$, $A_2(r) = 2r^2 - r$, and $B_2(r) = r^2 + r$. In deterministic time and space polynomial in $M + \calL + r^{4a}$, one can construct a vertex labeling $\ell : V \to [r]^a$ and an embedding of the $M$ wires into packets of $L$ slots such that:
+\begin{enumerate}[leftmargin=*]
+  \item Every packet fixes the unordered pair of row and column symbols in each coordinate, bit $i$ of the slot index specifies their orientation when unequal, unused slots carry no ports, and the total number of packets is at most $(1 + \eta_p)M/L$, where
+  \[
+   \eta_p \coloneqq \frac{\sqrt{4 M \Delta A_2(r)^a} + B_2(r)^a}{M}.
+  \]
+  \item For every coordinate $0 \le i < a$, the number of crossing packets (unequal symbols in coordinate $i$) is at most $\bigl(\frac{r-1}{r} + \eta_p\bigr)\frac{M}{L}$, yielding at most $V \le 2\bigl(\frac{r-1}{r} + \eta_p\bigr)\frac{M}{D_t}$ Newton modes of each order $b$ at any active node $t$ with $i = v_2(t)$ and $D_t = L/2^i$.
+  \item For every coordinate $0 \le i < a$ and symbol $g \in [r]$, child network $g$ (collecting all retained real row and column ports labeled $g$ in coordinate $i$) has at most $\frac{2(1 + \eta_{\mathrm{port}})}{r} M$ edges, where
+  \[
+   \eta_{\mathrm{port}} \coloneqq 2r\sqrt{\frac{a \Delta}{M}}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $X_w$ be the number of wires with ordered label pair $w \in [r]^{2a}$, and let $R_{i,g}$ (resp.\ $C_{i,g}$) be the number of real row (resp.\ column) ports labeled $g$ in coordinate $i$. Set
+\[
+ \Psi(\ell) \coloneqq \sum_{w \in [r]^{2a}} \left(X_w - \frac{M}{r^{2a}}\right)^2
+ + \frac{1}{a}\sum_{i=0}^{a-1}\sum_{g \in [r]} \left[\left(R_{i,g} - \frac{M}{r}\right)^2 + \left(C_{i,g} - \frac{M}{r}\right)^2\right].
+\]
+Under independent uniform vertex labels, the first sum has expectation at most $2 M \Delta$ (even with parallel wires, at most $2 M \Delta$ ordered wire pairs share an endpoint)~\cite[Lemma~D.2]{OpenAI26}, and for each $i$, $\E\sum_g (R_{i,g} - M/r)^2 = (1 - 1/r)\sum_{v \in \mathrm{Row}}\deg(v)^2 \le M\Delta$ (symmetrically for $C_{i,g}$), giving $\E[\Psi] \le 4 M \Delta$. Each expanded term depends on at most four vertices, so conditional expectations construct $\ell$ with $\Psi(\ell) \le 4 M \Delta$ in deterministic time and space polynomial in $M + \calL + r^{4a}$.
+
+Item~(3) follows immediately: $|R_{i,g} - M/r| \le \sqrt{4 a M \Delta}$ and $|C_{i,g} - M/r| \le \sqrt{4 a M \Delta}$, and because unused padded slots carry no ports, child $g$ has $R_{i,g} + C_{i,g} \le \frac{2M}{r} + 4\sqrt{a M \Delta} = \frac{2(1+\eta_{\mathrm{port}})}{r}M$ edges.
+
+For items~(1)--(2), partition $[r]^{2a}$ into coordinatewise-reversal orbits $\mathcal{G}$. An orbit $G$ of size $s_G$ is padded to $H_G = \lceil \max_{w \in G} X_w / (L/s_G)\rceil (L/s_G)$, using $s_G H_G / L$ packets of $L$ slots. Selecting one maximizer $w_G \in G$ per orbit gives distinct tuples with $\sum_G d_{w_G}^2 \le \sum_w d_w^2 \le 4 M \Delta$ ($d_w = X_w - M/r^{2a}$). Using $\sum_{G \in \mathcal{G}} s_G^2 = A_2(r)^a$ and $L|\mathcal{G}| = B_2(r)^a$ (and $B_2(r) \le A_2(r)$, Lean: \texttt{B2\_le\_A2}), Cauchy--Schwarz gives for all orbits
+\[
+ \sum_{G \in \mathcal{G}} s_G H_G \le M + \sum_{G \in \mathcal{G}} s_G d_{w_G} + L|\mathcal{G}| \le M + \sqrt{4 M \Delta A_2(r)^a} + B_2(r)^a = (1 + \eta_p)M.
+\]
+Restricting the same sum to the subset $\mathcal{G}_i \subset \mathcal{G}$ of orbits crossing in coordinate $i$ (whose uniform reference mass is $\sum_{G \in \mathcal{G}_i} s_G (M/r^{2a}) = \frac{r-1}{r} M$) yields at most $\bigl(\frac{r-1}{r} + \eta_p\bigr)\frac{M}{L}$ crossing packets and $2^{i+1} = 2L/D_t$ tiles per crossing packet.
+\end{proof}
+
+\subsection{Depth-Adaptive Group Counts, H\"older Tail, and Leaf Cutoff \texorpdfstring{$H = \lceil s/\lambda\rceil$}{H = ceil(s/lambda)}}
+\label{subsec:depth-adaptive}
+
+Because Lemma~\ref{lem:nonuniform-pack} constructs a fresh labeling at each recursive call, the group count $r_d \ge 3$ can vary with depth $d$. Fix a finite prefix $(r_0, \dots, r_{D-1})$ and tail group count $r_{\mathrm{tail}} \ge 3$, normalized real level shares $(\bar{u}_0, \dots, \bar{u}_{D-1}, \bar{U}_{\mathrm{tail}}) \in \R_{>0}^{D+1}$ with cumulative sums $\bar{a}_d = \sum_{j=0}^d \bar{u}_j$ ($\bar{a}_{-1} = 0$, $\bar{a}_{\max} = \bar{a}_{D-1} + \bar{U}_{\mathrm{tail}}$), input degree exponent $\delta \in [0, 1)$ ($\delta = 0$ for bounded degree), and packing margin $\mu \in (\delta, 1]$. The depth-$d$ degree cap $\Delta_d \le \max(\Delta_0, 2 L_{d-1})$ and packing condition $\Delta_d A_2(r_d)^{a_d} \ll H$ correspond to the strict linear polytope
+\begin{equation}\label{eq:polytope}
+ \max(\delta, \bar{a}_{d-1}) + \bar{a}_d \log_2 A_2(r_d) < \mu \quad (0 \le d < D), \qquad
+ \max(\delta, \bar{a}_{\max}) + \bar{a}_{\max}\log_2 A_2(r_{\mathrm{tail}}) < \mu.
+\end{equation}
+On the tail $d \ge D$ with nominal contraction factor $\rho_{\mathrm{tail}} = 2/r_{\mathrm{tail}} < 1$, H\"older's inequality ($p = 3/2, q = 3$) minimizes $\sum_{k \ge 0} \rho_{\mathrm{tail}}^k / \sqrt{\bar{u}_{D+k}}$ subject to $\sum_{k \ge 0} \bar{u}_{D+k} = \bar{U}_{\mathrm{tail}}$ uniquely at $\bar{u}_{D+k} = \bar{U}_{\mathrm{tail}}(1 - \rho_{\mathrm{tail}}^{2/3})\rho_{\mathrm{tail}}^{2k/3}$, yielding the strictly convex objective
+\begin{equation}\label{eq:C-obj}
+ C(r, \bar{u}) = \frac{2\pi}{\ln 2}\left[\sum_{d=0}^{D-1} \left(\prod_{j=0}^{d-1}\frac{2}{r_j}\right)\sqrt{\frac{r_d-1}{r_d}}\,\frac{1}{\sqrt{\bar{u}_d}}
+ + \left(\prod_{j=0}^{D-1}\frac{2}{r_j}\right)\sqrt{\frac{r_{\mathrm{tail}}-1}{r_{\mathrm{tail}}}}\,\frac{(1 - (2/r_{\mathrm{tail}})^{2/3})^{-3/2}}{\sqrt{\bar{U}_{\mathrm{tail}}}}\right].
+\end{equation}
+
+\begin{theorem}[Sharpened Boolean tensor contraction constants]\label{thm:contraction-constants}
+Fix $C, A, b > 0$ and $\delta \in [0, 1)$ (or bounded degree, $\delta = 0$). Let a bipartite Boolean tensor network satisfy the input, ring, and entry-evaluation hypotheses of~\cite[Theorem~D.1]{OpenAI26} with $M \le C s$ wires, maximum degree $\Delta \le \lceil s^\delta \rceil$ (or $\Delta = O(1)$), and entries in $\mathcal{B}_{P_0,\ell}$ ($1 \le P_0, \ell \le C s$). Assuming~\cite{OpenAI26} and~\cite[Theorem~1.2]{Vandebroek26}, the contraction can be computed deterministically in polynomial space and time
+\[
+ (s + \calL)^{O(1)} 2^{C_\delta M / \sqrt{\log_2 s} + o(s / \sqrt{\log_2 s})}
+\]
+(in particular, for $s = M$, in time $(M+\calL)^{O(1)} 2^{(C_\delta + o(1)) M / \sqrt{\log_2 M}}$), with certified upper bounds:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Bounded degree ($\Delta = O(1)$):} $C_0 \le \mathbf{33.9645}$ (margin $\mu = 1$) and $C_0^{(0.98)} \le \mathbf{34.3094}$ (explicit margin $\mu = 0.98$), both attained by $(r_0,r_1,r_2,r_3; r_{\mathrm{tail}}) = (41, 11, 7, 5; 4)$.
+  \item \textbf{General degree ($\delta \in [0.25, \mu)$):} $C_\delta \le \frac{K_{\mathrm{opt}}}{\sqrt{\mu - \delta}}$ with universal constant $K_{\mathrm{opt}} \le \mathbf{33.4020}$ (vs.\ Vandebroek's $62.9664$ before the $+1$ leaf term), attained by $(34, 10, 7, 5; 4)$. Specifically,
+  \[
+   C_{0.51} \le \mathbf{47.72}\;(48.73), \qquad
+   C_{0.76} \le \mathbf{68.19}\;(71.22), \qquad
+   C_{0.90} \le \mathbf{105.66}\;(118.19),
+  \]
+  where parentheses denote $\mu = 0.98$ and unparenthesized values denote $\mu = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix a rational witness $(\bar{u}_0, \dots, \bar{u}_{D-1}, \bar{U}_{\mathrm{tail}})$ strictly satisfying~\eqref{eq:polytope} with constant slack $\sigma > 0$ (even for $\mu = 1$, every witness in Table~\ref{tab:witnesses} has strict slack $\sigma > 1.7\times 10^{-5}$). Put $\lambda = \lceil \log_2 s\rceil$, leaf cutoff $H = \lceil s / \lambda \rceil$, level margin $m_a = \lceil \log_2^2 \lambda \rceil$, integer levels $u_d = \lfloor \bar{u}_d \lambda \rfloor$ ($d < D$) and $u_{D+k} = \lfloor \bar{U}_{\mathrm{tail}}(1 - \rho_{\mathrm{tail}}^{2/3})\rho_{\mathrm{tail}}^{2k/3}\lambda \rfloor$ ($k \ge 0$), and $a_d = \sum_{j \le d}(u_j + m_a)$.
+
+To avoid circularity between depth and port slack, fix a trial depth $K = D + \lceil 2(\log_2 \lambda + \log_2 C)/\log_2(1/\rho_{\mathrm{tail}}) \rceil = O(\log \lambda)$. Across all depths $d \le K$, the cumulative margin cost is $(K+1)m_a = O(\log^3 \lambda) = o(\lambda)$, while any active call has $M_d > H = s/\lambda = s^{1-o(1)}$. Since~\eqref{eq:polytope} holds with constant slack $\sigma > 0$, we obtain $\Delta_d A_2(r_d)^{a_d} / M_d \le s^{-\sigma/2}$ and $B_2(r_d)^{a_d}/M_d \le s^{-\sigma/2}$ uniformly for all $d \le K$ and sufficiently large $s$. Lemma~\ref{lem:nonuniform-pack} then gives $\eta_{p,d} = O(s^{-\sigma/4})$ and $\eta_{\mathrm{port},d} = O(\sqrt{\lambda} s^{-\sigma/4})$ uniformly for $d \le K$. Therefore $\prod_{j < K}(1 + \eta_{\mathrm{port},j}) = 1 + o(1)$, and by depth $K$ the wire upper bound $M_K \le C s \prod_{j < K} \frac{2(1+\eta_{\mathrm{port},j})}{r_j}$ falls strictly below $H$. Hence every active call terminates before depth $K$, and activity at depth $D + k$ implies $\rho_{\mathrm{tail}}^k = \Omega(1/\lambda)$, whence $u_{D+k} = \Omega(\lambda \cdot \lambda^{-2/3}) = \Omega(\lambda^{1/3}) \to \infty$; thus $u_d \ge 2$ and flooring changes $1/\sqrt{u_d}$ by $1 + o(1)$ uniformly.
+
+By~\cite[Lemma~2.6]{Vandebroek26}, the precision increments $6 h_j D_t + q_t(a_j+1)$ along a path satisfy $p_d \le P_0 + 30 C s \lambda 2^{a_{d-1}}$ independently of the label alphabet $r_j$, and since $P_0 \le C s$ and $D_t \ge 2^{a_{d-1}+m_a+1}$ while $M_d > s/\lambda$, we have $\eta_{\mathrm{inh}} = O(C \lambda^3 2^{-m_a}) = o(1)$. Every witness satisfies $\bar{a}_{\max} < 1/(1 + \log_2 A_2(3)) < 0.204$ (indeed $\bar{a}_{\max} \le 0.173$ in Table~\ref{tab:witnesses}), so packet entry evaluation runs in polynomial space and time $\exp(O(L\log s))$, which equals $2^{O(s^{0.21}\log s)} = 2^{o(s/\sqrt{\lambda})}$, and interpolation uses $M_d(2L_d-1)+1 \le s^{1.21} < s^4$ points. Multiplying Vandebroek's Lemma~2.2 Newton-mode bound ($w = 2$) with Lemma~\ref{lem:nonuniform-pack}(2)--(3) across active depths $0 \le d < K$ bounds the leaf count by $\exp_2\bigl((C(r,\bar{u})+o(1)) M / \sqrt{\lambda} + O(\lambda \log \lambda)\bigr)$; each leaf costs $2^H (s+\calL)^{O(1)} 2^{O(s^{9/10})} = 2^{o(s/\sqrt{\lambda})}$. Evaluating~\eqref{eq:polytope}--\eqref{eq:C-obj} and comparing each interval's upper endpoint inside 50-digit \texttt{mpmath.iv} (\texttt{anc/verify\_all.py}) certifies all bounds in Table~\ref{tab:witnesses}. For $\delta \in [0.25, \mu)$, scaling the $\delta=0.51, \mu=1$ witness by $(\mu-\delta)/0.49$ keeps $\bar{a}_{\max} < 0.21(\mu-\delta) < \delta$, certifying $K_{\mathrm{opt}} \le 33.4020$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Certified rational witnesses for Theorem~\ref{thm:contraction-constants} (all inequalities and upper bounds certified inside 50-digit \texttt{mpmath.iv} in \texttt{anc/verify\_all.py}; slack column shows approximate lower bound).}
+\label{tab:witnesses}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+Regime & $(r_0,\dots; r_{\mathrm{tail}})$ & $10^5 \cdot (\bar{u}_0,\dots; \bar{U}_{\mathrm{tail}})$ & $\bar{a}_{\max}$ & Slack $\ge$ & Cert.\ $C \le$ \\
+\midrule
+Bdd ($\mu=.98$, const) & $(; 62)$ & $(; 7051.9)$ & $0.07052$ & $1.7\times 10^{-5}$ & $39.7442$ \\
+Bdd ($\mu=.98$, 1-step) & $(52; 9)$ & $(7910; 3956)$ & $0.11866$ & $1.7\times 10^{-4}$ & $35.1996$ \\
+Bdd ($\mu=.98$, 2-step) & $(43,11; 5)$ & $(8279, 3146; 3668)$ & $0.15093$ & $1.2\times 10^{-4}$ & $34.5603$ \\
+Bdd ($\mu=.98$, 4-step) & $(41,11,7,5; 4)$ & $(8377, 3036, 1890, 1465; 2104)$ & $0.16872$ & $1.0\times 10^{-4}$ & $\mathbf{34.3094}$ \\
+Bdd ($\mu=1$, 4-step) & $(41,11,7,5; 4)$ & $(8548, 3098, 1929, 1495; 2147)$ & $0.17217$ & $1.0\times 10^{-4}$ & $\mathbf{33.9645}$ \\
+$\delta=.51$ ($\mu=1$) & $(34,10,7,5; 4)$ & $(4392, 2079, 1056, 1093; 1569)$ & $0.10189$ & $1.3\times 10^{-4}$ & $\mathbf{47.7171}$ \\
+$\delta=.76$ ($\mu=1$) & $(34,10,7,5; 4)$ & $(2151, 1018, 517, 535; 768)$ & $0.04989$ & $8.7\times 10^{-5}$ & $\mathbf{68.1853}$ \\
+$\delta=.90$ ($\mu=1$) & $(34,10,7,5; 4)$ & $(896, 424, 215, 224; 318)$ & $0.02077$ & $6.4\times 10^{-5}$ & $\mathbf{105.6501}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Explicit Finite-Size Bound and \texorpdfstring{$\#\text{3-SAT}$}{\#3-SAT} at Density \texorpdfstring{$4.27$}{4.27}}
+\label{subsec:finite-size}
+
+To obtain a rigorous finite-size theorem analogous to~\cite[Theorem~2.8 and Theorem~8.1(1)]{Vandebroek26} with our depth-adaptive nonuniform packing, we state the explicit replacement finite contraction lemma first, keeping Vandebroek's Newton correction $(1 + \eta_N)$ outside the square root (as proved in~\cite[Lemma~2.2]{Vandebroek26}) and explicitly charging all branching bits and leaf rounding.
+
+\begin{lemma}[Explicit finite-size depth-adaptive contraction bound]\label{lem:finite-contraction}
+Let $s \ge 2$, $\lambda = \lceil \log_2 s \rceil \ge 1$, $H = \lceil s / \lambda^{H_{\mathrm{pow}}} \rceil$ ($H_{\mathrm{pow}} \in (1/2, 1)$), $m_a \ge 1$, $a_{-1} = 0$, and $P_0 \le C_{\mathrm{init}} s$. Given a bipartite network satisfying the ring and entry-computability model of~\cite[Theorem~D.1]{OpenAI26} with $M \le s$ wires and input degree $\Delta_0$, suppose the schedule $(r_d, u_d)$ with $a_d = \sum_{j \le d}(u_j + m_a)$ satisfies $u_d \ge 2$, $\eta_{p,d}(H) < 1/16$, $\eta_{\mathrm{port},d}(H) < 1/16$, $\rho_d \coloneqq 2(1+\eta_{\mathrm{port},d}(H))/r_d < 1$, $\theta_d < 0.1$, and $a_d < 0.45\log_2 s$ at every active depth $0 \le d < D_{\mathrm{stop}}$ (where $\prod_{j < D_{\mathrm{stop}}} \rho_j \le H/s$). Then the total number of leaf assignments plus branching factor satisfies at most $2^{X + H + B}$ evaluations, where
+\begin{align*}
+ X &= \frac{2\pi}{\ln 2}\sum_{d=0}^{D_{\mathrm{stop}}-1} \left(\prod_{j=0}^{d-1}\rho_j\right)
+ \sqrt{\left(\frac{r_d-1}{r_d} + \eta_{p,d}(H)\right)\bigl(1 + \eta_{h,d}(H)\bigr)}\,\bigl(1 + \eta_{N,d}\bigr)\,\frac{s}{\sqrt{u_d}}, \\
+ B &= \sum_{d=0}^{D_{\mathrm{stop}}-1} \log_2\!\Bigl(2 L_d\bigl[s\bigl(\textstyle\prod_{j<d}\rho_j\bigr)(2 L_d - 1) + 1\bigr] r_d\Bigr),
+\end{align*}
+with $\eta_{h,d}(H) = \frac{1}{u_d-1} + \frac{u_d}{H} + \eta_{\mathrm{inh},d}(H)$, $\eta_{\mathrm{inh},d}(H) = \frac{(C_{\mathrm{init}}+30\lambda)(s/H) u_d}{6 \cdot 2^{m_a+1}} + \frac{4(a_d+1)u_d}{6 \cdot 2^{a_{d-1}+m_a+1}}$, and $\eta_{N,d} = \theta_d E(\theta_d)/\zeta(2)$ evaluated at $\theta_d = \sqrt{(\frac{r_d-1}{r_d}+\eta_{p,d}(H))\zeta(2) u_d/6}\cdot 2^{-(a_{d-1}+m_a+1)}$. Writing $C_{\mathrm{fin}}(s) \coloneqq (X + H + B)/(s/\sqrt{\lambda})$, total bit operations are at most $(s+\calL)^{c_*} 2^{C_{\mathrm{fin}}(s)\, s / \sqrt{\lambda}} \cdot T_{\mathrm{entry}}$, where $T_{\mathrm{entry}}$ is the maximum entry-evaluation time across original and packet tensors ($\exp(O(2^{a_{\max}}\log s))$ for packet entries).
+\end{lemma}
+
+\begin{proof}
+Every denominator error term $\eta_p, \eta_{\mathrm{port}}, \eta_h, \eta_{\mathrm{inh}}$ is monotone nonincreasing in the active wire count $M_d > H$, hence bounded by its value at $M_d = H$; in $\theta_d = \sqrt{V \zeta(2)/(2p_t)}$, $M_d$ cancels identically and $\theta \mapsto \theta E(\theta)$ is strictly increasing on $(0, 0.1)$. Numerator wire counts obey $M_d \le s\prod_{j<d}\rho_j$. Multiplying~\cite[Lemma~2.2]{Vandebroek26} (keeping $(1+\eta_{N,d})$ outside the radical) and the exact node/interpolation/group branching count $2 L_d [M_d(2L_d-1)+1] r_d$ over $0 \le d < D_{\mathrm{stop}}$, then multiplying by at most $2^H$ leaf assignments, proves the bound.
+\end{proof}
+
+Before applying Lemma~\ref{lem:finite-contraction} to grouped $\#\text{3-SAT}$ networks~\cite[Theorem~1.3 and Proposition~4.1]{Vandebroek26}, we repair a subtle degree bound in~\cite{Vandebroek26}: in Proposition~4.1, a connected group of $t \le 3 g \lceil \log_2 n\rceil$ clauses ($g = \lceil \log_2 n\rceil$) contains at most $2t + 1$ distinct variables, but a group vertex can be an internal node of a variable's bipartite spanning tree and thus receive up to $g$ wires for a single variable (since high-degree branching caps every remaining variable at $\le g$ occurrences). Hence the valid input degree bound is $\Delta_0 \le g(2t + 1) \le 6 g^3 + g$ (still polylogarithmic in $n$). Moreover, fixing the single size parameter $s = s_0(n) \coloneqq \lceil (2D - \frac{1}{2} + \frac{D}{\log_2 n}) n \rceil$ across all $m \le D n$ and all branches avoids any monotonicity assumption in the actual wire count $M \le s_0(n)$, and $P_0 = n + 1 \le s_0(n)$ gives $C_{\mathrm{init}} = 1$.
+
+\begin{theorem}[Explicit finite-size $\#\text{3-SAT}$ contraction-tree bound at density $4.27$]\label{thm:finite-3sat}
+For every 3-CNF on $n$ variables (each occurring) with $m \le 4.27 n$ clauses and every $\log_2 n \ge 8.2 \times 10^4$, the grouped bipartite construction of~\cite[Theorem~1.3]{Vandebroek26} combined with Lemma~\ref{lem:finite-contraction} (using the repaired degree cap $\Delta_0 \le 6\lceil\log_2 n\rceil^3 + \lceil\log_2 n\rceil$) computes $\#\Phi$ deterministically with total branching, leaf, and contraction-tree exponential factor at most $2^{0.99 n}$ (times $(n+m)^{c'}$ and entry-evaluation time $2^{O(s_0(n)^{0.18}\log s_0(n))} = 2^{o(n)}$). This reduces the corresponding threshold $\log_2 n \ge 2.45 \times 10^5$ of~\cite[Theorem~8.1(1)]{Vandebroek26} by a factor of $2.99\times$ in $\log_2 n$.
+\end{theorem}
+
+\begin{proof}
+We split $\log_2 n \ge 8.2 \times 10^4$ into two regimes, both certified inside 50-digit \texttt{mpmath.iv} (\texttt{anc/verify\_all.py}):
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Whole-cell interval enclosure on $[8.2 \times 10^4, 1.5 \times 10^5]$.} Partition $[8.2\times 10^4, 1.5\times 10^5]$ into $121$ contiguous cells $[L_k, R_k]$. Fix the $(41,11,7,5;4)$ witness of Table~\ref{tab:witnesses} ($\mu=0.98$) scaled by $97/100$, with $m_a = 70$ and $H_{\mathrm{pow}} = 17/20$. On each cell, enclosing $\lambda \in [\lfloor L_k + 3\rfloor, \lceil R_k + 3.02\rceil + 1]$, exact arbitrary-precision floored intervals $u_d \in [u_{d,\mathrm{lo}}, u_{d,\mathrm{hi}}]$, $\Delta_0 \le 6 R_k^3 + R_k$, $s_0/n \le w_{\mathrm{hi}} + 2^{-L_k}$, and all four errors $\eta_p, \eta_{\mathrm{port}}, \eta_{\mathrm{inh}}, \eta_N$ separately inside \texttt{mpmath.iv} certifies $C_{\mathrm{fin}}(s_0)(w_{\mathrm{hi}} + 2^{-L_k})/\sqrt{L_k+3} + 3D/L_k \le 0.9830 < 0.99$ simultaneously for every real $\log_2 n \in [L_k, R_k]$.
+  \item \textbf{Closed-form all-sizes uniform tail for all $\log_2 n \ge 1.5 \times 10^5$.} Fix the same $(41,11,7,5;4)$ witness scaled by $9/10$, with $m_a(\lambda) = \max(75, \lceil 3\log_2\lambda \rceil + 20)$ and $H_{\mathrm{pow}} = 17/20$. We close the depth and port-error coupling by first-failure induction: suppose for contradiction that some active depth violates $\eta_{\mathrm{port},d} \le 0.001$, and let $d^*$ be the first such active depth. All preceding depths $j < d^*$ satisfy $\eta_{\mathrm{port},j} \le 0.001$, so $\rho_{\mathrm{tail,eff}} \le 0.5005$ and wire shrinkage forces $d^* \le d_{\max}(\lambda) \coloneqq 5 + \frac{0.85}{\log_2(1/0.5005)}\log_2\lambda$. Both smooth branches of the upper envelope $(d_{\max}(\lambda)+1)\max(75,\,3\log_2\lambda+21)/\lambda$ (which bounds $(d_{\max}(\lambda)+1)m_a(\lambda)/\lambda$ everywhere) have the form $P(\ln\lambda)/\lambda$ with $P'-P < 0$ for all $\lambda \ge 1.5\times 10^5$, giving maximum value $\le 0.0104$ (attained on the $75$ branch at $\lambda_0 = 1.5\times 10^5$) and total packing exponent at $d^*$ at most $0.945\,\lambda$ (including $\log_2\Delta_0/\lambda < 0.0004$). Using $\log_2 H \ge \lambda - 1 - 0.85\log_2\lambda$, this forces $\eta_{p,d^*} < 10^{-500}$ and $\eta_{\mathrm{port},d^*} < 0.001$, contradicting the definition of $d^*$.
+
+  Hence every active depth satisfies $d \le d_{\max}(\lambda)$ and $\eta_{\mathrm{port},d} \le 0.001$. Wire activity $M_d > H$ then implies real tail allocations exceed $120.8$ (increasing as $\lambda^{1 - 0.85\gamma}$ with $\gamma = \frac{2\ln 2}{3\ln(1/0.5005)}$), and all four prefix levels separately exceed $1{,}900$, giving exact integer floor $u_d \ge 120$ at every active depth. With $2^{m_a+1} \ge 2^{21}\lambda^3$ and $a_d < 0.18\lambda$, both summands of $\eta_{\mathrm{inh}}$, the explicit term $u_d/H \le \lambda^{1.85} 2^{1-\lambda}$, and $\frac{1}{u_d-1} \le \frac{1}{119}$ give $\eta_h < 0.01$. Evaluating \texttt{newton\_eta\_N\_iv} on the decreasing envelope $\theta_{\mathrm{unif}}(\lambda) = \sqrt{\zeta(2)/6}/(2^{21}\lambda^{2.5})$ at $\lambda_0$ certifies $\eta_N < 10^{-16}$. Summing the infinite geometric tail and adding explicit $1/s \le 2^{1-\lambda}$ bounds for leaf ceiling and branching bits certifies $C_{\mathrm{fin}}(s_0) \le \mathbf{36.50}$ and exponent per variable (including $2^{-\lambda_0}$ for $s_0/n$) at most $\mathbf{0.76} < 0.99$ unconditionally for every $\log_2 n \ge 1.5 \times 10^5$.
+\end{enumerate}
+\end{proof}
+
+Table~\ref{tab:finite-bench} reports standalone certified finite-size $C_{\mathrm{fin}}(s)$ benchmarks (each with its exact published parameters and outward-rounded error upper bounds) alongside~\cite[Section~2.4]{Vandebroek26}.
+
+\begin{table}[t]
+\centering
+\caption{Standalone certified finite-size $C_{\mathrm{fin}}(s)$ benchmarks via Lemma~\ref{lem:finite-contraction} (repaired degree cap $\Delta_0 \le 6\lambda^3+\lambda$ and outer $(1+\eta_N)$, 50-digit \texttt{mpmath.iv} in \texttt{anc/verify\_all.py}), compared with~\cite{Vandebroek26}. Every $C_{\mathrm{fin}}$ bound is compared strictly inside \texttt{mpmath.iv}; displayed error bounds are rounded upward.}
+\label{tab:finite-bench}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrrlll@{}}
+\toprule
+$\log_2 s$ & Scale & $m_a$ & $H_{\mathrm{pow}}$ & Vand.~\cite{Vandebroek26} & Ours $C_{\mathrm{fin}} \le$ & $\max(\eta_p,\eta_{\mathrm{port}}) \le$ & $\max \eta_{\mathrm{inh}} \le$ & $\max \eta_N \le$ \\
+\midrule
+$10^5$ & $97/100$ & $65$ & $0.85$ & --- & $\mathbf{34.8342}$ & $10^{-100}$ & $9.9\times 10^{-7}$ & $5.4\times 10^{-16}$ \\
+$3\times 10^5$ & $99/100$ & $75$ & $0.85$ & $60.9$ & $\mathbf{34.4807}$ & $10^{-100}$ & $2.3\times 10^{-8}$ & $1.3\times 10^{-18}$ \\
+$10^6$ & $1$ & $85$ & $0.85$ & --- & $\mathbf{34.3086}$ & $10^{-100}$ & $6.9\times 10^{-10}$ & $2.8\times 10^{-21}$ \\
+$10^8$ & $101/100$ & $105$ & $0.90$ & $64.0$ & $\mathbf{34.1394}$ & $10^{-100}$ & $8.4\times 10^{-10}$ & $3.9\times 10^{-26}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Color-Preserving Trivalent Wire Bounds and Crossover Estimates}
+\label{sec:applications}
+
+To apply bounded-degree contraction constants ($C_0 \le 33.97$) to general bipartite Boolean tensor networks containing high-arity equality (copy) vertices—such as arithmetic networks for prime-field ECDLP~\cite{Bochum26,Kaarelson26}—one splits each equality vertex into a tree of maximum degree $3$ while preserving the bipartition color of every external leg.
+
+\begin{theorem}[Exact color-preserving trivalent equality-tree wire bound]\label{thm:trivalent-wires}
+Let $v$ be a color-$A$ equality vertex of external arity $d \ge 3$ in a bipartite Boolean tensor network. Any connected bipartite equality tree of maximum degree at most $3$ whose $d$ external legs all attach to color-$A$ vertices introduces at least
+\begin{equation}\label{eq:bd}
+ b_d = d - 3 + \1_{3 \nmid d} \qquad (d \ge 3), \qquad b_1 = b_2 = 0,
+\end{equation}
+new internal wires, and this bound is attained for every $d \ge 1$.
+\end{theorem}
+
+\begin{proof}
+Let such a tree have $v_A$ color-$A$ vertices, $v_B$ color-$B$ vertices, and $e$ internal edges. Connectivity gives $v_A + v_B = e + 1$, and the degree-$3$ cap gives $d + e \le 3 v_A$ and $e \le 3 v_B$. Adding gives $d + 2e \le 3(v_A + v_B) = 3e + 3$, so $e \ge d - 3$. Equality $e = d - 3$ forces both degree inequalities to be tight, hence $e = 3 v_B$ and $3 \mid (d-3)$, i.e.\ $3 \mid d$. Thus $e \ge b_d$.
+
+For sharpness, construct base trees for $d = 3$ (one $A$-vertex, $e=0$), $d = 4$ (two degree-$3$ $A$-vertices linked through one degree-$2$ $B$-vertex, $e=2$), and $d = 5$ (three $A$-vertices with external leg counts $2,2,1$ linked to one degree-$3$ $B$-vertex, $e=3$). Replacing one external leg on an $A$-vertex by an internal wire to a new degree-$3$ $B$-vertex linked to two new $A$-vertices (each carrying two external legs) shifts $(d, v_A, v_B, e)$ by $(+3, +2, +1, +3)$, attaining $b_d$ for all $d \ge 3$. The arithmetic lower-bound and degree-count witness are machine-checked in \nolinkurl{anc/PrimeGridCauchyHermite.lean} (\nolinkurl{bipartite_trivalent_lower_bound}, \nolinkurl{bipartite_trivalent_sharpness}).
+\end{proof}
+
+\paragraph{Leading-term crossover estimates for prime-field ECDLP and $\mathrm{NTIME}$ simulation.}
+In the sparse $m = 5$ index-calculus reduction for prime-field ECDLP over a $b$-bit prime~\cite{Bochum26,Kaarelson26}, the outer stage uses $2^{b/5+o(b)}$ calls and $2^{2b/5+o(b)}$ linear-algebra work, leaving a leading per-call exponent budget of $0.3 b$ to beat generic $2^{b/2}$ Pollard's rho. Assuming a post-split bounded-degree BTN of $M' = 5 c' b$ wires, equating the leading contraction term $C_{\mathrm{total}} \cdot 5 c' b / \sqrt{\log_2(5 c' b)} \le 0.3 b$ gives the leading-order estimate
+\[
+ \log_2 b \simeq \left(\frac{5 c'\, C_{\mathrm{total}}}{0.3}\right)^2 - \log_2(5 c').
+\]
+Replacing Vandebroek's $C_{\mathrm{total}} = 66.52$ by $33.97$ reduces this leading estimate by $(66.52/33.97)^2 = \mathbf{3.84\times}$: at an assumed post-split constant $c' = 10$, $\log_2 b$ drops from $1.23 \times 10^8$ to $\mathbf{3.20 \times 10^7}$ ($3.27 \times 10^7$ at $\mu = 0.98$); at $c' = 66.76$, it drops from $5.48 \times 10^9$ to $\mathbf{1.43 \times 10^9}$ ($1.46 \times 10^9$ at $\mu = 0.98$). These are leading-term model estimates (not certified finite-size ECDLP thresholds), and cryptographic 256-bit curves ($\log_2 b = 8$) remain astronomically below the crossover—consistent with Majdoddin's signed-network-sum thresholds~\cite{Majdoddin26} (where Proposition~3.12 requires $K_1 > 2^{28}$ for a first-step gain). Similarly, in Strassle and Subercaseaux's transfer theorem $\mathrm{NTIME}[t] \subseteq \mathrm{DTIME}[2^{O(t/\sqrt{\log t})}]$~\cite{SS26}, Theorem~\ref{thm:contraction-constants} cuts the leading constant of the $\Delta \le s^{0.90}$ BTN contraction subroutine itself by $52.8\%$ ($223.62 \to 105.66$), while leaving the outer segmented Cook--Levin reduction constants unchanged.
+
+% ============================================================================
+\section{Conclusion, Verification Scope, and Provenance}
+\label{sec:conclusion}
+
+Within the binary Cauchy--Hermite + Newton-mode contraction architecture, we proved exact $q$-adic minimax taper optimality (Theorem~\ref{thm:minimax-taper}), classified odd-prime packet locality across fixed-group, sparse doubled-grid, and balanced cyclic-word leading-unit constructions (Theorem~\ref{thm:odd-prime}), cut Vandebroek's contraction constants nearly in half via depth-adaptive nonuniform packing and leaf cutoff $H = \lceil s/\lambda\rceil$ (Theorems~\ref{thm:contraction-constants} and~\ref{thm:finite-3sat}), and established the exact color-preserving bipartite trivalent wire count $b_d = d - 3 + \1_{3\nmid d}$ (Theorem~\ref{thm:trivalent-wires}).
+
+Three natural open questions remain: (i) whether the $2L$ packet-vertex degree barrier in~\cite{OpenAI26} can be reduced without proportional wire blowup; (ii) whether mode bases with faster than $2$-adic Newton divisibility exist; and (iii) whether making the polynomial exponent $c_*$ and packet-entry constant of~\cite[Theorem~D.1]{OpenAI26} explicit turns Theorem~\ref{thm:finite-3sat} into an unconditional total running-time bound.
+
+\paragraph{Machine verification and provenance.}
+The ancillary files verify the exact subclaims stated below:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \texttt{anc/PrimeGridCauchyHermite.lean}: standalone Lean~4.36.0 file (zero \texttt{sorry}, zero external dependencies, checked via \texttt{\#print axioms}) formalizing 13 discrete and algebraic subclaims: the $K_{k,k}\setminus I_k$ crossing obstruction and $k=2$ existence; the cyclic-word leading-unit matching identity; the orbit-sum and orbit-count algebraic identities under $q \mid (r^q - r)$; the inequalities $B_2 \le A_2$, $A_2 < r^3$, $A_q \ge r^{q-2} A_2$, and all three cleared-denominator rational cases of $J_q > J_2$; the integer degree-count lower bound and arithmetic $(v_A,v_B,e)$ sharpness witness for $b_d$; and integer upper-triangular $M$-matrix inverse positivity and componentwise minimax comparison. The real relaxations, analytic asymptotics, graph-theoretic tree constructions, and packing proofs are given in the text.
+  \item \texttt{anc/verify\_all.py}: standalone Python script (50-digit \texttt{mpmath.iv}) certifying all $440$ rational $M$-matrix checks, exact intercept enclosures $d(q)$ with analytic tail bounds, all $1 \le u \le 83$ Dedekind-eta saddle enclosures, all 12 rational schedules and $K_{\mathrm{opt}} \le 33.4020$ inside interval arithmetic, the $121$ whole-cell interval enclosures on $[8.2\times 10^4, 1.5\times 10^5]$, the closed-form all-sizes uniform tail bound for $\log_2 n \ge 1.5 \times 10^5$, and Table~\ref{tab:finite-bench}.
+\end{itemize}
+Large language models assisted with literature checks, symbolic exploration, adversarial proof auditing, verification scripting, and Lean~4 formalization; the author directed the work, reviewed all proofs and ancillary certificates, and takes full responsibility for every claim in this manuscript.
+
+\begin{thebibliography}{99}
+
+\bibitem{OpenAI26}
+OpenAI,
+\emph{The Exponential Time Hypothesis is False},
+manuscript, revised 25 October 2026 (Appendix~D, \nolinkurl{quantitative-contraction.tex}),
+\url{https://github.com/openai/math/blob/42907c9e999cc00d6abe7a50bfc1023250edd1b9/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-contraction.tex}.
+
+\bibitem{Anthropic26}
+Anthropic,
+\emph{A $2^{o(n)}$ Time Algorithm for 3-SAT},
+manuscript, 26 October 2026,
+\url{https://github.com/anthropics/formal-math}.
+
+\bibitem{Vandebroek26}
+B.~Vandebroek,
+\emph{Explicit Constants for Subexponential $\#k$-SAT: Quantitative Tensor Contraction, Sparsification and Sparse Networks},
+preprint, November 2026,
+\url{https://www.alphaxiv.org/abs/2611.subexponential-sat-tensor-contraction}.
+
+\bibitem{Majdoddin26}
+R.~Majdoddin,
+\emph{Lowered Crossover Points of Anthropic's Subexponential 3-SAT Algorithm},
+arXiv:2610.41622, October 2026.
+
+\bibitem{SS26}
+C.~Strassle and B.~Subercaseaux,
+\emph{Simulating Nondeterministic Turing Machines in Subexponential Deterministic Time},
+arXiv:2611.11832, November 2026.
+
+\bibitem{Bochum26}
+Akshima, R.~Bacho, Y.-H.~Huang, E.~Kiltz, A.~Nishaburi, S.~Nooripoor, N.~Tittelbach, and E.~Wiedijk,
+\emph{A Subexponential Time Algorithm for Elliptic Curve Discrete Logarithm},
+preprint, Version~0.2, October 2026,
+\url{https://github.com/bochum-crypto/subexponential-ecdl}.
+
+\bibitem{Kaarelson26}
+K.~Kaarelson,
+\emph{A Fast Algorithm for Elliptic-Curve Discrete Logarithms},
+preprint, Version~2, November 2026,
+\url{https://github.com/kaarelkaarelson/fast-ecdlp}.
+
+\bibitem{LZR26}
+S.~Liu, B.~Zhang, and K.~Ren,
+\emph{A Deterministic Subexponential-Time Algorithm for the Discrete Logarithm Problem},
+IACR Cryptology ePrint Archive, Report 2026/3020, November 2026.
+
+\bibitem{IPZ01}
+R.~Impagliazzo, R.~Paturi, and F.~Zane,
+\emph{Which problems have strongly exponential complexity?},
+J.\ Comput.\ Syst.\ Sci.\ 63 (2001), 512--530.
+
+\end{thebibliography}
+
+\end{document}
