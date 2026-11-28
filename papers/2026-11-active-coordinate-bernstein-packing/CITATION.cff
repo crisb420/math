@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you cite this manuscript or its verification artifacts, please use this metadata."
+title: "Active-Coordinate Rational Bernstein Packing, Equitable Edge-Coloring, and Multiplicity-Free Contraction Bounds for Boolean Tensor Networks"
+authors:
+  - family-names: Bulgaru
+    given-names: Cristian
+date-released: 2026-11-28
+license: MIT
+keywords:
+  - computational complexity
+  - Boolean tensor network contraction
+  - Bernstein packing
+  - equitable edge-coloring
+  - Semaev summation polynomials
+  - Lean 4
+  - interval arithmetic

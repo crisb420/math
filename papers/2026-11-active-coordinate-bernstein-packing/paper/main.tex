@@ -1,0 +1,484 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Active-Coordinate Rational Bernstein Packing, Equitable Edge-Coloring, and Multiplicity-Free Contraction Bounds for Boolean Tensor Networks},
+  pdfauthor={Cristian Bulgaru},
+  pdfcreator={LaTeX},
+  pdfproducer={pdfTeX}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calL}{\mathcal{L}}
+
+\title{Active-Coordinate Rational Bernstein Packing, Equitable Edge-Coloring, and Multiplicity-Free Contraction Bounds for Boolean Tensor Networks}
+
+\author{Cristian Bulgaru}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the deterministic $2^{O(M/\sqrt{\log_2 M})}$ Boolean tensor network (BTN) contraction framework of OpenAI (October 2026), Vandebroek (November 2026) and our companion paper~\cite{Bulgaru26a} obtained explicit contraction constants using an $L_2$-variance potential over the full cumulative grid alphabet $[r_d]^{a_d}$, reaching $C_0 \le 33.97$ for bounded degree, $C_\delta \le 33.41/\sqrt{1-\delta}$ for degree $\Delta \le s^\delta$, and $\log_2 n \ge 8.2\times 10^4$ for density-$4.27$ $\#\text{3-SAT}$. Here we ask a sharper structural question: \emph{when can a bipartite multigraph of maximum degree $\Delta \le s^\delta$ and maximum edge multiplicity $\mu_0 \le s^{\nu_0}$ inherit the simple-graph contraction bound?}
+
+Assuming the binary Cauchy--Hermite and finite Newton-mode contraction engine of~\cite{OpenAI26,Vandebroek26}, we replace full-alphabet $L_2$ packing by three mechanisms: (i)~\textbf{active-coordinate labeling} on $[r_d]^{u_d}$ using the upper $a_d - u_d$ slot bits as copy bits, eliminating cumulative $a_d$ from the alphabet exponent; (ii)~\textbf{exact two-stage deterministic rational Bernstein packing} via Raghavan pessimistic estimators with integer-snapped thresholds, halving the degree logarithm from $\Delta(2r^2-r)^a$ to $\Delta r^u$; and (iii)~\textbf{bipartite unique-ordered-class de Werra equitable edge-coloring with $K_G$-dilution}, exploiting $R \cap C = \varnothing$ so each vertex enters at most one ordered class per orbit. This yields four main results, certified in 50-digit interval arithmetic (\texttt{anc/verify\_all.py}) with 15 discrete and algebraic subclaims formalized in standalone Lean~4 (\texttt{anc/ActiveBernsteinPacking.lean}, zero \texttt{sorry}):
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Multiplicity-free threshold and flat plateau (Theorem~\ref{thm:thmA}).} The condition $\nu_0 \le 2\delta - \mu$ is necessary and sufficient for the root degree constraint to imply the root variance constraint across all degree-admissible real shares; paired with root $K_G$-dilution, every bipartite multigraph with $\nu_0 \le 2\delta - \mu$ inherits the simple-graph bound with zero multiplicity penalty. For simple inputs ($\nu_0 = 0, \mu = 1$), $C_\delta \le \mathbf{28.552}$ on the entire plateau $0 \le \delta \le 0.50$ ($\Delta \le \sqrt{s}$), breaking below $30$ ($-57.1\%$ vs.\ Vandebroek's $66.52$, $-69.2\%$ at $\delta = 0.51$). For all $\delta \in [0.70\mu,\mu)$ and $\nu_0 \le 2\delta-\mu$, $C_\delta \le \mathbf{19.574}/\sqrt{\mu-\delta}$ (breaking below $20$; $C_{0.75} \le \mathbf{39.143}$, $C_{0.90} \le \mathbf{61.888}$, $-72.3\%$ vs.\ $223.62$), and $C_\delta \le \mathbf{19.636}/\sqrt{\mu-\delta}$ on $[0.60\mu,\mu)$.
+  \item \textbf{Unrestricted high-degree multigraphs (Theorem~\ref{thm:thmB}).} Even with arbitrary parallel bundles ($\nu_0 \le \delta$), root $K_G$-dilution yields $C_\delta^{\mathrm{multi}} \le \mathbf{25.314}/\sqrt{\mu-\delta}$ for all $\delta \in [0.70\mu,\mu)$ ($C_{0.90}^{\mathrm{multi}} \le \mathbf{80.046}$, $-64.2\%$ vs.\ $223.62$ and $-24.2\%$ vs.~\cite{Bulgaru26a}).
+  \item \textbf{Explicit finite-size $\#\text{3-SAT}$ threshold (Theorem~\ref{thm:finite-3sat}).} Using the proved root multiplicity bound $\mu_0 \le \Delta_0 \le 6\lceil\log_2 n\rceil^3 + \lceil\log_2 n\rceil$ and $a_d < 0.45\log_2 s$, 188 whole-cell interval enclosures on $[56{,}000, 150{,}000]$ plus an all-sizes analytic tail for $\log_2 n \ge 150{,}000$ lower the density-$4.27$ $\#\text{3-SAT}$ contraction-tree exponential-factor threshold from $\log_2 n \ge 2.45\times 10^5$~\cite{Vandebroek26} and $8.2\times 10^4$~\cite{Bulgaru26a} to \textbf{$\log_2 n \ge 56{,}000$} ($4.375\times$ below~\cite{Vandebroek26}).
+  \item \textbf{Application: global bipartite Semaev $S_3$-tree BTN for prime-order $j=0$ curves (Theorem~\ref{thm:s3-twist} and Proposition~\ref{thm:global-s3-btn}).} For odd-order $E/\F_p : y^2 = x^3 + b_c$, we prove exact twist-locking and diagonal non-degeneracy of $S_3(x,y,z) = e_2^2 - 4(e_3+b_c)e_1$ and construct an explicit, semantically verified, globally 2-colored carry-polynomial Sch\"onhage--Strassen FFT relation-search BTN family $G_b$ with global $M = \Theta(b)$, $\Delta = \Theta(b^{3/4})$, and $\mu_0 = \Theta(b^{1/2})$, hitting $\nu_0 = 1/2 = 2\delta - 1$ identically and reducing the quoted squared contraction-constant upper bound at $\delta = 0.75$ by $11.42\times$ vs.\ Vandebroek's Theorem~1.1 ($\mu=0.98$).
+\end{enumerate}
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+The deterministic $2^{O(M/\sqrt{\log_2 M})}$ Boolean tensor network (BTN) contraction theorem of OpenAI~\cite{OpenAI26} (Appendix~D, \nolinkurl{quantitative-contraction.tex}, revised 25~October~2026) and the finite Newton-difference mode basis of Vandebroek~\cite{Vandebroek26} established explicit subexponential bounds for $\#k$-SAT, prime-field elliptic-curve discrete logarithms (ECDLP)~\cite{Bochum26,Kaarelson26,LZR26}, and deterministic $\mathrm{NTIME}$ simulation~\cite{SS26}. In our companion paper~\cite{Bulgaru26a}, we analyzed the $q$-adic Hermite minimax taper and odd-prime packet locality, and introduced depth-adaptive nonuniform $L_2$-potential packing with leaf cutoff $H = \lceil s/\lambda\rceil$, cutting Vandebroek's constants nearly in half (Table~\ref{tab:comparison}).
+
+Two structural bottlenecks remained untouched in~\cite{OpenAI26,Vandebroek26,Bulgaru26a}:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Cumulative-alphabet bloat.} At recursion depth $d$, the Cauchy grid has size $L_d = 2^{a_d}$ with $a_d = \sum_{j \le d}(u_j + m_a)$ so that the minimum active denominator $D_{\min} = 2^{a_{d-1}+m_a+1}$ absorbs inherited precision. Yet tapered Hermite recovery sets $q_t = 0$ for all shells $i = v_2(t) \ge u_d$ and never evaluates inactive shells. Labeling vertices on $[r_d]^{a_d}$ needlessly inflates the packing alphabet by $r_d^{2(a_d - u_d)}$ and couples every depth to cumulative $a_d$.
+  \item \textbf{Cauchy--Schwarz loss and degree exponent.} Controlling ordered-class loads $X_w$ via an $L_2$-variance potential $\sum_w (X_w - M/r^{2a})^2 \le 4 M \Delta$ loses a factor of $2^{a'/2}$ per orbit on orientation reversal (yielding $A_2(r) = 2r^2 - r$) and charges $\Delta (2r^2 - r)^a \ll M$, coupling degree $\Delta$ to the \emph{squared} alphabet size rather than to $r^u$.
+\end{enumerate}
+
+Removing both bottlenecks exposes a third phenomenon: once we replace global $L_2$ variance by two-stage pointwise concentration on $[r_d]^{u_d}$, parallel wires of multiplicity $\mu_d$ enter directly into Stage~1 incidence weights and must be controlled inductively across recursion depths via equitable bipartite edge-coloring. This leads naturally to the central structural question of this paper: \emph{when can a bipartite multigraph of degree $\Delta \le s^\delta$ and edge multiplicity $\mu_0 \le s^{\nu_0}$ inherit the simple-graph contraction bound with zero multiplicity penalty?}
+
+Table~\ref{tab:comparison} summarizes the exact provenance of inherited lemmas versus new claims and compares all headline bounds under matching hypotheses.
+
+\begin{table}[t]
+\centering
+\caption{Inherited framework versus new contributions and certified contraction constants $C_{\mathrm{total}}$ (including leaf cost) in $(s+\calL)^{O(1)} 2^{C_{\mathrm{total}} M/\sqrt{\log_2 s} + o(s/\sqrt{\log_2 s})}$. All new bounds are strictly asserted inside 50-digit \texttt{mpmath.iv} (\nolinkurl{anc/verify_all.py}).}
+\label{tab:comparison}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Result / Regime & Model / Hypotheses & Vand.~\cite{Vandebroek26} & Paper~1~\cite{Bulgaru26a} & \textbf{This paper} & vs.~\cite{Vandebroek26} \\
+\midrule
+\multicolumn{6}{@{}p{0.98\textwidth}@{}}{\raggedright\emph{Inherited unchanged:} Cauchy--Hermite kernel, tensor integrality (Lem.~D.4), immutable entries~\cite{OpenAI26}; Newton basis $w=2$ (Thm.~1.2 \& Lem.~2.2)~\cite{Vandebroek26}; leaf cutoff $H=\lceil s/\lambda\rceil$, H\"older tail, repaired $\Delta_0\le 6g^3+g$~\cite{Bulgaru26a}.} \\
+\midrule
+Bounded ($\delta=0, \mu=1$) & $\Delta=O(1)$ multigraph ($\nu_0=0$) & $66.52$ & $33.97$ & $\mathbf{28.552}$ & $-57.1\%$ \\
+Bounded ($\delta=0, \mu=.98$) & Explicit $0.98$ margin ($\nu_0=0$) & $66.52$ & $34.31$ & $\mathbf{28.841}$ & $-56.6\%$ \\
+Flat plateau ($\delta \le 0.50$) & Simple input ($\nu_0 = 0, \mu=1$) & $\le 92.85$ & $\le 47.72$ & $\mathbf{28.552}$ & $-69.2\%$ ($\delta=.51$) \\
+$\Delta \le s^{0.51}$ ($\mu=1$) & Simple / Multi ($\nu_0\le .51$) & $92.85$ & $47.72$ & $\mathbf{28.576}$ / $\mathbf{37.445}$ & $-69.2\%$ / $-59.7\%$ \\
+$\Delta \le s^{0.75}$ ($\mu=1$) & $\nu_0 \le .50$ / Multi ($\nu_0\le .75$) & $126.93^*$ & $66.80$ & $\mathbf{39.143}$ / $\mathbf{50.618}$ & $-69.2\%$ / $-60.1\%$ \\
+$\Delta \le s^{0.76}$ ($\mu=1$) & $\nu_0 \le .52$ / Multi ($\nu_0\le .76$) & $135.24$ & $68.19$ & $\mathbf{39.952}$ / $\mathbf{51.663}$ & $-70.5\%$ / $-61.8\%$ \\
+$\Delta \le s^{0.90}$ ($\mu=1$) & $\nu_0 \le .80$ / Multi ($\nu_0\le .90$) & $223.62$ & $105.66$ & $\mathbf{61.888}$ / $\mathbf{80.046}$ & $-72.3\%$ / $-64.2\%$ \\
+Univ.\ $K$ ($\delta\in[.70\mu,\mu)$) & $\nu_0 \le 2\delta-\mu$ / Multi ($\nu_0\le\delta$) & $62.97^\dagger$ & $33.41$ & $\mathbf{19.574}$ / $\mathbf{25.314}$ & $-68.9\%$ / $-59.8\%$ \\
+Univ.\ $K$ ($\delta\in[.60\mu,\mu)$) & $\nu_0 \le 2\delta-\mu$ / Multi ($\nu_0\le\delta$) & $62.97^\dagger$ & $33.41$ & $\mathbf{19.636}$ / $\mathbf{25.475}$ & $-68.8\%$ / $-59.5\%$ \\
+$\#\text{3-SAT}$ ($D=4.27$) & Tree exp.\ $\le 2^{0.99n}$, $\log_2 n \ge$ & $245{,}000$ & $82{,}000$ & $\mathbf{56{,}000}$ & $\mathbf{4.375\times}$ lower \\
+\bottomrule
+\multicolumn{6}{@{}p{0.98\textwidth}@{}}{\raggedright\scriptsize $^*$Margin-1 extrapolation $62.9664/\sqrt{1-0.75}+1$; Vandebroek's published $\mu=0.98$ Theorem~1.1 gives $62.9664/\sqrt{0.98-0.75}+1 \approx 132.294$. $^\dagger$Vandebroek's universal prefactor $62.97$ excludes the additive $+1$ leaf term and uses fixed margin $\mu = 0.98$; Paper~1 and this paper fold leaf cost into $o(s/\sqrt{\log_2 s})$ via $H = \lceil s/\lambda\rceil$.}
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Active-Coordinate Labeling and Copy-Bit Invariance}
+\label{sec:active-coord}
+
+Let $G_d = (R, C, E)$ be the bipartite multigraph at recursion depth $d \ge 0$ with $M_d = |E|$ wires, maximum degree $\Delta_d$, and maximum parallel-edge multiplicity $\mu_d = \max_{(u,v) \in R \times C} m(u,v)$. Fix active shell count $u_d \ge 2$, level margin $m_a \ge 1$, cumulative exponent $a_d = \sum_{j=0}^d (u_j + m_a)$ ($a_{-1} = 0$), and Cauchy grid size $L_d = 2^{a_d}$.
+
+\begin{lemma}[Active-coordinate copy-bit preservation and rounding allowance]\label{lem:active-copy}
+Label vertices only on the $u_d$ active coordinates: $\ell : R \cup C \to [r_d]^{u_d}$ ($r_d \ge 3$). Index each packet's $L_d = 2^{a_d}$ slots by $x = x_{\mathrm{low}} + 2^{u_d} x_{\mathrm{high}}$ with $0 \le x_{\mathrm{low}} < 2^{u_d}$ and $0 \le x_{\mathrm{high}} < 2^{a_d - u_d}$. Partition $[r_d]^{2u_d}$ into coordinatewise-reversal orbits $\calG_d$. For an orbit $G \in \calG_d$ with $a' \le u_d$ crossing active coordinates ($s_G = |G| = 2^{a'}$), assign each ordered class $w \in G$ the $c_G = L_d / s_G = 2^{a_d - a'}$ slots whose $a'$ crossing bits of $x_{\mathrm{low}}$ match $w$'s orientation, letting the remaining $u_d - a'$ bits of $x_{\mathrm{low}}$ and all $a_d - u_d$ bits of $x_{\mathrm{high}}$ act as free copy bits. Place both ends of each real wire in the same slot and leave unused slots port-free. Then:
+\begin{enumerate}[leftmargin=*]
+  \item The Cauchy kernel $W_{xy}(T)$, its grid, its denominator, and tensor integrality at \emph{all} interpolation nodes (active and inactive) are identical to~\cite{OpenAI26}.
+  \item For every active shell $0 \le i < u_d$ and active node $t$ with $v_2(t) = i$, the column label in coordinate $i$ is constant on every tile $y = y_0 + 2^{i+1} j$ ($0 \le y_0 < 2^{i+1}$), and every crossing pair $(x,y)$ satisfies $v_2(t - y_0 + x) \le i$. Hence the finite Newton-mode expansion~\cite[Theorem~1.2 and Lemma~2.2]{Vandebroek26} holds unchanged with $2^{i+1} = 2 L_d / D_t$ tiles per crossing packet.
+  \item With $K_G = \lceil \max_{w \in G} X_w / c_G \rceil$ packets for orbit $G$ (where $X_w$ is the number of wires in ordered class $w$), the slot count satisfies $L_d K_G < s_G \max_{w \in G} X_w + L_d$, and the worst-case global rounding allowance across all $|\calG_d| = (r_d(r_d+1)/2)^{u_d}$ orbits is
+  \begin{equation}\label{eq:active-rounding}
+   L_d |\calG_d| = 2^{a_d - u_d}(r_d^2 + r_d)^{u_d} = 2^{a_{d-1} + m_a}(r_d^2 + r_d)^{u_d}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Item~(1) holds because every packet still uses $L_d$ consecutive slots, matching both endpoints of each real wire and omitting ports on dummy slots, so the polynomial ring deformation and integrality proof of~\cite[Lemma~D.4]{OpenAI26} apply verbatim at all nodes (including inactive shells where $q_t = 0$). For item~(2), $i < u_d$ implies $2^{i+1} \mid 2^{u_d}$, so adding $2^{u_d} x_{\mathrm{high}}$ preserves residues modulo $2^{i+1}$ (Lean: \texttt{active\_copy\_bit\_mod\_invariant}). Thus bit $i$ depends only on $x_{\mathrm{low}}$ and is fixed along every tile $y_0 + 2^{i+1} j$; carries into the high copy bits cannot change $(t - y_0 + x) \bmod 2^{i+1}$, so crossing pairs still satisfy $v_2(t - y_0 + x) \le i$ exactly as in~\cite{OpenAI26}. For item~(3), $L_d K_G < L_d(\max_{w \in G} X_w / (L_d/s_G) + 1) = s_G \max_{w \in G} X_w + L_d$, and summing $L_d = 2^{a_d}$ over $|\calG_d| = (r_d(r_d+1)/2)^{u_d}$ yields~\eqref{eq:active-rounding} (cleared-denominator identity machine-checked in Lean: \texttt{active\_orbit\_rounding\_identity}).
+\end{proof}
+
+\begin{remark}[Independence of the rounding constraint]\label{rem:rounding-indep}
+Even if $X_w$ concentrates tightly around $M_d / r_d^{2u_d}$, every occupied orbit uses at least one packet of $L_d$ slots (so $L_d |\calG_d|$ is the worst-case rounding allowance; ceiling loss vanishes for an orbit $G$ only when $c_G$ divides $\max_{w \in G} X_w$). Hence controlling $L_d |\calG_d| = o(M_d)$ imposes the independent strict exponent constraint
+\begin{equation}\label{eq:B1-round}
+ \bar{a}_{d-1} + \bar{u}_d \log_2(r_d^2 + r_d) < \mu,
+\end{equation}
+which is not implied by variance or degree bounds alone (e.g.\ at $d=0, \mu=1, r_0=3, \bar{u}_0=0.29$, variance $0.29\log_2 9 \approx 0.919 < 1$ and degree $0.29\log_2 3 \approx 0.460 < 1$ both pass, while rounding $0.29\log_2 12 \approx 1.040 > 1$ fails).
+\end{remark}
+
+% ============================================================================
+\section{Two-Stage Exact Rational Bernstein Packing and Equitable Coloring}
+\label{sec:bernstein-dewerra}
+
+To eliminate Cauchy--Schwarz's $2^{a'/2}$ factor and halve the degree logarithm while keeping deterministic polynomial-time and polynomial-space execution with zero floating-point error, we construct $\ell : R \cup C \to [r_d]^{u_d}$ in two stages via Raghavan's rational pessimistic estimators~\cite{Raghavan88}.
+
+\begin{lemma}[Exact rational Raghavan pessimistic estimators with integer-snapped thresholds]\label{lem:raghavan-exact}
+Let $Z_1, \dots, Z_K \in \{0,1\}$ be independent Bernoulli variables with $\Pr[Z_j = 1] = p_j \in \Q \cap (0, 1]$, integer weights $w_j \in \Z_{\ge 0}$ bounded by a \emph{rational} cap $D \in \Q_{>0}$, $X = \sum_{j=1}^K w_j Z_j \in \Z_{\ge 0}$, and $m = \E[X] \in \Q_{>0}$ (if $m = 0$, $X = 0$ deterministically). Let $N \ge 2$ and let $L_{\mathrm{rat}} \in \Q$ satisfy $L_{\mathrm{rat}} > \ln N$.
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Upper tail.} Put $T_+ \coloneqq \sqrt{2 D m L_{\mathrm{rat}}} + 2 D L_{\mathrm{rat}}$ and exact rational $t_+ \coloneqq \lceil m + T_+ \rceil - m \in \Q_{>0}$ (computable exactly in $\Z$ by squaring after clearing denominators, including exact-square cases). Set exact rational $\theta_+ \coloneqq \frac{t_+}{D(m + t_+)} \in (0, 1/D)$ and $P_+ \coloneqq \prod_{j=1}^K (1 + \theta_+ w_j Z_j) \ge 1$. Then $X \ge m + T_+ \iff X \ge m + t_+$, and on this event $P_+ / \E[P_+] > N$.
+  \item \textbf{Lower tail.} Put $T_- \coloneqq 2\sqrt{D m L_{\mathrm{rat}}}$ and exact rational $t_- \coloneqq m - \lfloor m - T_- \rfloor \in \Q_{>0}$. If $t_- > m$, then $m - T_- < 0$ and $X \le m - T_-$ is impossible ($X \ge 0$). Otherwise $0 < t_- \le m$; set exact rational $\theta_- \coloneqq \frac{t_-}{2 D m} \in (0, \frac{1}{2D}]$ and $P_- \coloneqq \prod_{j=1}^K (1 - \theta_- w_j Z_j) \ge 2^{-K} > 0$. Then $X \le m - T_- \iff X \le m - t_-$, and on this event $P_- / \E[P_-] > N$.
+  \item \textbf{Deterministic construction.} Given at most $N$ one-sided constraints over independent vertex choices in an alphabet of size $n$ (each weight $w_j$ being the sum of parallel edges to one vertex), summing $\Phi = \sum_{c=1}^{N'} P_c / \E[P_c]$ over retained constraints ($N' \le N$) gives $\E[\Phi] = N' \le N$. Assigning vertices sequentially to minimize exact rational conditional expectation maintains $\Phi_{\mathrm{final}} \le N$; since every term is strictly positive, every \emph{retained} upper constraint satisfies $X < m + T_+$ and every \emph{retained} lower constraint satisfies $X > m - T_-$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $X \in \Z$, $X \ge m + T_+ \iff X \ge \lceil m + T_+ \rceil = m + t_+$ and $X \le m - T_- \iff X \le \lfloor m - T_- \rfloor = m - t_-$, with $t_+ \ge T_+$ and $t_- \ge T_-$.
+For~(1), $\ln(1+u) \ge u - \frac{1}{2}u^2$ for all $u \ge 0$ (derivative $u^2/(1+u) \ge 0$) and $1 + x \le e^x$ give
+\[
+ \ln \frac{P_+}{\E[P_+]}
+ \ge \sum_j Z_j\!\left(\theta_+ w_j - \tfrac{1}{2}\theta_+^2 w_j^2\right) - \theta_+ m
+ \ge \theta_+\!\left(1 - \tfrac{1}{2}\theta_+ D\right) X - \theta_+ m.
+\]
+On $X \ge m + t_+$, since $1 - \frac{1}{2}\theta_+ D > 0$, substituting $\theta_+ = \frac{t_+}{D(m+t_+)}$ gives $\ln(P_+/\E[P_+]) \ge \theta_+ t_+ - \frac{1}{2}\theta_+^2 D(m+t_+) = \frac{t_+^2}{2 D(m+t_+)}$. As $t \mapsto t^2/(m+t)$ increases on $(0,\infty)$ and $T_+ = A + 2 D L_{\mathrm{rat}}$ ($A = \sqrt{2 D m L_{\mathrm{rat}}} > 0$) satisfies $T_+^2 - 2D(m+T_+)L_{\mathrm{rat}} = 2 A D L_{\mathrm{rat}} > 0$ (cleared integer form in Lean: \texttt{bernstein\_upper\_threshold}), we get $\ln(P_+/\E[P_+]) > L_{\mathrm{rat}} > \ln N$.
+
+For~(2), on $0 < t_- \le m$ we have $0 \le \theta_- w_j \le \theta_- D = \frac{t_-}{2m} \le \frac{1}{2}$, so every factor in $P_-$ and $\E[P_-]$ is at least $1/2$ (even if $p_j = 1$). Using $\ln(1-u) \ge -u - u^2$ on $[0, 1/2]$ (derivative $u(1-2u)/(1-u) \ge 0$) and $1 - x \le e^{-x}$, on $X \le m - t_-$ we obtain
+\[
+ \ln\frac{P_-}{\E[P_-]} \ge -\theta_-(1 + \theta_- D)(m - t_-) + \theta_- m
+ \ge \theta_- t_- - \theta_-^2 D m = \frac{t_-^2}{4 D m} \ge \frac{T_-^2}{4 D m} = L_{\mathrm{rat}} > \ln N.
+\]
+Item~(3) follows immediately from linearity of conditional expectation over arbitrarily dependent constraints: each rational factor has bit length polynomial in the encoding lengths of $p_j, D, L_{\mathrm{rat}}, w_j$ (in Lemma~\ref{lem:two-stage}, all are $O(\log(M + n))$ bits), so each product of $\le M$ factors and the sum of $N' \le N$ products over a common denominator stay in polynomial time and space when $N, n \le \mathrm{poly}(M)$.
+\end{proof}
+
+\begin{lemma}[Two-stage active-coordinate packing with explicit bounds]\label{lem:two-stage}
+Let $G_d = (R, C, E)$ be a bipartite multigraph with $M \ge 4$ wires, max degree $\Delta$, max edge multiplicity $\mu_d$, active parameters $r_d \ge 3, u_d \ge 1$, and $n \coloneqq r_d^{u_d} \le M$. Ignore isolated vertices ($|R|, |C| \le M$), and fix the explicit integer $L_2 \coloneqq \lceil \log_2(4 M n) \rceil > \ln(4 M n)$. In deterministic time and space polynomial in $M + \calL$, one constructs $\ell : R \cup C \to [r_d]^{u_d}$ satisfying simultaneously:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Pointwise class loads:} For every ordered label pair $w = (\ell_R, \ell_C) \in [r_d]^{2 u_d}$,
+  \[
+   \left|X_w - \frac{M}{n^2}\right| \le \eta_{\mathrm{pt}} \frac{M}{n^2},
+   \qquad
+   \eta_{\mathrm{pt}} \coloneqq \varepsilon_1 + 2 n \sqrt{\frac{(1+\varepsilon_1) D_{\max} L_2}{M}} + \frac{2 n^2 D_{\max} L_2}{M},
+  \]
+  where $\varepsilon_1 \coloneqq 2\sqrt{\frac{\Delta n L_2}{M}} + \frac{2 \Delta n L_2}{M}$ and $D_{\max} \coloneqq \frac{2\Delta}{n} + \frac{5}{2}\mu_d L_2 \in \Q_{>0}$.
+  \item \textbf{Total and crossing packet counts:} Total packets are at most $(1 + \eta_p) M / L_d$ and coordinate-$i$ crossing packets are at most $\bigl(\frac{r_d - 1}{r_d} + \eta_p\bigr) M / L_d$ ($0 \le i < u_d$), where
+  \[
+   \eta_p \coloneqq \eta_{\mathrm{pt}} + \frac{2^{a_{d-1}+m_a}(r_d^2 + r_d)^{u_d}}{M}.
+  \]
+  \item \textbf{Child wire counts:} For every $0 \le i < u_d$ and $g \in [r_d]$, child $g$ receives $R_{i,g} + C_{i,g} \le \frac{2(1+\eta_{\mathrm{port}})}{r_d} M$ real wires, where $\eta_{\mathrm{port}} \coloneqq \sqrt{\frac{2 r_d \Delta L_2}{M}} + \frac{2 r_d \Delta L_2}{M}$.
+  \item \textbf{Symmetric vertex-to-class incidence cap:} Every vertex $z \in R \cup C$ and ordered label pair $w \in [r_d]^{2u_d}$ satisfy $d_w(z) \le D_{\max}$ (where $d_w(z)$ counts edges incident to $z$ lying in class $w$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $r_d \ge 3$ and $u_d \ge 1$, we have $u_d r_d \le r_d^{u_d} = n$.
+\textbf{Stage~1 (label $u \in R$ uniformly in $[r_d]^{u_d}$).} Apply Lemma~\ref{lem:raghavan-exact} to three constraint families:
+(1a) $2n$ upper/lower bounds on row-class degree sums $S_R(\ell_R) = \sum_{u \in R} \deg(u)\1_{\ell(u)=\ell_R}$ ($m = M/n, D = \Delta$);
+(1b) at most $Mn$ upper bounds on column-to-row-class incidences $d_{R_{\ell_R}}(v) = \sum_{u \in N(v)} m(u,v)\1_{\ell(u)=\ell_R}$ ($m = \deg(v)/n \le \Delta/n, D = \mu_d$);
+(1c) $u_d r_d$ upper bounds on coordinate row ports $R_{i,g}$ ($m = M/r_d, D = \Delta$).
+The total constraint count is $N_1 \le 2n + M n + u_d r_d \le (M+3)n \le 2 M n < 4 M n$ (as $M \ge 4$), so $L_2 > \ln N_1$. Stage~1 delivers $|S_R(\ell_R) - M/n| \le \varepsilon_1 (M/n)$, $R_{i,g} \le M/r_d + \sqrt{2 M \Delta L_2/r_d} + 2\Delta L_2$, and via AM--GM $\sqrt{2(\Delta/n)(\mu_d L_2)} \le \Delta/n + \frac{1}{2}\mu_d L_2$ (cleared form in Lean: \texttt{am\_gm\_Dmax\_cleared}),
+\[
+ d_{R_{\ell_R}}(v) \le \frac{\Delta}{n} + \sqrt{\frac{2 \Delta \mu_d L_2}{n}} + 2\mu_d L_2 \le \frac{2\Delta}{n} + \frac{5}{2}\mu_d L_2 = D_{\max} \in \Q_{>0}.
+\]
+
+\textbf{Stage~2 (conditioned on fixed row labels, label $v \in C$ uniformly in $[r_d]^{u_d}$).} Now $S_R(\ell_R)$ and $d_{R_{\ell_R}}(v) \le D_{\max}$ are fixed. Apply Lemma~\ref{lem:raghavan-exact} over independent column vertices $v \in C$ to:
+(2a) up to $2n^2$ upper/lower bounds on $X_{(\ell_R,\ell_C)} = \sum_{v \in C} d_{R_{\ell_R}}(v)\1_{\ell(v)=\ell_C}$ (whenever $S_R(\ell_R) = 0$, $X_w = 0$ deterministically with no estimator needed; otherwise exact conditional mean $m' = S_R(\ell_R)/n \le (1+\varepsilon_1)M/n^2$ and rational cap $D = D_{\max}$);
+(2b) at most $Mn$ upper bounds on row-to-column-class incidences $d_{(\ell(u),\ell_C)}(u) = \sum_{v \in N(u)} m(u,v)\1_{\ell(v)=\ell_C}$ ($m \le \Delta/n, D = \mu_d$);
+(2c) $u_d r_d$ upper bounds on column ports $C_{i,g}$ ($m = M/r_d, D = \Delta$).
+Total constraints $N_2 \le 2n^2 + Mn + u_d r_d \le (2n+M+1)n \le 4 M n$ (as $n \le M$), so $L_2 > \ln N_2$. Centering via $|X_w - M/n^2| \le |X_w - m'| + |S_R(\ell_R) - M/n|/n$ gives item~(1); summing Lemma~\ref{lem:active-copy}(3) over all orbits $\calG_d$ (mass $\sum_G s_G = n^2$) and crossing orbits $\calG_{d,i}$ (mass $\frac{r_d-1}{r_d} n^2$) gives item~(2); adding $R_{i,g} + C_{i,g}$ gives item~(3); and combining (1b) and (2b) gives item~(4).
+\end{proof}
+
+\begin{lemma}[Bipartite unique-ordered-class de Werra coloring and $K_G$-dilution]\label{lem:dewerra}
+Assume $\eta_{\mathrm{pt}} \le 1/2$ in Lemma~\ref{lem:two-stage}. Then every ordered class satisfies $X_w \ge \frac{1}{2} M / n^2$, so every orbit $G \in \calG_d$ is nonempty with
+\begin{equation}\label{eq:Kmin}
+ K_G \ge \max\!\left(1,\; \frac{M \cdot 2^{a'}}{2 n^2 L_d}\right)
+ \ge \max\!\left(1,\; \frac{M}{2 \cdot 2^{a_{d-1}+m_a}(2 r_d^2)^{u_d}}\right) \eqqcolon \max(1, K_{\min}).
+\end{equation}
+In deterministic polynomial time and space, one can assign the edges of each class $w \in G$ to the $K_G$ packets of orbit $G$ (each packet receiving $\le \lceil X_w / K_G \rceil \le c_G$ edges of class $w$) so that in every child network $g \in [r_d]$, the maximum parallel-edge multiplicity satisfies
+\begin{equation}\label{eq:mu-prop}
+ \mu_{d+1} \le \max_{G \in \calG_d} \left\lceil \frac{D_{\max}}{K_G} \right\rceil
+ \le 1 + \frac{\frac{2\Delta_d}{n_d} + \frac{5}{2}\mu_d L_2}{\max(1, K_{\min})}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix an orbit $G \in \calG_d$ and ordered class $w \in G$, and let $H_w$ be the bipartite multigraph of the $X_w$ edges in class $w$. Split each vertex $z$ of $H_w$ into $\lfloor d_w(z)/K_G \rfloor$ full clones of degree $K_G$ and at most one residual clone of degree $d_w(z) \bmod K_G$ (Lean: \texttt{dewerra\_clone\_degree\_sum}). Complete the split graph to a $K_G$-regular bipartite multigraph, extract $K_G$ edge-disjoint perfect matchings (K\"onig's theorem), and drop completion edges; each full clone sees every color once and the residual clone sees each color at most once, so merging clones yields at most $\lceil d_w(z)/K_G \rceil$ edges of $z$ in each color (Lean: \texttt{dewerra\_ceil\_bound}). Whenever two global color sizes satisfy $c_a \ge c_b + 2$, the subgraph of colors $\{a,b\}$ contains an alternating path with one extra edge of color $a$; swapping along it preserves properness (hence vertex equitability on the clones) and decreases $\sum_j c_j^2$ by at least $2$ (Lean: \texttt{color\_swap\_strict\_drop}). Since $\sum_j c_j^2 \le X_w^2$, polynomially many swaps equalize all class sizes to $\{\lfloor X_w/K_G \rfloor, \lceil X_w/K_G \rceil\} \le c_G$ in polynomial space (cf.\ de Werra~\cite{deWerra71}).
+
+Finally, in child $g$~\cite[Section~D]{OpenAI26}, all retained old vertices of group $g$ ($R_g \cup C_g$) form one side of the bipartition and the new packet vertices $P$ form the other side, with one edge $(z, P)$ per retained port of $z$ in $P$. Because $G_d = (R, C, E)$ is bipartite ($R \cap C = \varnothing$), any fixed vertex $z \in R \cup C$ belongs exclusively to $R$ or exclusively to $C$ with fixed active word $\ell(z) \in [r_d]^{u_d}$. Inside any coordinatewise unordered-pair orbit $G$, fixing one endpoint's symbol in each coordinate uniquely determines the partner word (both for crossing and equal-symbol coordinates; Lean: \texttt{unordered\_pair\_partner\_unique}, \texttt{bipartite\_unique\_ordered\_class}). Thus $z$ participates in \emph{at most one} ordered class $w \in G$—yielding a factor-of-$2$ sharpening over counting both orientations. (Note that unique class membership still allows repeated incidences $m(z, P) > 1$ when $d_w(z) > K_G$, e.g.\ in $K_{3h,3h}$ with $L = 4h$, which is precisely bounded by $\lceil d_w(z)/K_G \rceil$.) Applying $d_w(z) \le D_{\max}$ and~\eqref{eq:Kmin} gives~\eqref{eq:mu-prop}.
+\end{proof}
+
+% ============================================================================
+\section{The Multiplicity-Free Threshold and Asymptotic Bounds}
+\label{sec:asymptotics}
+
+Fix a finite prefix $(r_0, \dots, r_{D-1})$, a tail group count $r_{\mathrm{tail}} \ge 3$, and normalized shares $(\bar{u}_0,\allowbreak \dots,\allowbreak \bar{u}_{D-1},\allowbreak \bar{U}_{\mathrm{tail}}) \in \R_{>0}^{D+1}$ with cumulative sums $\bar{a}_d = \sum_{j=0}^d \bar{u}_j$ ($\bar{a}_{-1} = 0$, $\bar{a}_{\max} = \bar{a}_{D-1} + \bar{U}_{\mathrm{tail}}$), input degree exponent $\delta \in [0, 1)$, input multiplicity exponent $\nu_0 \in [0, \delta]$, and packing margin $\mu \in (\delta, 1]$. On the tail $d = D + k$ ($k \ge 0$), assign H\"older-optimal shares $\bar{u}_{D+k} = c_{\mathrm{tail}} x_k \bar{U}_{\mathrm{tail}}$ where $\rho_{\mathrm{tail}} = 2/r_{\mathrm{tail}}$, $x_k = \rho_{\mathrm{tail}}^{2k/3}$, and $c_{\mathrm{tail}} = 1 - \rho_{\mathrm{tail}}^{2/3}$, giving the contraction constant objective~\cite{Bulgaru26a}
+\begin{equation}\label{eq:C-obj}
+ C(r,\bar{u}) = \frac{2\pi}{\ln 2}\left[\sum_{d=0}^{D-1} \left(\prod_{j=0}^{d-1}\frac{2}{r_j}\right)\sqrt{\frac{r_d-1}{r_d}}\frac{1}{\sqrt{\bar{u}_d}}
+ + \left(\prod_{j=0}^{D-1}\frac{2}{r_j}\right)\sqrt{\frac{r_{\mathrm{tail}}-1}{r_{\mathrm{tail}}}}\frac{c_{\mathrm{tail}}^{-3/2}}{\sqrt{\bar{U}_{\mathrm{tail}}}}\right].
+\end{equation}
+From Lemmas~\ref{lem:active-copy}--\ref{lem:dewerra}, normalizing exponents by $\log_2 s$ yields the \textbf{active-coordinate Bernstein polytope} for an upper multiplicity envelope $\nu_0, \nu_1, \dots \ge 0$ (requiring $\bar{a}_{\max} < 0.89$ so immutable packet-entry evaluation stays $2^{O(L \log s)} = 2^{o(s^{0.9})}$): at every depth $d \ge 0$,
+\begin{align}
+ \text{(B1\_round)}\quad & \bar{a}_{d-1} + \bar{u}_d \log_2(r_d^2 + r_d) < \mu, \label{eq:poly-round}\\
+ \text{(B1\_var)}\quad & \nu_d + \bar{u}_d \cdot 2\log_2 r_d < \mu, \label{eq:poly-var}\\
+ \text{(B2\_deg)}\quad & \max(\delta, \bar{a}_{d-1}) + \bar{u}_d \log_2 r_d < \mu, \label{eq:poly-deg}\\
+ \text{(B3\_nu)}\quad & \nu_{d+1} \ge \max\!\Bigl(0,\; \max(\delta,\bar{a}_{d-1}) + \bar{a}_{d-1} + \bar{u}_d\log_2(2r_d) - \mu,\; \nu_{\mathrm{inh},d}\Bigr), \label{eq:poly-nu}
+\end{align}
+where $\nu_{\mathrm{inh},d} = \nu_d$ is always admissible, and whenever $\bar{a}_{d-1} + \bar{u}_d\log_2(2 r_d^2) < \mu$ ($K_G$-dilution valid), we may take $\nu_{\mathrm{inh},d} = \nu_d + \bar{a}_{d-1} + \bar{u}_d\log_2(2 r_d^2) - \mu$.
+
+\begin{lemma}[Three-point uniform tail reduction and asymptotic trial-depth induction]\label{lem:tail-induction}
+Fix $0 < \mu \le 1$, $\delta \in [0, \mu)$, $\nu_0 \in [0, \delta]$, and a rational schedule with prefix envelope $\nu_1, \dots, \nu_D$ and two tail levels $\nu_{\mathrm{t1}}, \nu_\infty$ ($\nu_D \le \nu_{\mathrm{t1}} \le \nu_\infty$).
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Finite tail check.} On the H\"older tail, $\bar{a}_{D+k-1} = \bar{a}_{\max} - \bar{U}_{\mathrm{tail}} x_k$ and $\bar{u}_{D+k} = c_{\mathrm{tail}} \bar{U}_{\mathrm{tail}} x_k$ are affine in $x_k \in [0, x_1]$ ($k \ge 1$). Hence every left-hand side of~\eqref{eq:poly-round}--\eqref{eq:poly-nu} is convex in $x_k$: checking~\eqref{eq:poly-round}--\eqref{eq:poly-deg} with strict slack $\sigma > 0$ and the envelope bound~\eqref{eq:poly-nu} (where the undiluted fixed-point branch $\nu_\infty \ge \nu_\infty$ at $x = 0$ is non-strict) at prefix depths $0 \le d < D$, tail entry $k=0$ ($\nu_D \to \nu_{\mathrm{t1}}$), first propagated point $k=1$ ($\nu_{\mathrm{t1}} \to \nu_\infty$), limit $x=0$ ($\nu_\infty \to \nu_\infty$), together with $\nu_\infty + (c_{\mathrm{tail}} x_1 \bar{U}_{\mathrm{tail}}) 2\log_2 r_{\mathrm{tail}} < \mu$ (with slack $\ge \sigma$), uniformly certifies~\eqref{eq:poly-round}--\eqref{eq:poly-nu} for all $k \ge 0$ (convexity step in Lean: \texttt{convex\_endpoint\_dominance}).
+  \item \textbf{Recursive induction.} Assume the finite check of~(1) succeeds with strict slack $\sigma > 0$ on~\eqref{eq:poly-round}--\eqref{eq:poly-deg} and $\bar{a}_{\max} < 0.89$. Under the ring and entry-computability hypotheses of~\cite[Theorem~D.1]{OpenAI26} and~\cite[Theorem~1.2]{Vandebroek26}, any bipartite multigraph with $M \le C s$ wires, $\Delta_0 \le \lceil s^\delta \rceil$ (or $O(1)$ at $\delta=0$), and $\mu_0 \le \lceil s^{\nu_0} \rceil$ (or $O(1)$ if $\nu_0=0$) is contracted deterministically in polynomial space and time $(s+\calL)^{O(1)} 2^{(C(r,\bar{u})+o(1))M/\sqrt{\log_2 s} + o(s/\sqrt{\log_2 s})}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Item~(1) follows because a maximum of affine functions on $[0, x_1]$ attains its maximum at an endpoint, and $\nu_{D+k} \le \nu_\infty$ for all $k \ge 1$ while $\bar{u}_{D+k} \le \bar{u}_{D+1}$. For item~(2), set $\lambda = \lceil \log_2 s \rceil$, $H = \lceil s / \lambda \rceil$, $m_a = \lceil \log_2^2 \lambda \rceil$, integer shares $u_d = \lfloor \bar{u}_d \lambda \rfloor$, and trial depth $J = D + \lceil 2(\log_2 \lambda + \log_2 C)/\log_2(1/\rho_{\mathrm{tail}}) \rceil = O(\log \lambda)$. Retaining $\Delta_d \le \max(\Delta_0, 2 L_{d-1})$ across $d \le J$, cumulative grid margins cost $(J+1)m_a = O(\log^3 \lambda)$ bits, and charging $O((d+1)m_a + \log \lambda)$ per multiplicity update costs $O(\log^4 \lambda) = o(\lambda)$ bits. Suppose for contradiction that some active call at depth $d^* \le J$ violates its packing/port decay $s^{-\sigma/4}$. By minimality of $d^*$, all predecessors satisfy $\eta_{\mathrm{port},j} \le s^{-\sigma/4}$ and $\mu_d \le s^{\nu_d + o(1)}$, while activity gives $M_{d^*} > H = s/\lambda = s^{1-o(1)}$. In particular, predecessor wire shrinkage combined with $M_{d^*} > H$ forces any tail call $d^* = D + k$ to obey $\rho_{\mathrm{tail}}^k = \Omega(1/\lambda)$, hence $u_{d^*} = \Omega_{\mu,\delta}(\lambda^{1/3}) \to \infty$ (ensuring $u_{d^*} \ge 2$ and justifying flooring uniformly), while strict slack $\sigma > 0$ in~\eqref{eq:poly-deg} gives $n = r_{d^*}^{u_{d^*}} \le s^{\mu - \sigma} < M_{d^*}$ for large $s$ (verifying Lemma~\ref{lem:two-stage}'s domain hypotheses before invoking it). Strict slack $\sigma > 0$ in~\eqref{eq:poly-round}--\eqref{eq:poly-deg} then forces $\Delta_{d^*} n L_2 / M_{d^*}$, $\mu_{d^*} n^2 L_2^2 / M_{d^*}$, and $2^{a_{d^*-1}+m_a}(r_{d^*}^2+r_{d^*})^{u_{d^*}}/M_{d^*}$ all to be $s^{-\sigma + o(1)}$, yielding $\eta_{\mathrm{pt}} \le 1/2$ \emph{before} invoking~\eqref{eq:Kmin}--\eqref{eq:mu-prop} and $\eta_{p,d^*}, \eta_{\mathrm{port},d^*} = s^{-\sigma/2 + o(1)} = o(s^{-\sigma/4})$ (strictly below $s^{-\sigma/4}$ for large $s$), contradicting minimality of $d^*$. Thus $\prod_{d < J}(1 + \eta_{\mathrm{port},d}) = 1 + o(1)$, every active call terminates before depth $J$, and $\bar{a}_{\max} < 0.89$ keeps immutable packet-entry evaluation~\cite[Section~D]{OpenAI26} within $2^{O(L \log s)} = 2^{o(s^{0.9})}$.
+\end{proof}
+
+\begin{proposition}[Sharp constraint implication for multiplicity-free contraction]\label{prop:sharp-threshold}
+Fix $\mu \in (0, 1]$ and $\delta \in [0, \mu)$. The inequality $\nu_0 \le 2\delta - \mu$ is \emph{necessary and sufficient} for the root degree constraint $\delta + \bar{u}_0 \log_2 r_0 < \mu$ to imply the root variance constraint $\nu_0 + \bar{u}_0 \cdot 2\log_2 r_0 < \mu$ for every degree-admissible real share $\bar{u}_0 > 0$ (cleared integer form in Lean: \texttt{sharp\_\allowbreak multiplicity\_\allowbreak free\_\allowbreak threshold}). Moreover, whenever root $K_G$-dilution holds ($\bar{u}_0 \log_2(2 r_0^2) < \mu$) and $\nu_0 \le 2\delta - \mu$, the diluted inherited exponent satisfies
+\[
+ \bigl(\nu_0 + \bar{u}_0 \log_2(2 r_0^2) - \mu\bigr) - \bigl(\delta + \bar{u}_0 \log_2(2 r_0) - \mu\bigr)
+ = \nu_0 - \delta + \bar{u}_0 \log_2 r_0
+ \le (\delta + \bar{u}_0 \log_2 r_0) - \mu < 0,
+\]
+so root multiplicity is strictly dominated by fresh multiplicity at depth $d = 0$ and incurs zero asymptotic penalty.
+\end{proposition}
+
+\begin{proof}
+Write $h = \mu - \delta > 0$ and $v = \bar{u}_0 \log_2 r_0 > 0$. Degree admissibility is $v < h$; root variance is $2v < \mu - \nu_0$. Thus $(v < h \implies 2v < \mu - \nu_0)$ holds for all $v > 0$ iff $2h \le \mu - \nu_0 \iff \nu_0 \le 2\delta - \mu$ (above the threshold, $v = (\mu-\nu_0)/2 < h$ violates strict variance). The displayed subtraction is algebraic and negative whenever $\nu_0 \le 2\delta - \mu$ and $v < h$.
+\end{proof}
+
+\begin{theorem}[Multiplicity-free contraction bounds and flat plateau]\label{thm:thmA}
+Under Lemma~\ref{lem:tail-induction}, every bipartite Boolean tensor network with $M \le C s$ wires, maximum degree $\Delta_0 \le \lceil s^\delta \rceil$ (or $O(1)$ at $\delta = 0$), and maximum parallel-edge multiplicity $\mu_0 \le \lceil s^{\nu_0} \rceil$ (or $O(1)$ if $\nu_0 = 0$) satisfies:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Flat plateau up to $\Delta \le \sqrt{s}$ ($\nu_0 = 0$).} For every $0 \le \delta \le 0.50$, $C_\delta \le \mathbf{28.552}$ at $\mu = 1$ (and $C_0 \le \mathbf{28.841}$ at $\mu = 0.98$), achieved by $(r_0,\dots,r_4; r_{\mathrm{tail}}) = (11,11,11,12,14; 11)$ with $\bar{a}_{\max} \le 0.625$. Under the tighter cap $\bar{a}_{\max} < 0.45$, $(11,11,11,11; 11)$ achieves $C_0 \le \mathbf{28.676}$.
+  \item \textbf{Universal high-degree law for all $\nu_0 \le 2\delta - \mu$.} For every $\mu \in (0, 1]$, every $\delta \in [0.70\mu, \mu)$, and every multigraph satisfying $\nu_0 \le 2\delta - \mu$,
+  \[
+   C_\delta \le \frac{\mathbf{19.574}}{\sqrt{\mu - \delta}} \quad \text{(sharpening to } \frac{\mathbf{19.571}}{\sqrt{\mu - \delta}} \text{ on } [0.75\mu,\mu)\text{)},
+  \]
+  and for all $\delta \in [0.60\mu, \mu)$ and $\nu_0 \le 2\delta - \mu$, $C_\delta \le \mathbf{19.636}/\sqrt{\mu - \delta}$.
+  \item \textbf{Point witnesses ($\mu = 1$).} $C_{0.51} \le \mathbf{28.576}$ ($\nu_0 = 0$), $C_{0.75} \le \mathbf{39.143}$ ($\nu_0 \le 0.50$), $C_{0.76} \le \mathbf{39.952}$ ($\nu_0 \le 0.52$), and $C_{0.90} \le \mathbf{61.888}$ ($\nu_0 \le 0.80$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Unrestricted high-degree multigraph bounds]\label{thm:thmB}
+Under Lemma~\ref{lem:tail-induction}, for \emph{every} bipartite multigraph of maximum degree $\Delta_0 \le \lceil s^\delta \rceil$ with arbitrary edge multiplicity ($\nu_0 \le \delta$), root $K_G$-dilution at $d = 0$ certifies:
+\begin{enumerate}[leftmargin=*]
+  \item For all $\mu \in (0, 1]$ and $\delta \in [0.70\mu, \mu)$, $C_\delta^{\mathrm{multi}} \le \mathbf{25.314}/\sqrt{\mu - \delta}$ ($\mathbf{25.310}/\sqrt{\mu - \delta}$ on $[0.75\mu,\mu)$); for all $\delta \in [0.60\mu, \mu)$, $C_\delta^{\mathrm{multi}} \le \mathbf{25.475}/\sqrt{\mu - \delta}$.
+  \item Point witnesses ($\mu = 1$): $C_{0.51}^{\mathrm{multi}} \le \mathbf{37.445}$, $C_{0.75}^{\mathrm{multi}} \le \mathbf{50.618}$, $C_{0.76}^{\mathrm{multi}} \le \mathbf{51.663}$, and $C_{0.90}^{\mathrm{multi}} \le \mathbf{80.046}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of Theorems~\ref{thm:thmA} and~\ref{thm:thmB}]
+Every point witness in Table~\ref{tab:witnesses} is certified via Lemma~\ref{lem:tail-induction}(1) inside 50-digit \texttt{mpmath.iv} (\texttt{anc/verify\_all.py}), checking each advertised rational ceiling directly against the upper interval endpoint. For the plateau $0 \le \delta \le 0.50$, the $\delta = 0.50, \nu_0 = 0$ witness satisfies both degree and fresh branches with $\bar{a}_{\max} \le 0.625$, and decreasing $\delta$ relaxes every constraint. For universal scaling on $[\delta_{\min}\mu, \mu)$ with $\alpha_{\max} = 1 - \delta_{\min}$, put $h = \mu - \delta$, $\alpha = h/\mu \in (0, \alpha_{\max}]$, $\bar{u}_d = h\hat{u}_d$, and $\nu_d = h\hat{\nu}_d$ ($d \ge 1$). Enforcing $\alpha_{\max}\hat{a}_{\max} < \delta_{\min}$ guarantees $\bar{a}_{d-1} < \delta$ on $[\delta_{\min}\mu, \mu)$, so $\max(\delta, \bar{a}_{d-1}) = \delta$; degree and fresh constraints become independent of $(\delta,\mu)$ by cancellation of $h$, while all remaining scaled loads are largest at $\alpha_{\max}$. Because $C(r, h\hat{u}) = h^{-1/2} C(r,\hat{u})$, a single finite 50-digit interval check at $\alpha_{\max}$ (with root dilution checked at $\nu_0 = 2\delta - \mu$ for Theorem~\ref{thm:thmA} and $\nu_0 = \delta$ for Theorem~\ref{thm:thmB}) certifies every $(\delta, \mu)$ simultaneously. For intuition, these certified schedules lie within $0.07\%$ of the relaxed constant-radix benchmarks on the plateau and on $[0.70\mu,\mu)$ (and within $0.71\%$ on $[0.60\mu,\mu)$), obtained by saturating the active constraints without the $\bar{a}_{\max} < 0.89$ cap (where the first recurrence reaches $\bar{a}_\infty = 1$):
+\begin{align*}
+ C_{\mathrm{const}}(11) &= \frac{2\pi}{\ln 2}\frac{\sqrt{\frac{10}{11}\log_2 132}}{1 - \frac{2}{11\sqrt{1 - 1/\log_2 132}}} \approx 28.541,
+ &
+ K_{\mathrm{const}}(9) &= \frac{2\pi}{\ln 2}\frac{\sqrt{\frac{8}{9}\log_2 9}}{7/9} \approx 19.564, \\
+ K_{\mathrm{multi}}(5,9) &= \frac{2\pi}{\ln 2}\sqrt{\frac{8}{5}\log_2 5} + \frac{2}{5} K_{\mathrm{const}}(9) \approx 25.297. && \qedhere
+\end{align*}
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Certified rational witnesses for Theorems~\ref{thm:thmA} and~\ref{thm:thmB} (50-digit \texttt{mpmath.iv} in \texttt{anc/verify\_all.py}; universal rows give $\hat{u}$ scaled by $h=\mu-\delta$, report certified $K \le$, and list outward-floored normalized slacks).}
+\label{tab:witnesses}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+Witness & $(r_0,\dots;r_{\mathrm{tail}})$ & $10^5\cdot\text{shares}$ & $\bar{a}_{\max}$ & Slack $\ge$ & Cert.\ $\le$ \\
+\midrule
+Thm~A ($\delta \le .50$) & $(11,11,11,12,14;11)$ & $(14187,12174,10445,8666,7061;9911)$ & $0.6245$ & $2.0\times 10^{-5}$ & $C \le \mathbf{28.552}$ \\
+Thm~A ($\mu=.98$) & $(11,11,11,12,14;11)$ & $(13904,11930,10236,8492,6920;9713)$ & $0.6120$ & $2.1\times 10^{-5}$ & $C \le \mathbf{28.841}$ \\
+Thm~A ($a_{\max}<.45$) & $(11,11,11,11;11)$ & $(14181,12163,10434,4497;3598)$ & $0.4488$ & $1.0\times 10^{-3}$ & $C \le \mathbf{28.676}$ \\
+Thm~A $[.70\mu,\mu)$ & $(9,9,9,10,13;11)$ & $(31521,31521,31521,30079,27002;37926)$ & $.569\mu$ & $2.0\times 10^{-4}$ & $K \le \mathbf{19.574}$ \\
+Thm~A $[.60\mu,\mu)$ & $(9,10,11,12,14;11)$ & $(31516,30072,26711,22160,18057;18731)$ & $.589\mu$ & $2.0\times 10^{-4}$ & $K \le \mathbf{19.636}$ \\
+Thm~B $[.70\mu,\mu)$ & $(5,9,9,9,15;8)$ & $(21516,31521,31521,31521,24620;51692)$ & $.578\mu$ & $2.0\times 10^{-4}$ & $K \le \mathbf{25.314}$ \\
+Thm~B $[.60\mu,\mu)$ & $(6,10,12,12,14;8)$ & $(19323,30072,24523,21521,17912;31219)$ & $.579\mu$ & $2.0\times 10^{-4}$ & $K \le \mathbf{25.475}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Explicit Finite-Size \texorpdfstring{$\#\text{3-SAT}$}{\#3-SAT} Threshold at Density \texorpdfstring{$4.27$}{4.27}}
+\label{sec:finite-3sat}
+
+We combine Lemmas~\ref{lem:active-copy}--\ref{lem:dewerra} with Paper~1's explicit finite contraction lemma~\cite[Lemma~4.2]{Bulgaru26a} (keeping Vandebroek's Newton correction $(1+\eta_N)$ outside the square root, explicit branching bits $B = \sum_{d < D_{\mathrm{stop}}} \log_2(2 L_d[M_d(2L_d-1)+1] r_d)$, and leaf ceiling $H = \lceil s / \lambda^{H_{\mathrm{pow}}} \rceil$) on the grouped bipartite $\#\text{3-SAT}$ construction of~\cite[Theorem~1.3 and Proposition~4.1]{Vandebroek26}.
+
+Crucially, as observed in~\cite{Bulgaru26a}, a connected group of $t \le 3g^2$ clauses ($g = \lceil \log_2 n \rceil$) has degree at most $\Delta_0 \le g(2t+1) \le 6g^3 + g$. Moreover, because Proposition~4.1 constructs one spanning tree \emph{per variable}, two oppositely colored groups sharing $2g+1$ variables can realize parallel multiplicity $\ge 2g+1 > g$. We therefore use the unconditionally proved root multiplicity bound $\mu_0 \le \Delta_0 \le 6g^3 + g$ throughout our certificate.
+
+\begin{theorem}[Explicit finite-size $\#\text{3-SAT}$ threshold at density $4.27$]\label{thm:finite-3sat}
+For every 3-CNF on $n$ variables (each occurring) with $m \le 4.27 n$ clauses and every $\log_2 n \ge \mathbf{56{,}000}$, the grouped bipartite construction of~\cite[Theorem~1.3]{Vandebroek26} contracted via Lemmas~\ref{lem:active-copy}--\ref{lem:dewerra} (with proved caps $\mu_0 \le \Delta_0 \le 6\lceil\log_2 n\rceil^3 + \lceil\log_2 n\rceil$, explicit $L_2 = \lceil \log_2(4 M n_{\mathrm{act}}) \rceil$, and $a_d < 0.45\log_2 s_0(n)$) computes $\#\Phi$ deterministically with total contraction-tree, leaf, branching, and SAT prebranching exponential factor at most $2^{0.99 n}$ (times $(n+m)^{c'} T_{\mathrm{entry}}$, where $T_{\mathrm{entry}} = 2^{O(s_0(n)^{0.45}\log s_0(n))} = 2^{o(n)}$). This lowers the corresponding $\log_2 n$ threshold of~\cite[Theorem~8.1(1)]{Vandebroek26} ($2.45\times 10^5$) by $4.375\times$ and of~\cite[Theorem~4.3]{Bulgaru26a} ($8.2\times 10^4$) by $1.464\times$.
+\end{theorem}
+
+\begin{proof}
+Fix the uniform size parameter $s_0(n) = \lceil (2D - \frac{1}{2} + \frac{D}{\log_2 n}) n \rceil$ ($D = 4.27$, $C_{\mathrm{init}} = 1$) across all prebranches. Both regimes below are strictly verified inside 50-digit \texttt{mpmath.iv} (\texttt{anc/verify\_all.py}):
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Whole-cell enclosures on $[56{,}000,\; 150{,}000]$.} Partition $[56{,}000, 150{,}000]$ into $188$ contiguous width-$500$ cells $[L_k, R_k]$. Use schedule $r = (11,11,11,11; 11)$ with base shares $(0.1419,\allowbreak 0.1217,\allowbreak 0.1044,\allowbreak 0.0420;\allowbreak 0.0300)$ scaled by $988/1000$, margin $m_a = 60$, and $H_{\mathrm{pow}} = 88/100$. On each cell, exact rational floors and ceilings enclose $\lambda$, $u_d$, $\Delta_0$, $\mu_0 \le \Delta_0$, $L_2 \le 3 + (\log_2 s)_{\mathrm{hi}} + \log_2 N_{\mathrm{hi}}$, $\varepsilon_1$, $D_{\max}$, $\eta_{\mathrm{pt}} < 0.01$, $\eta_p, \eta_{\mathrm{port}}, \eta_{\mathrm{inh}}, \eta_N < 1/16$, $\mu_{d+1}$ via~\eqref{eq:mu-prop}, and explicit branching bits $B$. Every cell strictly passes $C_{\mathrm{fin}} \le \mathbf{29.125}$, exponent per variable at most $\mathbf{0.989724 < 0.99}$, and $\max_d a_d/\log_2 s_0 \le \mathbf{0.441923 < 0.45}$ (all worst values attained on $[56{,}000, 56{,}500]$).
+  \item \textbf{All-sizes analytic uniform tail for $\log_2 n \ge 150{,}000$.} Use $r = (11,11,11,11; 11)$ with base shares $(0.1419,\allowbreak 0.1217,\allowbreak 0.1044,\allowbreak 0.0450;\allowbreak 0.0360)$ scaled by $92/100$, margin $m_a(\lambda) = \max(75,\allowbreak \lceil 3\log_2 \lambda \rceil + 20)$, and $H_{\mathrm{pow}} = 17/20$. By first-failure induction against $\eta_{\mathrm{port}} \le 0.001$ ($\rho_{\mathrm{eff}} = 2.002/11 = 0.182$), any putative failing active depth obeys $d^* \le 1 + \frac{0.85}{\log_2(1/0.182)}\log_2\lambda$, both margin branches decrease on $\lambda \ge 150{,}000$, and $a_d < 0.43\lambda < 0.45\log_2 s_0$. Using the trivial cap $\mu_d \le \Delta_d$ and $L_2 \le 3\lambda$, we have $D_{\max} L_2 \le 24\lambda^2\Delta_d$; checking all four prefix levels and the tail envelope certifies $\log_2(N^2 D_{\max} L_2)/\lambda < 0.93$ and $(a_{d-1}+m_a+u_d\log_2 132)/\lambda < 0.96$, forcing $\eta_p, \eta_{\mathrm{port}} < 10^{-500} < 0.001$ and closing the induction. Wire activity $M_{4+k} > H$ implies $\rho_{\mathrm{eff}}^k > \rho_{\mathrm{eff}}^{-4}\lambda^{-0.85}$, hence
+  \[
+   \rho_{\mathrm{nom}}^{2k/3} > \rho_{\mathrm{eff}}^{-4\gamma}\lambda^{-0.85\gamma}
+   \qquad \left(\gamma = \frac{2\ln(11/2)}{3\ln(1/0.182)}\right),
+  \]
+  yielding exact integer $u_d \ge 369$ at every active depth. With fewer than $\lambda$ active levels each costing $< 2\lambda$ branching bits,
+  \[
+   \frac{(B+1)\sqrt{\lambda}}{s_0} \le (2\lambda^2+1)\sqrt{\lambda}\, 2^{1-\lambda} < 10^{-100},
+  \]
+  certifying $C_{\mathrm{fin}} \le \mathbf{29.992}$ and exponent per variable $\le \mathbf{0.6227 < 0.99}$ for all $\log_2 n \ge 150{,}000$.
+\end{enumerate}
+\end{proof}
+
+% ============================================================================
+\section{Application: Global Bipartite Semaev \texorpdfstring{$S_3$}{S3}-Tree BTN for Prime-Order \texorpdfstring{$j = 0$}{j=0} Curves}
+\label{sec:ecdlp-s3}
+
+A natural question is whether concrete arithmetic BTNs—such as sparse relation search for prime-field ECDLP~\cite{Bochum26,Kaarelson26}—actually achieve the multiplicity-free hypothesis $\nu_0 \le 2\delta - 1$ of Theorem~\ref{thm:thmA} \emph{globally} across the entire network, rather than only inside an isolated FFT core. For prime-order $j = 0$ Weierstrass curves $E/\F_p : y^2 = x^3 + b_c$ ($\operatorname{char} p \ge 5$, e.g.\ \texttt{secp256k1} with $b_c = 7$ and $p = 2^{256} - 2^{32} - 977$), naive affine slope-and-chord predicates accept degenerate $0 = 0$ false relations when $x_1 = x_2$ (e.g.\ $(P,P,-P,P,P)$ summing to $3P \ne \calO$). Using Semaev's third summation polynomial~\cite{Semaev04,Semaev15} resolves both soundness and curve membership simultaneously.
+
+\begin{theorem}[Symmetric $S_3$ factorization, twist-locking, and diagonal non-degeneracy]\label{thm:s3-twist}
+Let $p \ge 5$ be prime, let $E/\F_p : Y^2 = X^3 + b_c$ have odd order (so $f(x) \coloneqq x^3 + b_c \ne 0$ for all $x \in \F_p$), and fix a nonsquare $d \in \F_p^\times$ defining the common-coordinate quadratic twist $E'/\F_p : d Y^2 = X^3 + b_c$. Write $e_1 = x + y + z$, $e_2 = xy + yz + zx$, $e_3 = xyz$. Then:
+\begin{enumerate}[leftmargin=*]
+  \item $S_3(x,y,z) = (x-y)^2 z^2 - 2(xy(x+y) + 2b_c)z + x^2 y^2 - 4b_c(x+y) = e_2^2 - 4(e_3 + b_c)e_1$ identically in $\Z[x,y,z,b_c]$ (Lean: \texttt{semaev\_S3\_symmetric\_identity}).
+  \item Regarded as a quadratic $A z^2 + B z + C$ in $z$, its discriminant is $B^2 - 4 A C = 16 f(x) f(y)$ (Lean: \texttt{semaev\_S3\_discriminant\_identity}), and on the diagonal $x = y$ it reduces to the non-degenerate linear polynomial $S_3(x,x,z) = x^4 - 8 b_c x - 4 f(x) z$ whose unique root is $z = x(2P)$ (Lean: \texttt{semaev\_S3\_diagonal\_doubling}).
+  \item Consequently, every finite root $(x,y,z) \in \F_p^3$ of $S_3(x,y,z) = 0$ forces $f(x), f(y), f(z)$ to share the same quadratic character in $\F_p^\times$, and corresponds to a genuine signed group relation $\pm P_x \pm P_y \pm P_z = \calO$ on $E(\F_p)$ (or all three on $E'(\F_p)$). In particular, in a connected 4-equation tree
+  \begin{equation}\label{eq:s3-tree}
+   S_3(x_1, x_2, u) = 0,\quad S_3(x_3, x_4, v) = 0,\quad S_3(x_5, x_R, w) = 0,\quad S_3(u, v, w) = 0
+  \end{equation}
+  anchored at a fixed finite target $x_R \in x(E(\F_p))$, every finite solution $(x_1,\dots,x_5,u,v,w) \in \F_p^8$ is automatically twist-locked onto $E(\F_p)$—eliminating all $y$-coordinates from~\eqref{eq:s3-tree}—and certifies a genuine signed relation $\sum_{j=1}^5 \varepsilon_j P_j = R$ ($\varepsilon_j \in \{\pm 1\}$) for a fixed lift $R$ of $x_R$ and lifts $P_j \in E(\F_p)$ of $x_j$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Items~(1)--(2) are polynomial identities over $\Z$ (machine-checked in Lean~4). For~(3), if $x \ne y$ then a root $z \in \F_p$ requires $16 f(x) f(y)$ to be a square in $\F_p^\times$, so $\bigl(\frac{f(x)}{p}\bigr) = \bigl(\frac{f(y)}{p}\bigr)$; hence $x, y$ lift to points $P, Q$ on the same curve ($E$ if $f(x)$ is square, $E'$ otherwise). By the standard chord formula on $d_0 Y^2 = X^3 + b_c$ ($d_0 \in \{1, d\}$), the two roots of $A z^2 + B z + C = 0$ are $x(P + Q)$ and $x(P - Q)$ (specifically, $x(P\pm Q) = d_0\bigl(\frac{y_Q \mp y_P}{x-y}\bigr)^2 - x - y$ gives sum $2(xy(x+y)+2b_c)/(x-y)^2$ and product $(x^2 y^2 - 4b_c(x+y))/(x-y)^2$), so $z$ lifts to $\pm(P+Q)$ or $\pm(P-Q)$ on the same curve. If $x = y$, $f(x) \ne 0$ forces the unique root $z = x(2P)$ on the same curve. Starting from $x_R \in x(E(\F_p))$ propagates squareness across the tree~\eqref{eq:s3-tree}, and local triple signs glue consistently because negating all three points of any triple preserves its relation while matching the shared edge's $x$-coordinate. (Both character locking and the explicit signed group law on $E$ and $E'$ are exhaustively verified over all $140{,}799$ finite zeros in $\F_p^3$ for $p \in \{43, 127, 349\}$ in \texttt{anc/verify\_all.py}: $56{,}826$ on $E$ and $83{,}973$ on $E'$.)
+\end{proof}
+
+\begin{remark}[Infinity branches and negation-invariant factor bases]
+The finite system~\eqref{eq:s3-tree} excludes the infinity branch $P_1 + (-P_1) = \calO$ (which cannot be admitted without breaking twist propagation), while the finite diagonal $x_1 = x_2$ still accepts $x(P_1) = x(-P_1)$ through its doubling root $u = x(2P_1)$. Under independent uniform sampling from a negation-invariant base $\mathcal{B}$ of size $|\mathcal{B}| \asymp p^{1/5}$, $\Pr[P_1 = -P_2] = 1/|\mathcal{B}| = \Theta(p^{-1/5}) = o(1)$. Moreover, because~\eqref{eq:s3-tree} certifies a \emph{signed} relation $\sum_{j=1}^5 \varepsilon_j P_j = R$, it pairs naturally with Kaarelson's negation-invariant interval-in-$x$ factor base $\mathcal{F} = \{x \in [0, \lceil p^{1/5}\rceil) : f(x) \in (\F_p^\times)^2\}$~\cite{Kaarelson26} (rather than a $y$-parity-sensitive encoding), capturing all $2^4 = 16$ sign classes against $\{\pm R\}$ (out of $2^5 = 32$ sign vectors on five fixed lifts) once the leaf $x_j$ are recovered.
+\end{remark}
+
+\begin{proposition}[Global bipartite carry-polynomial $S_3$-tree FFT BTN hitting $\nu_0 = 2\delta - 1$]\label{thm:global-s3-btn}
+Let $p \ge 5$ be any $b$-bit prime ($b \ge 32$) and $E/\F_p : Y^2 = X^3 + b_c$ ($0 \le b_c < p$) have odd order with fixed target $x_R \in x(E(\F_p))$. Represent all operands, $p$, $b_c$, and $x_R$ in canonical unsigned base-$2^c$ limbs (polynomials in $X$ of degree $< N_0$), and decompose each of the four equations $S_3(x,y,z) \equiv 0 \pmod p$ in~\eqref{eq:s3-tree} into four canonical carry-polynomial identities in $\Z[X]$ that are at most quadratic in the operands (evaluated at $X = 2^c$):
+\begin{align*}
+ x(X)y(X) - q_1(X)p(X) - r_{xy}(X) &= (X - 2^c)\,T_1(X), \\
+ r_{xy}(X) + (x(X)+y(X))z(X) - q_2(X)p(X) - e_2(X) &= (X - 2^c)\,T_2(X), \\
+ r_{xy}(X)z(X) - q_3(X)p(X) - e_3(X) &= (X - 2^c)\,T_3(X), \\
+ e_2(X)^2 - 4(e_3(X)+b_c(X))(x(X)+y(X)+z(X)) + (B_4 p)(X) - q_4(X)p(X) &= (X - 2^c)\,T_4(X),
+\end{align*}
+where $B_4 = 24p$ ensures $q_4 \in [0, 25p) \subset [0, 2^{b+5})$ for every $b_c \in [0,p)$, $r_{xy}, e_2, e_3, u, v, w$ each pass a $1$-bit MSB-to-LSB $< p$ comparator chain, and $x_R(X)$ is baked as a constant into the anchor node $S_3(x_5, x_R, w) = 0$. Checking each identity at the $N$ roots $\omega_k = 2^{(K/N)(2k+1)}$ in $\Z/(2^K+1)\Z$ via $2$-stage forward-only Cooley--Tukey Sch\"onhage--Strassen FFTs ($N = 2^t = R_1 R_2 = \Theta(\sqrt{b}) \ge 2 N_0 + 2$, $N \mid K$, $c = \lceil (b+5)/N_0\rceil \ge 6$, carry width $c_T = c + \lceil\log_2 N_0\rceil + 8$, and $K$ large enough that every coefficient of $F(X)-(X-2^c)T(X)$ has magnitude $< 2^{K-1}$) yields an exact $0/1$ \emph{globally $2$-colored bipartite multigraph} $G_b = (R, C, E)$ whose contraction value equals the exact number of finite solutions to~\eqref{eq:s3-tree} in $[0, 2^{\lceil b/5\rceil})^5 \times [0,p)^3$, with
+\[
+ M(G_b) = \Theta(b), \qquad \Delta(G_b) = \Theta(b^{3/4}) \;\;(\delta = 3/4), \qquad \mu_0(G_b) = \Theta(b^{1/2}) \;\;(\nu_0 = 1/2 = 2\delta - 1).
+\]
+In particular, $G_b$ hits Proposition~\ref{prop:sharp-threshold}'s multiplicity-free threshold identically and inherits Theorem~\ref{thm:thmA}'s simple-graph constant $C_{0.75} \le 39.143$ with zero multiplicity penalty and zero trivalent wire-splitting blowup.
+\end{proposition}
+
+\begin{proof}
+\emph{Soundness and bijective witness counting:} For $N = 2^t \mid K$, every pairwise root difference $\omega_j - \omega_k = \omega_k(2^{2d K/N} - 1)$ ($1 \le d < N$) satisfies $v_2(2d K/N) \le v_2(K)$, so $\gcd(2^{2d K/N} - 1, 2^K + 1) = 1$; thus the $N \times N$ Vandermonde evaluation map is invertible over $\Z/(2^K+1)\Z$. Since $0 \le e_3, b_c, x, y, z, e_2 < p < 2^b \le 2^{c N_0}$ and $0 \le q_4 < 25p < 2^{b+5} \le 2^{c N_0}$, all operand limb polynomials have degree $< N_0$ (with $(B_4 p)(X)$ of degree $< 2N_0$), while each carry polynomial $T_j(X)$ is allocated $N - 1$ limbs ($\deg T_j \le N - 2$); hence $\deg F_j \le 2N_0 - 1 < N$ and $\deg((X-2^c)T_j) \le N - 1 < N$, so $\deg(F_j - (X-2^c)T_j) < N$ prior to Vandermonde inversion. Every coefficient of $F_1,\dots,F_4$ satisfies $|f_k| \le 56 N_0 2^{2c}$ (since $(e_3+b_c)(X)$ has limbs $< 2\cdot 2^c$ and $(x+y+z)(X)$ has limbs $< 3\cdot 2^c$), so $T_j(X) = F_j(X)/(X - 2^c)$ satisfies $|t_{j,\ell}| \le 57 N_0 2^c < 2^{c_T - 1}$ ($c \ge 6$), stored uniquely with offset $2^{c_T - 1}$ in $[0, 2^{c_T})$, and every coefficient of $F_j(X)-(X-2^c)T_j(X)$ has magnitude $< 56 N_0 2^{2c} + (1+2^c)2^{c_T - 1} < 2^{K-1}$. Vanishing at all $N$ roots $\omega_k$ therefore holds iff $F_j(X) = (X - 2^c)T_j(X)$ identically in $\Z[X]$, forcing $F_j(2^c) = 0$ in $\Z$. Conversely, for each valid $(x,y,z) \in [0,p)^3$, canonical residues $r_{xy}, e_2, e_3 \in [0,p)$, quotients $q_1,\dots,q_4$, carry polynomials $T_1,\dots,T_4$, and $1$-bit MSB-to-LSB $< p$ comparator trajectories are all uniquely determined.
+
+\emph{Global bipartition, Cooley--Tukey routing, and executable verification:} Place all $1$-bit variables (registers, witnesses, carries, interior comparator states) on Side~0, and alternate strictly as Side~0 (input bits, limb $j = j_1 R_2 + j_2$) $\to$ Side~1 (\texttt{Fwd-1}$[j_2]$ radix-$R_1$ DFT) $\to$ Side~0 (\texttt{Fwd-2}$[k_1]$ radix-$R_2$ DFT, cached by exact wire-ID tuple and reused across equations) $\to$ Side~1 (pointwise frequency checks \texttt{Pts}$[k]$ at $k = k_2 R_1 + k_1$, connected to \texttt{Fwd-2}$[k \bmod R_1]$ via canonical $(K+1)$-bit words in $[0, 2^K]$); comparator gates sit on Side~1 with degree $\le 3$ and boundary states pinned to $0$ (MSB) and $1$ (LSB). Every vertex tensor is a $0/1$ indicator evaluable in $\mathrm{poly}(b)$ time. Every edge connects Side~0 to Side~1 with zero odd cycles; maximum degree occurs at \texttt{Fwd-2} butterflies ($\Delta = O(R_2 K) = O(b^{3/4})$), and maximum multiplicity occurs on $(K+1)$-bit frequency buses ($\mu_0 = K + 1 = O(\sqrt{b})$). In \texttt{anc/verify\_all.py}, the single class \texttt{CarryPolyS3BTN} both counts $(M, \Delta, \mu_0)$ and executes every vertex tensor predicate on $G_b$: we verify acceptance on both a large-$b_c$ 32-bit prime-order curve ($p = 2{,}147{,}483{,}743$, $b_c = 858{,}993{,}495$, all leaves $x_j = 53 < 2^{\lceil 32/5\rceil}$) and a genuine 52-bit-leaf 256-bit \texttt{secp256k1} 5-point tree, verify rejection of $10/10$ graph-level corruptions (anchor $x_R$ shift, $b_c$ shift, $u = p$, flipped $q_4$, $T_4$, \texttt{Fwd-1}$\to$\texttt{Fwd-2} or \texttt{Fwd-2}$\to$\texttt{Pts} bus words, and carry-bus misrouting $k \mapsto (k+1)\bmod N$), and verify $G_b$ for $b \in \{256, 512, 1024, 2048\}$ ($M/b \in [845.7, 1002.1]$, $\Delta/b^{3/4} \le 50.48$, $\mu_0/b^{1/2} \le 6.07$).
+\end{proof}
+
+At $\delta = 0.75$, Theorem~\ref{thm:thmA}'s $C_{0.75} \le 39.143$ reduces the quoted squared contraction-constant upper bound $(C_{\mathrm{total}})^2$ by $\mathbf{11.42\times}$ relative to Vandebroek's published $\mu = 0.98$ Theorem~1.1 ($132.294$) and by $\mathbf{10.52\times}$ relative to its $\mu = 1$ extrapolation ($126.933$). Two caveats remain: (i)~at fixed $m = 5$, the outer index-calculus exponent $O(b/m + m b/\sqrt{\log b})$ stays linear in $b$ (subexponential ECDLP requires letting $m \to \infty$ with $m = o(\sqrt{\log b})$, balanced at $m = \Theta((\log b)^{1/4})$); and (ii)~we do not derive a finite crossover threshold for $G_b$, and even with our $11.42\times$ asymptotic upper-bound reduction, cryptographic 256-bit curves ($\log_2 b = 8$) remain outside the asymptotic regime where $C_{0.75} M/\sqrt{\log_2 M} < b/2$.
+
+% ============================================================================
+\section{Barriers Beyond \texorpdfstring{$1/2$}{1/2}, Verification Scope, and Provenance}
+\label{sec:conclusion}
+
+Our results push binary Cauchy--Hermite contraction constants below $30$ (bounded and $\Delta \le \sqrt{s}$), universal high-degree prefactors below $20$, and finite-size $\#\text{3-SAT}$ down to $\log_2 n \ge 56{,}000$, while showing that natural multi-wire arithmetic networks (layer-alternating carry-polynomial FFTs with $\delta = 3/4, \nu_0 = 1/2$) pay zero multiplicity penalty.
+
+Breaking the $\sqrt{\log s}$ exponent itself (toward $2^{O(M/(\log M)^{1/2+\varepsilon})}$) faces three conjectural structural obstacles within packet-by-packet Cauchy--Hermite contraction (we emphasize that none of the three is a proved unconditional lower bound):
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{1D grid lock:} By~\cite[Theorem~2.1]{Bulgaru26a}, 1D $q$-adic Hermite loss is $\Theta(M D_t / u)$ while $L_d = 2^{a_d} \le s^{O(1)}$ forces $u = O(\log s)$. Obtaining superlinear mode weights $w_b \gg b$ on arithmetic progressions $[0, L_d)$ to beat the $\sqrt{p_t V}$ saddle scaling appears obstructed by the linear valuation growth of finite differences and $2$-adic Newton-polygon slopes.
+  \item \emph{2D product partial-crossing:} A product kernel $W(x_1,y_1; T_1)W(x_2,y_2; T_2)$ split on $(g_1, g_2) \in [r]^2$ creates partial-crossing terms ($g_1(x_1)\ne g_1(y_1)$, $g_2(x_2)=g_2(y_2)$) where the local factor takes the diagonal $2$-adic unit form $W(x_2,y_2; t_2) = \frac{\mathcal{C}'(t_2)}{\mathcal{C}'(0)}\mathbf{1}_{y_2-x_2=t_2}$~\cite[eq.~(D.7)]{OpenAI26}; naive tile expansion on those terms reverts to $2 L / D_1$ 1D modes and $O(M/\sqrt{\log s})$.
+  \item \emph{Unramified $2$-adic rings:} Replacing $\Z$ by the Eisenstein integers $\Z[\omega]$ ($2$ inert, residue field $\F_4$ of norm $q = 4$) uses a single ring variable to avoid partial-crossing singularities, but halves the shell count ($\log_4 L$) and drops factorial valuation slope from $1$ to $1/3$, mirroring the prime-$q$ degradation of~\cite{Bulgaru26a} (transferring that prime-$q$ analysis formally to residue field $\F_4$ requires adapting the prime-grid proof).
+\end{enumerate}
+Escaping the $1/2$ exponent therefore likely requires genuine \emph{cross-packet joint compression} across distinct packets sharing global structure, or a fundamentally different contraction kernel.
+
+\paragraph{Machine verification and provenance.}
+\begin{itemize}[leftmargin=*,nosep]
+  \item \texttt{anc/ActiveBernsteinPacking.lean}: standalone Lean~4.36.0 file (15 theorems, zero \texttt{sorry}, zero external dependencies, checked via \texttt{\#print axioms}: only \texttt{propext} and \texttt{Quot.sound}) formalizing copy-bit residue invariance, cleared orbit rounding, scalar and vector unique-ordered-class partner uniqueness, de Werra clone-degree conservation, ceiling identity, and color-swap potential drop, cleared Bernstein upper-tail threshold and AM--GM bound, forward multiplicity-free threshold implication, convex endpoint dominance, and all three Semaev $S_3$ polynomial identities over $\Z$. The analytic logarithms, rational threshold rounding, graph colorings, recursive inductions, real-exponent converses, and signed group-law reductions are proved in the text.
+  \item \texttt{anc/verify\_all.py}: standalone Python script (50-digit \texttt{mpmath.iv}) certifying all 12 point schedules (including $\nu_0 = 0.50, 0.52, 0.80$ with root dilution), all 6 universal scaling laws (including root dilution at $\nu_0 = 2\delta - \mu$ and $\nu_0 = \delta$), all 188 whole-cell $\#\text{3-SAT}$ enclosures on $[56{,}000, 150{,}000]$ and the analytic uniform tail for $\log_2 n \ge 150{,}000$, exhaustive $\F_p^3$ twist-locking and signed group law over $140{,}799$ zeros ($p \in \{43, 127, 349\}$), non-wrapping Vandermonde-invertible Sch\"onhage--Strassen rings, semantic $S_3$-tree evaluation on 256-bit \texttt{secp256k1} valid and adversarial inputs, and explicit global 2-colored bipartite $S_3$-tree multigraphs $G_b$ ($b \in \{256, 512, 1024, 2048\}$).
+\end{itemize}
+Large language models assisted with symbolic exploration, adversarial proof auditing, verification scripting, and Lean~4 formalization; the author directed the work, verified all proofs and ancillary certificates, and takes full responsibility for every claim.
+
+\begin{thebibliography}{99}
+
+\bibitem{OpenAI26}
+OpenAI,
+\emph{The Exponential Time Hypothesis is False},
+manuscript, revised 25 October 2026 (Appendix~D, \nolinkurl{quantitative-contraction.tex}),
+\url{https://github.com/openai/math/blob/42907c9e999cc00d6abe7a50bfc1023250edd1b9/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-contraction.tex}.
+
+\bibitem{Vandebroek26}
+B.~Vandebroek,
+\emph{Explicit Constants for Subexponential $\#k$-SAT: Quantitative Tensor Contraction, Sparsification and Sparse Networks},
+preprint, November 2026,
+\url{https://www.alphaxiv.org/abs/2611.subexponential-sat-tensor-contraction}.
+
+\bibitem{Bulgaru26a}
+C.~Bulgaru,
+\emph{Prime-Grid Cauchy--Hermite Minimax Tapers, Odd-Prime Locality, and Depth-Adaptive Nonuniform Packing for Boolean Tensor Contraction},
+preprint, November 2026,
+\url{https://github.com/crisb420/math/tree/main/papers/2026-11-prime-grid-cauchy-hermite}.
+
+\bibitem{Bochum26}
+Akshima, R.~Bacho, Y.-H.~Huang, E.~Kiltz, A.~Nishaburi, S.~Nooripoor, N.~Tittelbach, and E.~Wiedijk,
+\emph{A Subexponential Time Algorithm for Elliptic Curve Discrete Logarithm},
+preprint, October 2026,
+\url{https://github.com/bochum-crypto/subexponential-ecdl/blob/main/subexponential-ecdl.pdf}.
+
+\bibitem{Kaarelson26}
+K.~Kaarelson,
+\emph{A Fast Algorithm for Elliptic-Curve Discrete Logarithms},
+preprint, November 2026,
+\url{https://github.com/kaarelkaarelson/fast-ecdlp}.
+
+\bibitem{LZR26}
+S.~Liu, B.~Zhang, and K.~Ren,
+\emph{A Deterministic Subexponential-time Algorithm for the Discrete Logarithm Problem},
+IACR Cryptology ePrint Archive 2026/3020, November 2026,
+\url{https://eprint.iacr.org/2026/3020}.
+
+\bibitem{SS26}
+C.~Strassle and B.~Subercaseaux,
+\emph{Simulating Nondeterministic Turing Machines in Subexponential Deterministic Time},
+arXiv:2611.11832, November 2026,
+\url{https://arxiv.org/abs/2611.11832}.
+
+\bibitem{Raghavan88}
+P.~Raghavan,
+\emph{Probabilistic construction of deterministic algorithms: approximating packing integer programs},
+Journal of Computer and System Sciences \textbf{37}(2) (1988), 130--143.
+
+\bibitem{deWerra71}
+D.~de Werra,
+\emph{Equitable colorations of graphs},
+Revue Fran\c{c}aise d'Informatique et de Recherche Op\'erationnelle \textbf{5}(R3) (1971), 3--8.
+
+\bibitem{Semaev04}
+I.~Semaev,
+\emph{Summation polynomials and the discrete logarithm problem on elliptic curves},
+IACR Cryptology ePrint Archive 2004/031, 2004.
+
+\bibitem{Semaev15}
+I.~Semaev,
+\emph{New algorithm for the discrete logarithm problem on elliptic curves},
+arXiv:1504.01175, 2015.
+
+\end{thebibliography}
+\end{document}
