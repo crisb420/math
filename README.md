@@ -11,7 +11,13 @@ Independent mathematics and theoretical computer science preprints, formalizatio
 | Nov 2026 (v2) | [**SNF-Optimal Two-Sided Cauchy–Schur Contraction, Active-Coordinate Bernstein Packing, and Flat-Plateau Arithmetic Tensor Networks**](papers/2026-11-cauchy-schur-bernstein-contraction/) | [PDF](papers/2026-11-cauchy-schur-bernstein-contraction/paper/paper.pdf) · [LaTeX](papers/2026-11-cauchy-schur-bernstein-contraction/paper/main.tex) · [Lean 4 (35 thms)](papers/2026-11-cauchy-schur-bernstein-contraction/lean/CauchySchurBernstein.lean) · [50-digit + NTT verifier](papers/2026-11-cauchy-schur-bernstein-contraction/verify/verify_all.py) |
 | Nov 2026 | [**Prime-Grid Cauchy–Hermite Minimax Tapers, Odd-Prime Locality, and Depth-Adaptive Nonuniform Packing for Boolean Tensor Contraction**](papers/2026-11-prime-grid-cauchy-hermite/) | [PDF](papers/2026-11-prime-grid-cauchy-hermite/paper/paper.pdf) · [LaTeX](papers/2026-11-prime-grid-cauchy-hermite/paper/main.tex) · [Lean 4 (13 thms)](papers/2026-11-prime-grid-cauchy-hermite/lean/PrimeGridCauchyHermite.lean) · [50-digit verifier](papers/2026-11-prime-grid-cauchy-hermite/verify/verify_all.py) |
 
-*Note: Paper 2 (`2026-11-cauchy-schur-bernstein-contraction`, v2 consolidated edition) supersedes the earlier intermediate active-coordinate Bernstein draft (`d4527cd`) by unifying SNF-optimal $w=4$ two-sided Cauchy–Schur LDU contraction, active-coordinate rational Bernstein packing, unconditional Galois $\mu_6$ cube-locking, and the flat-plateau physical-edge small-prime NTT $S_3$-tree BTN.*
+*Note: Paper 2 (`2026-11-cauchy-schur-bernstein-contraction`, consolidated edition) supersedes the earlier intermediate active-coordinate Bernstein draft (`d4527cd`) by unifying SNF-optimal $w=4$ two-sided Cauchy–Schur LDU contraction, active-coordinate rational Bernstein packing, unconditional Galois $\mu_6$ cube-locking, and the flat-plateau physical-edge small-prime NTT $S_3$-tree BTN, while incorporating Paper 1's minimax taper and odd-prime locality summary and updated prior-art citations (`Erdős–Odlyzko 1979`, `FGHR14`, `FHJRV14`, `Brito 2026`). Paper 1's directory remains frozen under its original link.*
+
+## Research Notes & Verification Snapshots
+
+| Date | Snapshot | Contents |
+|---|---|---|
+| Nov 29, 2026 | [**Reduction Proofs, Operator Obstructions & Parity Audit**](notes/2026-11-29-reduction-and-obstructions/) | [Workstream 1 Proof](notes/2026-11-29-reduction-and-obstructions/WORKSTREAM1_COMPLETE_REDUCTION_PROOF.md) · [Workstream 2 Proof](notes/2026-11-29-reduction-and-obstructions/WORKSTREAM2_OPERATOR_OBSTRUCTIONS_PROOF.md) · [Lean 4 Schedule Cert](notes/2026-11-29-reduction-and-obstructions/ScheduleCert.lean) · [Scripts (`exp10`–`exp15`)](notes/2026-11-29-reduction-and-obstructions/scripts/) |
 
 ## License
 
