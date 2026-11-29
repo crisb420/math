@@ -1,0 +1,612 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={SNF-Optimal Two-Sided Cauchy-Schur Contraction, Active-Coordinate Bernstein Packing, and Flat-Plateau Arithmetic Tensor Networks},
+  pdfauthor={Cristian Bulgaru},
+  pdfcreator={LaTeX},
+  pdfproducer={pdfTeX}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\Fr}{\mathrm{Fr}}
+\newcommand{\Nm}{\mathrm{Nm}}
+\newcommand{\GL}{\mathrm{GL}}
+
+\title{SNF-Optimal Two-Sided Cauchy--Schur Contraction, Active-Coordinate Bernstein Packing, and Flat-Plateau Arithmetic Tensor Networks}
+
+\author{Cristian Bulgaru}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the deterministic $2^{O(M/\sqrt{\log_2 M})}$ Boolean tensor network (BTN) contraction framework of OpenAI (October 2026), Vandebroek (November 2026) improved the one-sided geometric mode expansion ($w=1$, $C_0 \approx 19{,}530$) to one-sided Newton finite differences ($w=2$, $C_0 \le 66.52$, universal $K \le 62.97$, explicit $\#\text{3-SAT}$ threshold $\log_2 n \ge 2.45\times 10^5$), and our companion paper~\cite{Bulgaru26a} established minimax $q$-adic Hermite tapers ($C_{\mathrm{slot}}(2) = 6$) and depth-adaptive $L_2$ packing ($C_0 \le 33.97$, $K \le 33.41$, $\log_2 n \ge 8.2\times 10^4$). Here we resolve both remaining structural bottlenecks of binary Cauchy--Hermite contraction—kernel mode decay and active-coordinate multigraph packing—and apply the resulting flat-plateau bounds to arithmetic networks for prime-field elliptic-curve discrete logarithms (ECDLP).
+
+First, we construct a closed-form \textbf{two-sided Cauchy--Schur LDU factorization} $W^{(b)}(T) = U D V$ of each crossing block over any unramified extension $\calO/\Z_2$, proving exact integrality $U, V \in \GL_{L/2}(\calO)$ via Kummer's $2$-adic binomial inequality and exact pivot valuations $v_2(d_{b\cdot 2^i + r}) = (a+1-i) + 2b + 2v_2(b!) = (a+1-i) + 4b - 2s_2(b)$ (slope $w=4$). This matches the exact $2$-adic Smith normal form (SNF) of $W^{(b)}(T)$—hence is provably optimal among all integral bilinear rank-$1$ decompositions—cuts the leading mode prefactor by $1/\sqrt{2}$ at fixed schedule, and yields an elementary three-line mode lower bound that eliminates Vandebroek's logarithmic finite-size penalty $\eta_N$. Second, we introduce \textbf{active-coordinate $[r_d]^{u_d}$ copy-bit labeling}, \textbf{exact two-stage deterministic rational Bernstein packing}, and \textbf{bipartite unique-ordered-class de Werra coloring with $K_G$-dilution}, proving that $\nu_0 \le 2\delta - \mu$ is sharp for multiplicity-free contraction. Certified in 50-digit \texttt{mpmath.iv} (\texttt{anc/verify\_all.py}) with 35 standalone zero-\texttt{sorry} Lean~4 declarations (\texttt{anc/CauchySchurBernstein.lean}):
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Multiplicity-free plateau and universal scaling (Theorems~\ref{thm:thmA}--\ref{thm:thmB}).} For $\nu_0 = 0, \mu = 1$, $C_\delta \le \mathbf{20.189}$ on the entire plateau $0 \le \delta \le 0.50$ ($-69.6\%$ vs.\ Vandebroek, $967\times$ below OpenAI). For all $\delta \in [0.70\mu,\mu)$ and $\nu_0 \le 2\delta - \mu$, $C_\delta \le \mathbf{13.841}/\sqrt{\mu-\delta}$ ($C_{0.75} \le \mathbf{27.678}$, $C_{0.90} \le \mathbf{43.762}$, $-80.4\%$ vs.\ $223.62$); for unrestricted multigraphs ($\nu_0 \le \delta$), $C_\delta^{\mathrm{multi}} \le \mathbf{17.900}/\sqrt{\mu-\delta}$.
+  \item \textbf{Explicit finite-size $\#\text{3-SAT}$ (Theorem~\ref{thm:finite-3sat}).} 356 whole-cell enclosures on $[28{,}000,\allowbreak 150{,}000]$ plus an all-sizes analytic tail for $\log_2 n \ge 150{,}000$ certify density-$4.27$ $\#\text{3-SAT}$ for every $\log_2 n \ge \mathbf{28{,}000}$ ($8.75\times$ below~\cite{Vandebroek26}).
+  \item \textbf{Flat-plateau arithmetic BTNs and Galois $\mu_6$ locking (Theorems~\ref{thm:s3-twist}--\ref{thm:mu6-locking} and Proposition~\ref{prop:global-ntt-btn}).} For $j=0$ curves $y^2 = x^3 + b_c$ with $\gcd(6, \#E(\F_p)) = 1$, we give a three-line Frobenius proof of unconditional Galois $\mu_6$ cube-locking (two non-rational lifts would force $144 R = \calO$, contradiction) and construct an executable, globally 2-colored, small-prime NTT carry-polynomial $S_3$-tree BTN family ($m \in \{4, 5\}$) hitting the flat plateau $(\delta = 1/2, \nu_0 = 0)$ at $231.2b$ wires ($m=4$, $b=8192$, leading-term heuristic crossover model $\log_2 b \approx 3.49\times 10^8$, $1{,}139\times$ below the Sch\"onhage--Strassen $S_3$-tree baseline under~\cite{Vandebroek26}).
+\end{enumerate}
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+The deterministic $2^{O(M/\sqrt{\log_2 M})}$ Boolean tensor network (BTN) contraction theorem of OpenAI~\cite{OpenAI26} (Appendix~D, \nolinkurl{quantitative-contraction.tex}, revised 25~October~2026) and the finite Newton-difference mode expansion of Vandebroek~\cite{Vandebroek26} established explicit subexponential bounds for $\#k$-SAT, prime-field elliptic-curve discrete logarithms (ECDLP)~\cite{Bochum26,Kaarelson26,LZR26}, and deterministic $\mathrm{NTIME}$ simulation~\cite{SS26}. In our companion paper~\cite{Bulgaru26a}, we proved minimax optimality of the $q$-adic Hermite taper ($C_{\mathrm{slot}}(2) = 6$), classified odd-prime packet locality, and introduced depth-adaptive nonuniform $L_2$-potential packing with leaf cutoff $H = \lceil s/\lambda\rceil$, cutting Vandebroek's constants nearly in half (Table~\ref{tab:comparison}).
+
+A binary Cauchy--Hermite contraction scheme rests on three structural pillars:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{The $2$-adic Hermite taper} balancing interpolation loss across shells $0 \le i < u_d$ (shown uniquely optimal at $C_{\mathrm{slot}}(2) = 6$ in~\cite{Bulgaru26a});
+  \item \textbf{The crossing-kernel mode expansion} factoring the $(L_d/2)\times (L_d/2)$ crossing Cauchy blocks $W^{(b)}(T)$ into integral rank-$1$ outer products weighted by $2$-adic valuations;
+  \item \textbf{Combinatorial packet packing and child multiplicity control} mapping a bipartite multigraph $G_d = (R, C, E)$ of degree $\Delta_d \le s^\delta$ and edge multiplicity $\mu_d \le s^{\nu_d}$ into balanced packets of size $L_d = 2^{a_d}$.
+\end{enumerate}
+
+The present paper resolves Pillars~(2) and~(3) together—showing that every single pillar of packet-by-packet binary Cauchy--Hermite contraction is now individually optimal or within $0.07\%$ of its relaxed constant-radix limit—and applies the resulting flat-plateau bounds to prime-field ECDLP arithmetic networks:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Pillar~(2) closed (Section~\ref{sec:cauchy-schur}):} OpenAI~\cite{OpenAI26} expanded each crossing tile with a one-sided geometric series (valuation slope $w=1$), and Vandebroek~\cite{Vandebroek26} used one-sided Newton finite differences ($w=2$). By applying Gaussian elimination (Cauchy--Schur complements) in an interleaved residue ordering to the entire $(L/2)\times (L/2)$ crossing block $W^{(b)}(T)$, we obtain an exact two-sided factorization $W^{(b)}(T) = U D V$ with $U, V \in \GL_{L/2}(\calO)$ and pivot valuations $v_2(d_{b\cdot 2^i + r}) = (a+1-i) + 2b + 2v_2(b!) = (a+1-i) + 4b - 2s_2(b)$ (slope $w=4$, with the exact same $2^{i+1}$ modes per level $b$). Because $U, V$ are unimodular over $\calO$, this hits the exact $2$-adic Smith normal form (SNF) of $W^{(b)}(T)$ and is provably unimprovable by any integral bilinear rank-$1$ decomposition. It cuts the leading mode prefactor by $1/\sqrt{2}$ at fixed schedule and admits a three-line elementary mode lower bound $w_b \ge (1 - \varepsilon_{\mathrm{CS}})\cdot 4(b+1)$ with $\varepsilon_{\mathrm{CS}} = O(c_0 2^{-c_0/2})$, eliminating Vandebroek's logarithmic finite-size penalty $\eta_N$. We also prove algebraically why shrinking to the cyclic half-grid $S_1 = [0, L-1]$ fails: for all active shells $a - i \ge 3$, its wrap-around jump pins $\ge L/8$ invariant factors at $2(a-i)$.
+  \item \textbf{Pillar~(3) sharpened (Sections~\ref{sec:active-coord}--\ref{sec:asymptotics}):} Labeling vertices only on active coordinates $[r_d]^{u_d}$ (using the upper $a_d - u_d$ slot bits as free copy bits), replacing global $L_2$-variance packing by exact two-stage deterministic rational Raghavan--Bernstein packing, and controlling child parallel multiplicities via bipartite unique-ordered-class de Werra equitable edge-coloring with $K_G$-dilution yields the sharp \emph{multiplicity-free threshold} $\nu_0 \le 2\delta - \mu$. Combined with $w = 4$, this drives the flat-plateau bound on $0 \le \delta \le 0.50$ down to $C_\delta \le \mathbf{20.189}$ (almost $1000\times$ below OpenAI's $19{,}530$), the universal high-degree prefactor down to $K \le \mathbf{13.841}$ (and $K_{\mathrm{multi}} \le \mathbf{17.900}$ for unrestricted multigraphs), and the explicit density-$4.27$ $\#\text{3-SAT}$ threshold down to $\log_2 n \ge \mathbf{28{,}000}$ (Section~\ref{sec:finite-3sat}).
+  \item \textbf{Flat-plateau arithmetic BTNs and Galois $\mu_6$ locking (Section~\ref{sec:ecdlp-s3}):} On prime-order $j=0$ Weierstrass curves $E/\F_p : Y^2 = X^3 + b_c$ (such as \texttt{secp256k1}), we prove twist-locking, a $3$-equation constant-$z$ Semaev $S_3$ identity, and an unconditional three-line Frobenius proof of Galois $\mu_6$ cube-locking. Replacing Sch\"onhage--Strassen rings $\Z/(2^K+1)\Z$ (which forced $K \ge N \ge \sqrt{b}$ and $\delta = 3/4$) with smooth-length small-prime NTTs over $\F_q$ and globally fusing \texttt{Fwd-2} with all pointwise frequency checks drops the entire $m$-point ECDLP relation-search network onto the flat plateau $(\delta = 1/2, \nu_0 = 0)$ at $231.2b$ wires ($m=4, b=8192$), verified end-to-end on real 256-bit \texttt{secp256k1} and arbitrary large-$b_c$ curves.
+\end{itemize}
+
+Table~\ref{tab:comparison} summarizes inherited lemmas versus new contributions and compares all headline bounds under matching hypotheses.
+
+\begin{table}[t]
+\centering
+\caption{Inherited framework versus new contributions and certified contraction constants $C_{\mathrm{total}}$ (including leaf cost) in $(s+\calL)^{O(1)} 2^{C_{\mathrm{total}} M/\sqrt{\log_2 s} + o(s/\sqrt{\log_2 s})}$. All new bounds are strictly asserted inside 50-digit \texttt{mpmath.iv} (\nolinkurl{anc/verify_all.py}).}
+\label{tab:comparison}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Result / Regime & Model / Hypotheses & Vand.~\cite{Vandebroek26} & Paper~1~\cite{Bulgaru26a} & \textbf{This paper} & vs.~\cite{Vandebroek26} \\
+\midrule
+\multicolumn{6}{@{}p{0.98\textwidth}@{}}{\raggedright\emph{Inherited unchanged:} Binary Cauchy--Hermite kernel, tensor integrality, and immutable packet entries~\cite[Appendix~D]{OpenAI26}; minimax taper $C_{\mathrm{slot}}(2)=6$, leaf cutoff $H=\lceil s/\lambda\rceil$, H\"older tail, repaired $\Delta_0\le 6g^3+g$~\cite{Bulgaru26a}. \emph{Replaced:} Vandebroek's $w=2$ Newton basis replaced by our SNF-optimal $w=4$ two-sided Cauchy--Schur LDU; full-alphabet $L_2$ packing replaced by active-coordinate rational Bernstein + de Werra.} \\
+\midrule
+Bounded ($\delta=0, \mu=1$) & $\Delta=O(1)$ multigraph ($\nu_0=0$) & $66.52$ & $33.97$ & $\mathbf{20.189}$ & $-69.6\%$ \\
+Bounded ($\delta=0, \mu=.98$) & Explicit $0.98$ margin ($\nu_0=0$) & $66.52$ & $34.31$ & $\mathbf{20.394}$ & $-69.3\%$ \\
+Flat plateau ($\delta \le 0.50$) & Simple / $\Delta \le s^{1/2+o(1)}, \nu_0=0$ & $\le 92.85$ & $\le 47.72$ & $\mathbf{20.189}$ & $-78.3\%$ ($\delta=.51$) \\
+$\Delta \le s^{0.51}$ ($\mu=1$) & Simple / Multi ($\nu_0\le .51$) & $92.85$ & $47.72$ & $\mathbf{20.206}$ / $\mathbf{26.478}$ & $-78.2\%$ / $-71.5\%$ \\
+$\Delta \le s^{0.75}$ ($\mu=1$) & $\nu_0 \le .50$ / Multi ($\nu_0\le .75$) & $126.93^*$ & $66.80$ & $\mathbf{27.678}$ / $\mathbf{35.793}$ & $-78.2\%$ / $-71.8\%$ \\
+$\Delta \le s^{0.76}$ ($\mu=1$) & $\nu_0 \le .52$ / Multi ($\nu_0\le .76$) & $135.24$ & $68.19$ & $\mathbf{28.251}$ / $\mathbf{36.532}$ & $-79.1\%$ / $-73.0\%$ \\
+$\Delta \le s^{0.90}$ ($\mu=1$) & $\nu_0 \le .80$ / Multi ($\nu_0\le .90$) & $223.62$ & $105.66$ & $\mathbf{43.762}$ / $\mathbf{56.602}$ & $-80.4\%$ / $-74.7\%$ \\
+Univ.\ $K$ ($\delta\in[.70\mu,\mu)$) & $\nu_0 \le 2\delta-\mu$ / Multi ($\nu_0\le\delta$) & $62.97^\dagger$ & $33.41$ & $\mathbf{13.841}$ / $\mathbf{17.900}$ & $-78.0\%$ / $-71.6\%$ \\
+Univ.\ $K$ ($\delta\in[.60\mu,\mu)$) & $\nu_0 \le 2\delta-\mu$ / Multi ($\nu_0\le\delta$) & $62.97^\dagger$ & $33.41$ & $\mathbf{13.885}$ / $\mathbf{18.014}$ & $-78.0\%$ / $-71.4\%$ \\
+$\#\text{3-SAT}$ ($D=4.27$) & Tree exp.\ $\le 2^{0.99n}$, $\log_2 n \ge$ & $245{,}000$ & $82{,}000$ & $\mathbf{28{,}000}$ & $\mathbf{8.75\times}$ lower \\
+\bottomrule
+\multicolumn{6}{@{}p{0.98\textwidth}@{}}{\raggedright\scriptsize $^*$Nearest-decimal evaluations of $62.9664/\sqrt{0.25}+1 \approx 126.933$ (Vandebroek $\mu=0.98$ Theorem~1.1 gives $62.9664/\sqrt{0.23}+1 \approx 132.294$) and Paper~1's $33.402/\sqrt{0.25} \approx 66.804$. $^\dagger$Vandebroek's universal prefactor $62.97$ excludes the additive $+1$ leaf term and uses fixed margin $\mu = 0.98$; Paper~1 and this paper fold leaf cost into $o(s/\sqrt{\log_2 s})$ via $H = \lceil s/\lambda\rceil$. All new $w=4$ objective ceilings and finite-size bounds are strictly asserted inside 50-digit \texttt{mpmath.iv}; the exact $1/\sqrt{2}$ scaling applies to the leading mode prefactor at fixed schedule.}
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{SNF-Optimal Two-Sided Cauchy--Schur LDU (\texorpdfstring{$w = 4$}{w=4})}
+\label{sec:cauchy-schur}
+
+Recall the binary Cauchy--Hermite packet kernel of~\cite[Appendix~D]{OpenAI26}. Fix grid exponent $a \ge 2$, $L = 2^a$, grid $S = [-L, L-1]$, Cauchy polynomial $\mathcal{C}(T) = \prod_{s \in S} (T - s)$, and an active node $t \in S \setminus \{0\}$ with shell $i = v_2(t) < a$ and denominator $D_t = L / 2^i = 2^{a - i}$. Let $\calO$ be any finite unramified extension of $\Z_2$ (with valuation $v_2$ extending $v_2$ on $\Z_2$), $\zeta \in \calO^\times$ a unit, and $T = t + 2^{a+1} \zeta \in \calO$. For a packet with $L$ consecutive slots $x, y \in \{0, \dots, L-1\}$, the shifted kernel is
+\begin{equation}\label{eq:W-kernel}
+ W_{x,y}(T) \coloneqq \frac{\mathcal{C}(T)}{\mathcal{C}'(0)\,(T - y + x)}.
+\end{equation}
+In a crossing packet with unequal active pair $(g_0, g_1)$ at coordinate $i$, row slot $x$ belongs to child $g_{\mathrm{bit}_i(x)}$ and column slot $y$ belongs to child $g_{1 - \mathrm{bit}_i(y)}$ (so $y - x \equiv t \pmod{2^{i+1}}$ forces $\mathrm{bit}_i(y) = 1 - \mathrm{bit}_i(x)$ and is strictly local). The crossing pairs $(x, y)$ therefore partition into \emph{two} $(L/2)\times (L/2)$ submatrices $W^{(\mathrm{bit})}(T)$ ($\mathrm{bit} \in \{0,1\}$), indexed by $x, y \in S_{\mathrm{bit}} \coloneqq \{z \in [0, L) : \mathrm{bit}_i(z) = \mathrm{bit}\}$, where every entry of $W^{(0)}(T)$ maps source child $g_1$ to target child $g_0$, and every entry of $W^{(1)}(T)$ maps source child $g_0$ to target child $g_1$.
+
+In~\cite{Vandebroek26}, each of the $2^i$ crossing residue tiles was expanded independently on one side via Newton finite differences, achieving $2$-adic mode weights $w_b \sim 2b$ ($w = 2$). Factoring the \emph{full} $(L/2)\times (L/2)$ block $W^{(\mathrm{bit})}(T)$ simultaneously from both sides doubles the valuation slope to $w = 4$ and hits the exact $2$-adic Smith normal form.
+
+\begin{theorem}[Exact two-sided Cauchy--Schur LDU and $2$-adic SNF optimality]\label{thm:cauchy-schur-ldu}
+Fix $a \ge 2$, $L = 2^a$, $M = L/2 = 2^{a-1}$, $t \in [-L, L-1]\setminus\{0\}$ with $i = v_2(t) < a$, $D_t = 2^{a-i}$, $\mathrm{bit} \in \{0,1\}$, and $T = t + 2^{a+1}\zeta$ with $\zeta \in \calO^\times$. Order $S_{\mathrm{bit}}$ via the interleaved bijection $m = b \cdot 2^i + r$ ($0 \le b < D_t / 2$, $0 \le r < 2^i$):
+\[
+ x_m = y_m \coloneqq r + \mathrm{bit}\cdot 2^i + 2^{i+1} b,
+ \qquad
+ u_m \coloneqq x_m,
+ \qquad
+ v_m \coloneqq y_m - T.
+\]
+Define diagonal entries $d_0, \dots, d_{M-1} \in \calO$, unit-lower-triangular $U \in \mathrm{Frac}(\calO)^{M \times M}$ ($U_{p,m} = 0$ for $p < m$, $U_{m,m} = 1$), and unit-upper-triangular $V \in \mathrm{Frac}(\calO)^{M \times M}$ ($V_{m,q} = 0$ for $q < m$, $V_{m,m} = 1$) by
+\begin{align}
+ d_m &\coloneqq \frac{\mathcal{C}(T)}{\mathcal{C}'(0)}\,\frac{1}{u_m - v_m}\prod_{k=0}^{m-1}\frac{(u_m - u_k)(v_k - v_m)}{(u_m - v_k)(u_k - v_m)}, \label{eq:cs-d}\\
+ U_{p,m} &\coloneqq \frac{u_m - v_m}{u_p - v_m}\prod_{k=0}^{m-1}\frac{(u_p - u_k)(u_m - v_k)}{(u_p - v_k)(u_m - u_k)} \quad (p > m), \label{eq:cs-U}\\
+ V_{m,q} &\coloneqq \frac{u_m - v_m}{u_m - v_q}\prod_{k=0}^{m-1}\frac{(v_k - v_q)(u_k - v_m)}{(u_k - v_q)(v_k - v_m)} \quad (q > m). \label{eq:cs-V}
+\end{align}
+Then:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Exact algebraic factorization:} $W^{(\mathrm{bit})}_{x_p, y_q}(T) = \sum_{m=0}^{\min(p,q)} d_m\, U_{p,m}\, V_{m,q}$ identically for all $0 \le p, q < M$.
+  \item \textbf{Exact pivot valuations ($w = 4$):} For every $m = b\cdot 2^i + r$ ($0 \le b < D_t/2$, $0 \le r < 2^i$),
+  \begin{equation}\label{eq:cs-val}
+   v_2(d_m) = (a + 1 - i) + 2b + 2 v_2(b!) = (a + 1 - i) + 4b - 2 s_2(b),
+  \end{equation}
+  where $s_2(b)$ is the binary popcount of $b$.
+  \item \textbf{Exact integrality and unimodularity:} Every entry satisfies $U_{p,m}, V_{m,q} \in \calO$ ($v_2 \ge 0$), specifically $v_2(U_{p,m}) = v_2\binom{b_p}{b} \ge 0$ when $r_p = r$ and $v_2(U_{p,m}) \ge 1$ when $r_p \ne r$ (and symmetrically for $V_{m,q}$). Hence $U, V \in \GL_M(\calO)$, so $\bigl(2^{v_2(d_m)}\bigr)_{m=0}^{M-1}$ is the \emph{exact $2$-adic Smith normal form} of $W^{(\mathrm{bit})}(T)$ over $\calO$.
+  \item \textbf{Bilinear rank-$1$ optimality:} For any integral rank-$1$ expansion $W^{(\mathrm{bit})}(T) = \sum_{\ell=1}^R c_\ell\, \alpha_\ell \beta_\ell^\top$ with $c_\ell \in \calO$ and $\alpha_\ell, \beta_\ell \in \calO^M$, the count of terms with $v_2(c_\ell) < e$ is at least $\#\{0 \le m < M : v_2(d_m) < e\}$ for every integer $e \ge 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: Exact $2$-adic valuation of $\mathcal{C}(T)/\mathcal{C}'(0)$.}
+For $s = t$, $v_2(T - t) = v_2(2^{a+1}\zeta) = a + 1$. For every $s \in [-L, L-1]\setminus\{t\}$, we have $t - s \in [-2L+1, 2L-1]\setminus\{0\}$, so $2L = 2^{a+1} \nmid (t - s)$ and hence $v_2(t - s) \le a < a + 1$; by the strict ultrametric inequality, $v_2(T - s) = v_2((t - s) + 2^{a+1}\zeta) = v_2(t - s)$, which depends only on $(t - s) \bmod 2L$ (since $v_2(z) = v_2(z \bmod 2L)$ whenever $2L \nmid z$). As $s$ ranges over $[-L, L-1]\setminus\{t\}$, $(t - s) \bmod 2L$ traverses every nonzero residue modulo $2L$ exactly once—matching $(-s) \bmod 2L$ for $s \in [-L, L-1]\setminus\{0\}$. Therefore $v_2(\mathcal{C}(T)/\mathcal{C}'(0)) = v_2(T - t) = a + 1$.
+
+\emph{Step 2: Algebraic Cauchy--Schur induction.}
+Let $A_{p,q} = (u_p - v_q)^{-1}$ ($0 \le p, q < M$). Since $u_p - v_q = (x_p - x_q) + t + 2^{a+1}\zeta$ never vanishes (its valuation is $\le i < a+1$, as shown below), $A$ is well-defined over $\mathrm{Frac}(\calO)$. We claim by induction on $k \in \{0, \dots, M-1\}$ that the $k$-th Schur complement $A^{(k)}$ (for $p, q \ge k$) equals
+\[
+ A^{(k)}_{p,q} = \frac{1}{u_p - v_q}\prod_{j=0}^{k-1}\frac{(u_p - u_j)(v_j - v_q)}{(u_p - v_j)(u_j - v_q)}.
+\]
+The base $k = 0$ is immediate. For the step $k \to k+1$, factoring out the common prefix $\prod_{j=0}^{k-1}$ in $A^{(k)}_{p,q} - A^{(k)}_{p,k} A^{(k)}_{k,q} / A^{(k)}_{k,k}$ cancels all $(u_k - u_j)$ and $(v_j - v_k)$ factors and leaves
+\begin{align*}
+ \frac{1}{u_p - v_q} - \frac{u_k - v_k}{(u_p - v_k)(u_k - v_q)}
+ &= \frac{(u_p - v_k)(u_k - v_q) - (u_k - v_k)(u_p - v_q)}{(u_p - v_q)(u_p - v_k)(u_k - v_q)} \\
+ &= \frac{(u_p - u_k)(v_k - v_q)}{(u_p - v_q)(u_p - v_k)(u_k - v_q)},
+\end{align*}
+via the polynomial identity $(u_p - v_k)(u_k - v_q) - (u_k - v_k)(u_p - v_q) = (u_p - u_k)(v_k - v_q)$ (Lean: \texttt{cauchy\_\allowbreak schur\_\allowbreak 2x2\_\allowbreak identity}). Gaussian elimination without pivoting thus yields $W^{(\mathrm{bit})}(T) = \frac{\mathcal{C}(T)}{\mathcal{C}'(0)} A = U \operatorname{diag}(d_0, \dots, d_{M-1}) V$ with $d_m = \frac{\mathcal{C}(T)}{\mathcal{C}'(0)} A^{(m)}_{m,m}$, $U_{p,m} = A^{(m)}_{p,m}/A^{(m)}_{m,m}$, and $V_{m,q} = A^{(m)}_{m,q}/A^{(m)}_{m,m}$, matching~\eqref{eq:cs-d}--\eqref{eq:cs-V}.
+
+\emph{Step 3: Interleaved $2$-adic valuations and off-residue cancellation.}
+For any $p = b_p 2^i + r_p$ and $q = b_q 2^i + r_q$ ($0 \le r_p, r_q < 2^i$), we have $v_p - v_q = u_p - u_q = (r_p - r_q) + 2^{i+1}(b_p - b_q)$ and $u_p - v_q = (u_p - u_q) + t + 2^{a+1}\zeta$.
+\begin{itemize}[leftmargin=*,nosep]
+  \item If $r_p \ne r_q$, then $2^i \nmid (u_p - u_q)$ (Lean: \texttt{off\_\allowbreak residue\_\allowbreak not\_\allowbreak div\_\allowbreak pow2}), so $v_2(u_p - u_q) = v_2(r_p - r_q) < i = v_2(t) < a + 1$. By the strict ultrametric inequality, $v_2(u_p - v_q) = v_2(r_p - r_q) = v_2(u_p - u_q)$.
+  \item If $r_p = r_q$ and $p \ne q$, then $u_p - u_q = 2^{i+1}(b_p - b_q)$ (Lean: \texttt{same\_\allowbreak residue\_\allowbreak exact\_\allowbreak diff}) has valuation $i + 1 + v_2(b_p - b_q) > i$, while $v_2(u_p - v_q) = v_2(t) = i$.
+  \item If $p = q$, then $u_p - v_p = T = t + 2^{a+1}\zeta$ has valuation $i$.
+\end{itemize}
+Hence the difference $\Delta(p,q) \coloneqq v_2(u_p - u_q) - v_2(u_p - v_q)$ vanishes identically whenever $r_p \ne r_q$, and equals $1 + v_2(b_p - b_q)$ whenever $r_p = r_q$ and $b_p \ne b_q$. Note that $\Delta(p,q) = \Delta(q,p)$ and $v_2(v_p - v_q) = v_2(u_p - u_q)$.
+
+For $d_m$ ($m = b\cdot 2^i + r$), the indices $k < m$ sharing residue $r_k = r$ are precisely $k = j\cdot 2^i + r$ for $0 \le j < b$. Every off-residue factor ($r_k \ne r$) cancels identically in $v_2$, leaving
+\begin{align*}
+ v_2(d_m) &= (a + 1) - i + \sum_{j=0}^{b-1}\bigl(\Delta(m, j\cdot 2^i + r) + \Delta(j\cdot 2^i + r, m)\bigr) \\
+ &= (a + 1 - i) + 2\sum_{j=0}^{b-1}\bigl(1 + v_2(b - j)\bigr)
+ = (a + 1 - i) + 2b + 2 v_2(b!).
+\end{align*}
+Legendre's identity $v_2(b!) + s_2(b) = b$ (Lean: \texttt{legendre\_\allowbreak v2\_\allowbreak fact}, \texttt{cauchy\_\allowbreak schur\_\allowbreak pivot\_\allowbreak weight}) converts this to $(a + 1 - i) + 4b - 2 s_2(b)$, proving~(2).
+
+\emph{Step 4: Integrality ($U, V \in \GL_M(\calO)$) and SNF optimality.}
+Take any $p = b_p 2^i + r_p > m = b\cdot 2^i + r$. Taking $v_2$ of~\eqref{eq:cs-U} yields
+\[
+ v_2(U_{p,m}) = \bigl(v_2(u_m - v_m) - v_2(u_p - v_m)\bigr) + \sum_{k=0}^{m-1} \Delta(p, k) - \sum_{k=0}^{m-1} \Delta(m, k).
+\]
+By Kummer's inequality $v_2(b!) + v_2((b_p - b)!) \le v_2(b_p!)$ for all $b \le b_p$ (proved from subadditivity of $s_2$ in Lean: \texttt{s2\_add\_le}, \texttt{kummer\_\allowbreak v2\_\allowbreak binom\_\allowbreak nonneg}), we have $\sum_{j=0}^{b-1} v_2(b_p - j) - v_2(b!) = v_2\binom{b_p}{b} \ge 0$.
+\begin{itemize}[leftmargin=*,nosep]
+  \item If $r_p = r$ (so $b_p > b$), then $v_2(u_m - v_m) - v_2(u_p - v_m) = i - i = 0$, and both sums run over $j = 0, \dots, b-1$, giving $v_2(U_{p,m}) = v_2\binom{b_p}{b} \ge 0$.
+  \item If $r_p > r$ (so $b_p \ge b$), then $v_2(u_m - v_m) - v_2(u_p - v_m) = i - v_2(r_p - r) \ge 1$, and $\{k < m : r_k = r_p\} = \{j\cdot 2^i + r_p : 0 \le j < b\}$, giving $v_2(U_{p,m}) = (i - v_2(r_p - r)) + v_2\binom{b_p}{b} \ge 1$.
+  \item If $r_p < r$, then $p > m$ forces $b_p \ge b + 1$, and $\{k < m : r_k = r_p\} = \{j\cdot 2^i + r_p : 0 \le j \le b\}$ has $b + 1$ elements, giving $v_2(U_{p,m}) = (i - v_2(r_p - r)) + 1 + v_2\bigl((b_p - b)\binom{b_p}{b}\bigr) \ge 2$.
+\end{itemize}
+Similarly, for $q = b_q 2^i + r_q > m$, taking $v_2$ of~\eqref{eq:cs-V} and using $v_2(v_k - v_q) - v_2(u_k - v_q) = \Delta(k, q) = \Delta(q, k)$, $v_2(v_k - v_m) - v_2(u_k - v_m) = \Delta(m, k)$, and $v_2(u_m - v_q) = v_2(u_q - v_m)$ gives the identical three-case formula for $v_2(V_{m,q})$. Since $U$ and $V$ are unit-triangular over $\calO$, $\det U = \det V = 1$, so $U, V \in \GL_M(\calO)$. Because $b \mapsto 2b + 2v_2(b!)$ is strictly increasing, $v_2(d_0) \le \dots \le v_2(d_{M-1})$ is nondecreasing; uniqueness of Smith normal form over the discrete valuation ring $\calO$ establishes~(3).
+
+Finally, for~(4), fix $e \ge 0$ and put $r_e \coloneqq \#\{0 \le m < M : v_2(d_m) < e\}$. Consider the $\calO$-module $N_e \coloneqq \operatorname{im}\bigl(W^{(\mathrm{bit})}(T) \bmod 2^e\bigr) \subseteq (\calO/2^e\calO)^M$. By~(3), $U, V \in \GL_M(\calO)$ give an $\calO$-module isomorphism $N_e \cong \bigoplus_{m < r_e} \calO / 2^{e - v_2(d_m)}\calO$, so $N_e / 2 N_e \cong (\calO/2\calO)^{r_e}$ has dimension $r_e$ over the residue field $\calO/2\calO$. Given any integral rank-$1$ expansion $W^{(\mathrm{bit})}(T) = \sum_{\ell=1}^R c_\ell \alpha_\ell \beta_\ell^\top$, put $S \coloneqq \{\ell : v_2(c_\ell) < e\}$ and $k \coloneqq |S|$. Reducing modulo $2^e$ kills every term with $\ell \notin S$, so for all $y \in \calO^M$, $W^{(\mathrm{bit})}(T)y \equiv \sum_{\ell \in S} (\beta_\ell^\top y)(c_\ell \alpha_\ell) \pmod{2^e}$; thus $N_e$ is an $\calO$-submodule of $M' \coloneqq \sum_{\ell \in S}\calO(c_\ell \alpha_\ell \bmod 2^e)$. Let $\phi : \calO^k \twoheadrightarrow M'$ be the natural surjection $(z_\ell)_{\ell \in S} \mapsto \sum_{\ell \in S} z_\ell(c_\ell \alpha_\ell \bmod 2^e)$. Because $\calO$ is a principal ideal domain, the submodule $\phi^{-1}(N_e) \subseteq \calO^k$ is free of rank $r \le k$, so $\phi$ restricts to an $\calO$-module surjection $\calO^r \twoheadrightarrow N_e$. Reducing modulo $2$ gives an $(\calO/2\calO)$-linear surjection $(\calO/2\calO)^r \twoheadrightarrow N_e / 2 N_e \cong (\calO/2\calO)^{r_e}$, forcing $r_e \le r \le k$.
+\end{proof}
+
+\begin{lemma}[Elementary three-line mode lower bound and $w=4$ tuple count]\label{lem:cs-mode-bound}
+At active shell $0 \le i < u_d$ with $c_0 \coloneqq a_d + 1 - i \ge 12$, put $B_{\mathrm{sp}} \coloneqq 2^{\lfloor c_0/2 \rfloor - 2}$ and
+\begin{equation}\label{eq:eps-cs}
+ \varepsilon_{\mathrm{CS}}(c_0) \coloneqq \frac{c_0}{4(B_{\mathrm{sp}} + 1)} \in (0, 1).
+\end{equation}
+Then:
+\begin{enumerate}[leftmargin=*]
+  \item Every mode weight $w_b \coloneqq c_0 + 2b + 2v_2(b!)$ ($0 \le b < D_t/2 = 2^{c_0 - 2}$) satisfies
+  \begin{equation}\label{eq:wb-lower}
+   w_b \ge \bigl(1 - \varepsilon_{\mathrm{CS}}(c_0)\bigr)\cdot 4(b + 1).
+  \end{equation}
+  \item Across $V$ crossing packets at active shell $i$ (each contributing $2^{i+1}$ modes at weight level $w_b$, split across the two crossing blocks $W^{(0)}, W^{(1)}$ so each mode couples one source child to one target child), the number of exponent tuples $\beta$ of total weight $\sum w_\ell \beta_\ell < p_t$ is at most
+  \begin{equation}\label{eq:w4-tuple-count}
+   \mathcal{N}(p_t, V) \le \exp\!\left(\pi \sqrt{\frac{2^i\, V\, p_t}{3\,\bigl(1 - \varepsilon_{\mathrm{CS}}(c_0)\bigr)}}\right)
+   = 2^{\,\frac{\pi}{\ln 2}\,(1 - \varepsilon_{\mathrm{CS}}(c_0))^{-1/2}\sqrt{\frac{2^i V p_t}{3}}}.
+  \end{equation}
+  Moreover, for every $c \ge c_0 \ge 12$, the exact monotone upper envelope is $\varepsilon_{\mathrm{CS}}(c) \le \varepsilon_{\mathrm{CS}}(2\lfloor c_0/2\rfloor + 1)$ (since $\varepsilon_{\mathrm{CS}}(2k) < \varepsilon_{\mathrm{CS}}(2k+1)$ and $k \mapsto \frac{2k+1}{2^{k-2}+1}$ decreases strictly for $k \ge 2$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), by~\eqref{eq:cs-val} we have $w_b = c_0 + 4b - 2 s_2(b)$. For $0 \le b < B_{\mathrm{sp}}$, $s_2(b) \le \lfloor c_0/2 \rfloor - 2$, so $2 s_2(b) \le c_0 - 4$ and $w_b \ge 4(b+1)$ (Lean: \texttt{s2\_\allowbreak le\_\allowbreak of\_\allowbreak lt\_\allowbreak pow2}, \texttt{cs\_\allowbreak mode\_\allowbreak lower\_\allowbreak small}). For $B_{\mathrm{sp}} \le b < 2^{c_0 - 2}$, we have $s_2(b) \le c_0 - 2$, so
+\[
+ w_b \ge 4(b+1) - c_0 = 4(b+1)\!\left(1 - \frac{c_0}{4(b+1)}\right) \ge 4(b+1)\!\left(1 - \frac{c_0}{4(B_{\mathrm{sp}}+1)}\right),
+\]
+proved in cleared integer form in Lean (\texttt{cs\_\allowbreak mode\_\allowbreak lower\_\allowbreak tail}).
+
+For~(2), writing $\gamma \coloneqq 4(1 - \varepsilon_{\mathrm{CS}}(c_0))$ and $N_{\mathrm{tile}} = 2^{i+1} V$ (with $p_t, V > 0$; otherwise $\mathcal{N} \le 1$ is trivial), the standard Chernoff generating-function bound for any $\theta > 0$ gives
+\[
+ \ln \mathcal{N}(p_t, V) \le \theta p_t + N_{\mathrm{tile}} \sum_{b=0}^{D_t/2 - 1} \bigl(-\ln(1 - e^{-\theta w_b})\bigr)
+ \le \theta p_t + N_{\mathrm{tile}} \sum_{k=1}^{\infty} \bigl(-\ln(1 - e^{-\theta \gamma k})\bigr).
+\]
+Using $-\ln(1 - e^{-x}) = \sum_{m=1}^\infty \frac{e^{-mx}}{m}$ and $\sum_{k=1}^\infty e^{-m \theta \gamma k} = \frac{1}{e^{m\theta\gamma}-1} \le \frac{1}{m\theta\gamma}$, the sum is at most $\frac{\zeta(2)}{\theta\gamma} = \frac{\pi^2}{6\theta\gamma}$. Optimizing $\theta = \sqrt{\frac{\pi^2 N_{\mathrm{tile}}}{6\gamma p_t}}$ yields $\ln \mathcal{N}(p_t, V) \le 2\sqrt{\frac{\pi^2 N_{\mathrm{tile}} p_t}{6\gamma}} = \pi\sqrt{\frac{2^i V p_t}{3(1 - \varepsilon_{\mathrm{CS}}(c_0))}}$. Finally, $(2k+3)(2^{k-2}+1) < (2k+1)(2^{k-1}+1) \iff 2 < (2k-1)2^{k-2}$, which holds for all $k \ge 2$, proving the monotone upper envelope.
+\end{proof}
+
+Substituting the minimax binary taper bound $p_t \le \frac{6(1+\eta_h)}{u_d} M_d D_t$ ($D_t = L_d / 2^i$) and crossing packet count $V \le \bigl(\frac{r_d-1}{r_d} + \eta_p\bigr) M_d / L_d$ into~\eqref{eq:w4-tuple-count} cancels $2^i$ and $L_d$ and yields
+\[
+ \log_2 \mathcal{N}(p_t, V) \le \frac{\pi\sqrt{2}}{\ln 2}\,(1 - \varepsilon_{\mathrm{CS}}(c_0))^{-1/2} \sqrt{\left(\frac{r_d - 1}{r_d} + \eta_p\right)\frac{1 + \eta_h}{u_d}}\, M_d.
+\]
+Compared with Vandebroek's one-sided Newton bound~\cite[Theorem~1.2 and Lemma~2.2]{Vandebroek26}, the leading prefactor drops from $\frac{2\pi}{\ln 2}$ to $\frac{\pi\sqrt{2}}{\ln 2}$ (an exact factor of $1/\sqrt{2}$ across every regime), while the finite-size correction drops from $\eta_N = O(\theta\log^2(1/\theta))$ to $(1 - \varepsilon_{\mathrm{CS}}(c_0))^{-1/2} - 1 = O(c_0 2^{-c_0/2})$ (already $< 2.8\times 10^{-8}$ at $c_0 = 60$). The entire contraction-mode machinery of~\cite[Appendix~D]{OpenAI26} applies identically to the rank-$1$ modes $d_m\, U_{\cdot, m} V_{m, \cdot}$, with source forms $L_m(X) =\allowbreak \sum_{q=0}^{M-1} V_{m, q} X_{y_q} \in \calO$ and target coefficients $d_m U_{p, m} \in 2^{w_m}\calO$ (and at the interpolation point $\zeta = 0$, $y_q - x_p \ne t$ for all $x_p, y_q \in S_{\mathrm{bit}}$, so $W^{(\mathrm{bit})}(t) = 0$ identically, requiring zero crossing modes, while every nonzero binary-coordinate lift $\zeta$ of $\F_{2^e}^\times$ in~\cite[Appendix~D]{OpenAI26} lies in $\calO^\times$); this is verified end-to-end on a toy BTN with dummy slots mod $2^{16}$ and across 11 unramified degree-$3$ cases mod $2^{64}$ in \texttt{anc/verify\_all.py}.
+
+\begin{remark}[{Necessity of the doubled grid $S = [-L, L-1]$: cyclic half-grid failure}]\label{rem:cyclic-negative}
+Replacing $S = [-L, L-1]$ by the half-sized cyclic grid $S_1 = [0, L-1]$ ($\mathcal{C}_1(T) = \prod_{s=0}^{L-1}(T-s)$, active $t \in [1, L-1]$, $T = t + L\zeta$ with $\zeta \in \calO^\times$) halves the minimax taper loss $C_{\mathrm{slot}}$ from $6$ to $3$. However, the cyclic difference $(y - x) \bmod L$ equals $y - x$ for $y \ge x$ and $y - x + L$ for $y < x$, introducing a strictly lower-triangular wrap-around jump
+\[
+ \frac{\mathcal{C}_1(T)}{\mathcal{C}_1'(0)}\!\left(\frac{1}{T - (y - x + L)} - \frac{1}{T - (y - x)}\right)
+ = \frac{\mathcal{C}_1(T)}{\mathcal{C}_1'(0)}\cdot\frac{L}{(T - y + x - L)(T - y + x)}
+\]
+whose $2$-adic valuation on same-residue pairs ($r_x = r_y, y < x$) is $2h$ ($h \coloneqq a - i$). Putting $B = 2^{h-1}$ and applying the inverse unwrapped LDU factors of Theorem~\ref{thm:cauchy-schur-ldu} (whose unwrapped pivot valuations per residue are $h + 2b + 2v_2(b!)$) preserves the mod-$2$ rank $2^i(B - 1)$ of the rescaled jump matrix $2^{-2h}\Delta W$ (which reduces on each residue to a nonzero scalar multiple of the strictly lower all-ones $B \times B$ matrix $J$). Deleting the $k$ unwrapped levels per residue of valuation $\le 2h$ (where eliminating pivots of valuation $e < 2h$ perturbs remaining entries only at valuation $\ge 4h - e > 2h$) leaves at least $2^i(B - 1 - 2k) \ge 2^i B/4 = L/8$ invariant factors pinned at $2h$ for all $h \ge 4$ (and directly from the bottom $2\times 2$ block of $P J P^\top$ for $h = 3$, where $P$ is the binary Pascal matrix; verified in \texttt{anc/verify\_all.py}: at $a=6, i=0$, $29/32$ invariant factors are pinned at $2a = 12$; only for $h \le 2$ do the top levels cancel mod $2$ or lack $y < x$ same-residue pairs). The doubled grid $S = [-L, L-1]$ avoids wrap-around jumps altogether and is therefore essential for $w = 4$ decay.
+\end{remark}
+
+% ============================================================================
+\section{Active-Coordinate Labeling, Rational Bernstein Packing, and Equitable Coloring}
+\label{sec:active-coord}
+
+Let $G_d = (R, C, E)$ be the bipartite multigraph at recursion depth $d \ge 0$ with $M_d = |E|$ wires, maximum degree $\Delta_d$, and maximum parallel-edge multiplicity $\mu_d = \max_{(u,v) \in R \times C} m(u,v)$. Fix active shell count $u_d \ge 2$, level margin $m_a \ge 1$, cumulative exponent $a_d = \sum_{j=0}^d (u_j + m_a)$ ($a_{-1} = 0$), and Cauchy grid size $L_d = 2^{a_d}$.
+
+\begin{lemma}[Active-coordinate copy-bit preservation and rounding allowance]\label{lem:active-copy}
+Label vertices only on the $u_d$ active coordinates: $\ell : R \cup C \to [r_d]^{u_d}$ ($r_d \ge 3$). Index each packet's $L_d = 2^{a_d}$ slots by $x = x_{\mathrm{low}} + 2^{u_d} x_{\mathrm{high}}$ with $0 \le x_{\mathrm{low}} < 2^{u_d}$ and $0 \le x_{\mathrm{high}} < 2^{a_d - u_d}$. Partition $[r_d]^{2u_d}$ into coordinatewise-reversal orbits $\calG_d$. For an orbit $G \in \calG_d$ with $a' \le u_d$ crossing active coordinates ($s_G = |G| = 2^{a'}$), assign each ordered class $w \in G$ the $c_G = L_d / s_G = 2^{a_d - a'}$ slots whose $a'$ crossing bits of $x_{\mathrm{low}}$ match $w$'s orientation, letting the remaining $u_d - a'$ bits of $x_{\mathrm{low}}$ and all $a_d - u_d$ bits of $x_{\mathrm{high}}$ act as free copy bits. Place both ends of each real wire in the same slot and leave unused slots port-free. Then:
+\begin{enumerate}[leftmargin=*]
+  \item The Cauchy kernel $W_{xy}(T)$, its grid, its denominator, and tensor integrality at \emph{all} interpolation nodes (active and inactive) are identical to~\cite{OpenAI26}.
+  \item For every active shell $0 \le i < u_d$ and active node $t$ with $v_2(t) = i$, bit $i$ of a slot depends only on $x_{\mathrm{low}}$, so each crossing packet's crossing pairs partition cleanly into the two $(L_d/2)\times (L_d/2)$ blocks $W^{(0)}(T), W^{(1)}(T)$ of Theorem~\ref{thm:cauchy-schur-ldu}, yielding $2^{i+1}$ Cauchy--Schur modes at each weight level $w_b$.
+  \item With $K_G = \lceil \max_{w \in G} X_w / c_G \rceil$ packets for orbit $G$ (where $X_w$ is the number of wires in ordered class $w$), the slot count satisfies $L_d K_G < s_G \max_{w \in G} X_w + L_d$, and the worst-case global rounding allowance across all $|\calG_d| = (r_d(r_d+1)/2)^{u_d}$ orbits is
+  \begin{equation}\label{eq:active-rounding}
+   L_d |\calG_d| = 2^{a_d - u_d}(r_d^2 + r_d)^{u_d} = 2^{a_{d-1} + m_a}(r_d^2 + r_d)^{u_d}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Item~(1) holds because every packet uses $L_d$ consecutive slots with unused slots port-free, so the tensor-integrality lemma of~\cite[Appendix~D]{OpenAI26} applies verbatim. For~(2), $i < u_d$ implies $2^{i+1} \mid 2^{u_d}$, so adding $2^{u_d} x_{\mathrm{high}}$ preserves residues modulo $2^{i+1}$ (Lean: \texttt{active\_\allowbreak copy\_\allowbreak bit\_\allowbreak mod\_\allowbreak invariant}), hence preserves $\mathrm{bit}_i(x)$ and the exact partition into $W^{(0)}(T), W^{(1)}(T)$ required by Theorem~\ref{thm:cauchy-schur-ldu}. For~(3), $L_d K_G < s_G \max_{w \in G} X_w + L_d$, and summing $L_d = 2^{a_d}$ over $|\calG_d|$ yields~\eqref{eq:active-rounding} (Lean: \texttt{active\_\allowbreak orbit\_\allowbreak rounding\_\allowbreak identity}).
+\end{proof}
+
+\begin{lemma}[Exact rational Raghavan pessimistic estimators with integer-snapped thresholds]\label{lem:raghavan-exact}
+Let $Z_1, \dots, Z_K \in \{0,1\}$ be independent Bernoulli variables with $\Pr[Z_j = 1] = p_j \in \Q \cap (0, 1]$, integer weights $w_j \in \Z_{\ge 0}$ bounded by a \emph{rational} cap $D \in \Q_{>0}$, $X = \sum_{j=1}^K w_j Z_j \in \Z_{\ge 0}$, and $m = \E[X] \in \Q_{>0}$ (if $m = 0$, $X = 0$ deterministically). Let $N \ge 2$ and let $L_{\mathrm{rat}} \in \Q$ satisfy $L_{\mathrm{rat}} > \ln N$.
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Upper tail.} Put $T_+ \coloneqq \sqrt{2 D m L_{\mathrm{rat}}} + 2 D L_{\mathrm{rat}}$ and exact rational $t_+ \coloneqq \lceil m + T_+ \rceil - m \in \Q_{>0}$. Set exact rational $\theta_+ \coloneqq \frac{t_+}{D(m + t_+)} \in (0, 1/D)$ and $P_+ \coloneqq \prod_{j=1}^K (1 + \theta_+ w_j Z_j) \ge 1$. Then $X \ge m + T_+ \iff X \ge m + t_+$, and on this event $P_+ / \E[P_+] > N$.
+  \item \textbf{Lower tail.} Put $T_- \coloneqq 2\sqrt{D m L_{\mathrm{rat}}}$ and exact rational $t_- \coloneqq m - \lfloor m - T_- \rfloor \in \Q_{>0}$. If $t_- > m$, $X \le m - T_-$ is impossible. Otherwise $0 < t_- \le m$; set exact rational $\theta_- \coloneqq \frac{t_-}{2 D m} \in (0, \frac{1}{2D}]$ and $P_- \coloneqq \prod_{j=1}^K (1 - \theta_- w_j Z_j) \ge 2^{-K} > 0$. Then $X \le m - T_- \iff X \le m - t_-$, and on this event $P_- / \E[P_-] > N$.
+  \item \textbf{Deterministic construction.} Summing $\Phi = \sum_{c=1}^{N'} P_c / \E[P_c]$ over at most $N' \le N$ retained one-sided constraints over independent vertex choices gives $\E[\Phi] = N' \le N$. Assigning vertices sequentially to minimize exact rational conditional expectation maintains $\Phi_{\mathrm{final}} \le N$; hence every \emph{retained} upper constraint satisfies $X < m + T_+$ and every \emph{retained} lower constraint satisfies $X > m - T_-$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $X \in \Z$, $X \ge m + T_+ \iff X \ge m + t_+$ and $X \le m - T_- \iff X \le m - t_-$ ($t_+ \ge T_+$, $t_- \ge T_-$). For~(1), $\ln(1+u) \ge u - \frac{1}{2}u^2$ ($u \ge 0$) and $1 + x \le e^x$ give $\ln(P_+/\E[P_+]) \ge \theta_+(1 - \frac{1}{2}\theta_+ D)X - \theta_+ m \ge \frac{t_+^2}{2 D(m+t_+)}$ on $X \ge m + t_+$. As $t \mapsto t^2/(m+t)$ increases on $(0,\infty)$ and $T_+^2 - 2D(m+T_+)L_{\mathrm{rat}} = 2 D L_{\mathrm{rat}}\sqrt{2Dm L_{\mathrm{rat}}} > 0$ (Lean: \texttt{bernstein\_upper\_threshold}), $\ln(P_+/\E[P_+]) > L_{\mathrm{rat}} > \ln N$. For~(2), $\theta_- w_j \le \frac{1}{2}$ so $\ln(1-u) \ge -u - u^2$ on $[0, 1/2]$ yields $\ln(P_-/\E[P_-]) \ge \frac{t_-^2}{4Dm} \ge L_{\mathrm{rat}} > \ln N$ on $X \le m - t_-$. Item~(3) follows by linearity of conditional expectation~\cite{Raghavan88} in exact rational arithmetic (polynomial bit length when $N, n \le \mathrm{poly}(M)$).
+\end{proof}
+
+\begin{lemma}[Two-stage active-coordinate packing with explicit bounds]\label{lem:two-stage}
+Let $G_d = (R, C, E)$ be a bipartite multigraph with $M \ge 4$ wires, max degree $\Delta$, max edge multiplicity $\mu_d$, active parameters $r_d \ge 3, u_d \ge 1$, and $n \coloneqq r_d^{u_d} \le M$. Ignore isolated vertices ($|R|, |C| \le M$), and fix $L_2 \coloneqq \lceil \log_2(4 M n) \rceil > \ln(4 M n)$. In deterministic time and space polynomial in $M + \calL$, one constructs $\ell : R \cup C \to [r_d]^{u_d}$ satisfying simultaneously:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Pointwise class loads:} For every ordered label pair $w \in [r_d]^{2 u_d}$, $|X_w - M/n^2| \le \eta_{\mathrm{pt}} M / n^2$, where
+  \begin{align*}
+   \eta_{\mathrm{pt}} &\coloneqq \varepsilon_1 + 2 n \sqrt{\frac{(1+\varepsilon_1) D_{\max} L_2}{M}} + \frac{2 n^2 D_{\max} L_2}{M}, \\
+   \varepsilon_1 &\coloneqq 2\sqrt{\frac{\Delta n L_2}{M}} + \frac{2 \Delta n L_2}{M},
+   \qquad
+   D_{\max} \coloneqq \frac{2\Delta}{n} + \frac{5}{2}\mu_d L_2.
+  \end{align*}
+  \item \textbf{Total and crossing packet counts:} Total packets are $\le (1 + \eta_p) M / L_d$ and coordinate-$i$ crossing packets are $\le \bigl(\frac{r_d - 1}{r_d} + \eta_p\bigr) M / L_d$ ($0 \le i < u_d$), where $\eta_p \coloneqq \eta_{\mathrm{pt}} + 2^{a_{d-1}+m_a}(r_d^2 + r_d)^{u_d}/M$.
+  \item \textbf{Child wire counts:} Every child $g \in [r_d]$ at shell $i$ receives $R_{i,g} + C_{i,g} \le \frac{2(1+\eta_{\mathrm{port}})}{r_d} M$ real wires, where $\eta_{\mathrm{port}} \coloneqq \sqrt{\frac{2 r_d \Delta L_2}{M}} + \frac{2 r_d \Delta L_2}{M}$.
+  \item \textbf{Symmetric vertex-to-class incidence cap:} Every $z \in R \cup C$ and $w \in [r_d]^{2u_d}$ satisfy $d_w(z) \le D_{\max}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $u_d r_d \le r_d^{u_d} = n$, \textbf{Stage~1} labels $u \in R$ uniformly in $[r_d]^{u_d}$ via Lemma~\ref{lem:raghavan-exact} over $N_1 \le 2n + Mn + u_d r_d < 4Mn$ constraints: (1a) $2n$ upper/lower bounds on row-class degree sums $S_R(\ell_R)$ ($m=M/n, D=\Delta$); (1b) $\le Mn$ upper bounds on column-to-row-class incidences $d_{R_{\ell_R}}(v)$ ($m \le \Delta/n, D=\mu_d$), giving $d_{R_{\ell_R}}(v) \le \frac{\Delta}{n} + \sqrt{2\Delta\mu_d L_2/n} + 2\mu_d L_2 \le D_{\max}$ via AM--GM (Lean: \texttt{am\_gm\_Dmax\_cleared}); and (1c) $u_d r_d$ upper bounds on $R_{i,g}$ ($m=M/r_d, D=\Delta$). Conditioned on fixed row labels, \textbf{Stage~2} labels $v \in C$ over $N_2 \le 2n^2 + Mn + u_d r_d \le 4Mn$ constraints: (2a) $\le 2n^2$ upper/lower bounds on $X_{(\ell_R,\ell_C)}$ (mean $S_R(\ell_R)/n$, rational cap $D_{\max}$); (2b) $\le Mn$ upper bounds on $d_{(\ell(u),\ell_C)}(u)$ ($m \le \Delta/n, D=\mu_d$); and (2c) $u_d r_d$ upper bounds on $C_{i,g}$. Centering $|X_w - M/n^2|$ and summing Lemma~\ref{lem:active-copy}(3) yields~(1)--(4).
+\end{proof}
+
+\begin{lemma}[Bipartite unique-ordered-class de Werra coloring and $K_G$-dilution]\label{lem:dewerra}
+Assume $\eta_{\mathrm{pt}} \le 1/2$ in Lemma~\ref{lem:two-stage}. Then every ordered class satisfies $X_w \ge \frac{1}{2} M / n^2$, so every orbit $G \in \calG_d$ has
+\begin{equation}\label{eq:Kmin}
+ K_G \ge \max\!\left(1,\; \frac{M \cdot 2^{a'}}{2 n^2 L_d}\right)
+ \ge \max\!\left(1,\; \frac{M}{2 \cdot 2^{a_{d-1}+m_a}(2 r_d^2)^{u_d}}\right) \eqqcolon \max(1, K_{\min}).
+\end{equation}
+In deterministic polynomial time and space, one assigns the edges of each class $w \in G$ to the $K_G$ packets of $G$ (each packet receiving $\le \lceil X_w / K_G \rceil \le c_G$ edges of class $w$) so that in every child network $g \in [r_d]$, the maximum parallel-edge multiplicity satisfies
+\begin{equation}\label{eq:mu-prop}
+ \mu_{d+1} \le \max_{G \in \calG_d} \left\lceil \frac{D_{\max}}{K_G} \right\rceil
+ \le 1 + \frac{\frac{2\Delta_d}{n_d} + \frac{5}{2}\mu_d L_2}{\max(1, K_{\min})}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each class $w \in G$, clone-splitting vertices of $H_w$ into degree-$K_G$ clones plus a residual clone (Lean: \texttt{dewerra\_clone\_degree\_sum}, \texttt{dewerra\_ceil\_bound}), extracting $K_G$ matchings via K\"onig's theorem, and equalizing color-class sizes by alternating-path swaps decreasing $\sum_j c_j^2$ by at least $2$ (Lean: \texttt{color\_swap\_strict\_drop}; de Werra~\cite{deWerra71}) gives a $K_G$-edge-coloring with $\le \lceil d_w(z)/K_G\rceil$ edges per vertex-color pair and class sizes $\le c_G$. Because $G_d = (R, C, E)$ is bipartite ($R \cap C = \varnothing$), any retained vertex $z \in R_g \cup C_g$ has fixed side and word $\ell(z)$, which uniquely fixes its partner word inside any orbit $G$ (Lean: \texttt{unordered\_pair\_partner\_unique}, \texttt{bipartite\_unique\_ordered\_class}). Thus $z$ enters at most one ordered class $w \in G$, so its multiplicity to any packet $P$ of $G$ is at most $\lceil d_w(z)/K_G\rceil \le \lceil D_{\max}/K_G\rceil$, proving~\eqref{eq:mu-prop}.
+\end{proof}
+
+% ============================================================================
+\section{The Multiplicity-Free Threshold and Asymptotic Bounds (\texorpdfstring{$w = 4$}{w=4})}
+\label{sec:asymptotics}
+
+Fix a finite prefix $(r_0, \dots, r_{D-1})$, a tail group count $r_{\mathrm{tail}} \ge 3$, and normalized shares $(\bar{u}_0,\allowbreak \dots,\allowbreak \bar{u}_{D-1},\allowbreak \bar{U}_{\mathrm{tail}}) \in \R_{>0}^{D+1}$ with $\bar{a}_d = \sum_{j=0}^d \bar{u}_j$ ($\bar{a}_{-1} = 0$, $\bar{a}_{\max} = \bar{a}_{D-1} + \bar{U}_{\mathrm{tail}}$), degree exponent $\delta \in [0, 1)$, multiplicity exponent $\nu_0 \in [0, \delta]$, and margin $\mu \in (\delta, 1]$. On the H\"older tail $d = D + k$ ($k \ge 0$), assign $\bar{u}_{D+k} = c_{\mathrm{tail}} x_k \bar{U}_{\mathrm{tail}}$ where $\rho_{\mathrm{tail}} = 2/r_{\mathrm{tail}}$, $x_k = \rho_{\mathrm{tail}}^{2k/3}$, and $c_{\mathrm{tail}} = 1 - \rho_{\mathrm{tail}}^{2/3}$. By Lemma~\ref{lem:cs-mode-bound} ($w = 4$), the asymptotic contraction constant objective is
+\begin{equation}\label{eq:C-obj}
+ C_{\mathrm{CS}}(r,\bar{u}) = \frac{\pi\sqrt{2}}{\ln 2}\left[\sum_{d=0}^{D-1} \left(\prod_{j=0}^{d-1}\frac{2}{r_j}\right)\sqrt{\frac{r_d-1}{r_d}}\frac{1}{\sqrt{\bar{u}_d}}
+ + \left(\prod_{j=0}^{D-1}\frac{2}{r_j}\right)\sqrt{\frac{r_{\mathrm{tail}}-1}{r_{\mathrm{tail}}}}\frac{c_{\mathrm{tail}}^{-3/2}}{\sqrt{\bar{U}_{\mathrm{tail}}}}\right].
+\end{equation}
+Normalizing Lemmas~\ref{lem:active-copy}--\ref{lem:dewerra} by $\log_2 s$ yields the \textbf{active-coordinate Bernstein polytope} for an upper multiplicity envelope $\nu_0, \nu_1, \dots \ge 0$ (requiring $\bar{a}_{\max} < 0.89$ so immutable packet-entry evaluation stays $2^{O(L \log s)} = 2^{o(s^{0.9})}$): at every depth $d \ge 0$,
+\begin{align}
+ \text{(B1\_round)}\quad & \bar{a}_{d-1} + \bar{u}_d \log_2(r_d^2 + r_d) < \mu, \label{eq:poly-round}\\
+ \text{(B1\_var)}\quad & \nu_d + \bar{u}_d \cdot 2\log_2 r_d < \mu, \label{eq:poly-var}\\
+ \text{(B2\_deg)}\quad & \max(\delta, \bar{a}_{d-1}) + \bar{u}_d \log_2 r_d < \mu, \label{eq:poly-deg}\\
+ \text{(B3\_nu)}\quad & \nu_{d+1} \ge \max\!\Bigl(0,\; \max(\delta,\bar{a}_{d-1}) + \bar{a}_{d-1} + \bar{u}_d\log_2(2r_d) - \mu,\; \nu_{\mathrm{inh},d}\Bigr), \label{eq:poly-nu}
+\end{align}
+where $\nu_{\mathrm{inh},d} = \nu_d$ is always admissible, and whenever $\bar{a}_{d-1} + \bar{u}_d\log_2(2 r_d^2) < \mu$, we may take $\nu_{\mathrm{inh},d} = \nu_d + \bar{a}_{d-1} + \bar{u}_d\log_2(2 r_d^2) - \mu$.
+
+\begin{lemma}[Three-point uniform tail reduction and asymptotic induction]\label{lem:tail-induction}
+Fix $0 < \mu \le 1$, $\delta \in [0, \mu)$, $\nu_0 \in [0, \delta]$, and a rational schedule with prefix envelope $\nu_1, \dots, \nu_D$ and two tail levels $\nu_{\mathrm{t1}}, \nu_\infty$ ($\nu_D \le \nu_{\mathrm{t1}} \le \nu_\infty$).
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Finite tail check.} On the tail, $\bar{a}_{D+k-1}$ and $\bar{u}_{D+k}$ are affine in $x_k \in [0, x_1]$. Checking~\eqref{eq:poly-round}--\eqref{eq:poly-deg} with strict slack $\sigma > 0$ and~\eqref{eq:poly-nu} (where $\nu_\infty \ge \nu_\infty$ at $x=0$ is non-strict) at prefix depths $0 \le d < D$, tail entry $k=0$, first propagated point $k=1$, limit $x=0$, plus $\nu_\infty + (c_{\mathrm{tail}} x_1 \bar{U}_{\mathrm{tail}}) 2\log_2 r_{\mathrm{tail}} < \mu$ (with slack $\ge \sigma$), uniformly certifies~\eqref{eq:poly-round}--\eqref{eq:poly-nu} for all $k \ge 0$ (Lean: \texttt{convex\_endpoint\_dominance}).
+  \item \textbf{Recursive induction (absorbing polylogarithmic factors).} Assume~(1) holds with strict slack $\sigma > 0$ and $\bar{a}_{\max} < 0.89$. Under the ring and entry-computability hypotheses of~\cite[Appendix~D]{OpenAI26} with Theorem~\ref{thm:cauchy-schur-ldu} and Lemma~\ref{lem:cs-mode-bound}, any bipartite multigraph with $M \le C s$ wires, $\Delta_0 \le s^{\delta + o(1)}$, and $\mu_0 \le s^{\nu_0 + o(1)}$ is contracted deterministically in polynomial space and time $(s+\calL)^{O(1)} 2^{(C_{\mathrm{CS}}(r,\bar{u})+o(1))M/\sqrt{\log_2 s} + o(s/\sqrt{\log_2 s})}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Item~(1) holds by convexity on $[0, x_1]$. For~(2), set $\lambda = \lceil \log_2 s \rceil$, $H = \lceil s / \lambda \rceil$, $m_a = \lceil \log_2^2 \lambda \rceil$, $u_d = \lfloor \bar{u}_d \lambda \rfloor$, and trial depth $J = D + \lceil 2(\log_2 \lambda + \log_2 C)/\log_2(1/\rho_{\mathrm{tail}}) \rceil = O(\log \lambda)$. Note that $c_0 = a_{d-1} + m_a + 2 \ge \log_2^2 \lambda \to \infty$, so $\varepsilon_{\mathrm{CS}}(c_0) = O(\log^2 \lambda \cdot 2^{-\frac{1}{2}\log_2^2 \lambda}) = o(1/\lambda)$. Suppose for contradiction that some active call at minimal depth $d^* \le J$ violates $\eta_{\mathrm{port}, d^*} \le s^{-\sigma/4}$. By minimality, predecessors obey $\mu_d \le s^{\nu_d + o(1)}$, while activity $M_{d^*} > H = s^{1-o(1)}$ forces $u_{d^*} = \Omega_{\mu,\delta}(\lambda^{1/3}) \to \infty$ and $n = r_{d^*}^{u_{d^*}} \le s^{\mu - \sigma} < M_{d^*}$ for large $s$. Strict slack $\sigma > 0$ absorbs the $s^{o(1)}$ factors in $\Delta_0, \mu_0$ and the $O(\log^4 \lambda)$ margin/multiplicity overhead, forcing $\Delta_{d^*} n L_2 / M_{d^*}$, $\mu_{d^*} n^2 L_2^2 / M_{d^*}$, and $2^{a_{d^*-1}+m_a}(r_{d^*}^2+r_{d^*})^{u_{d^*}}/M_{d^*}$ all to be $s^{-\sigma + o(1)}$, giving $\eta_{\mathrm{pt}} \le 1/2$ before~\eqref{eq:Kmin}--\eqref{eq:mu-prop} and $\eta_{p,d^*}, \eta_{\mathrm{port},d^*} = s^{-\sigma/2 + o(1)} = o(s^{-\sigma/4})$, contradicting minimality of $d^*$. Thus $\prod_{d < J}(1+\eta_{\mathrm{port},d}) = 1 + o(1)$ and all active calls terminate before depth $J$.
+\end{proof}
+
+\begin{proposition}[Sharp constraint implication for multiplicity-free contraction]\label{prop:sharp-threshold}
+Fix $\mu \in (0, 1]$ and $\delta \in [0, \mu)$. The inequality $\nu_0 \le 2\delta - \mu$ is \emph{necessary and sufficient} for the root degree constraint $\delta + \bar{u}_0 \log_2 r_0 < \mu$ to imply the root variance constraint $\nu_0 + \bar{u}_0 \cdot 2\log_2 r_0 < \mu$ for every degree-admissible real share $\bar{u}_0 > 0$ (Lean: \texttt{sharp\_\allowbreak multiplicity\_\allowbreak free\_\allowbreak threshold}). Moreover, whenever root $K_G$-dilution holds ($\bar{u}_0 \log_2(2 r_0^2) < \mu$) and $\nu_0 \le 2\delta - \mu$, diluted root multiplicity is strictly dominated by fresh multiplicity at $d = 0$ ($\nu_0 - \delta + \bar{u}_0 \log_2 r_0 \le \delta + \bar{u}_0\log_2 r_0 - \mu < 0$) and incurs zero asymptotic penalty.
+\end{proposition}
+
+\begin{theorem}[Multiplicity-free $w=4$ contraction bounds and flat plateau]\label{thm:thmA}
+Under Lemma~\ref{lem:tail-induction}, every bipartite BTN with $M \le C s$ wires, $\Delta_0 \le s^{\delta + o(1)}$, and $\mu_0 \le s^{\nu_0 + o(1)}$ satisfies:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Flat plateau up to $\Delta_0 \le s^{1/2 + o(1)}$ ($\nu_0 = 0$).} For every $0 \le \delta \le 0.50$, $C_\delta \le \mathbf{20.189}$ at $\mu = 1$ (and $C_0 \le \mathbf{20.394}$ at $\mu = 0.98$; $C_0 \le \mathbf{20.277}$ under $\bar{a}_{\max} < 0.45$).
+  \item \textbf{Universal high-degree law for all $\nu_0 \le 2\delta - \mu$.} For every $\mu \in (0, 1]$, every $\delta \in [0.70\mu, \mu)$, and every multigraph with $\nu_0 \le 2\delta - \mu$,
+  \[
+   C_\delta \le \frac{\mathbf{13.841}}{\sqrt{\mu - \delta}} \quad \text{(sharpening to } \frac{\mathbf{13.839}}{\sqrt{\mu - \delta}} \text{ on } [0.75\mu,\mu)\text{)},
+  \]
+  and for all $\delta \in [0.60\mu, \mu)$ and $\nu_0 \le 2\delta - \mu$, $C_\delta \le \mathbf{13.885}/\sqrt{\mu - \delta}$.
+  \item \textbf{Point witnesses ($\mu = 1$).} $C_{0.51} \le \mathbf{20.206}$ ($\nu_0 = 0$), $C_{0.75} \le \mathbf{27.678}$ ($\nu_0 \le 0.50$), $C_{0.76} \le \mathbf{28.251}$ ($\nu_0 \le 0.52$), and $C_{0.90} \le \mathbf{43.762}$ ($\nu_0 \le 0.80$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Unrestricted high-degree multigraph bounds ($w=4$)]\label{thm:thmB}
+Under Lemma~\ref{lem:tail-induction}, for \emph{every} bipartite multigraph with $\Delta_0 \le s^{\delta + o(1)}$ and arbitrary multiplicity ($\nu_0 \le \delta$), root $K_G$-dilution at $d = 0$ certifies:
+\begin{enumerate}[leftmargin=*]
+  \item For all $\mu \in (0, 1]$ and $\delta \in [0.70\mu, \mu)$, $C_\delta^{\mathrm{multi}} \le \mathbf{17.900}/\sqrt{\mu - \delta}$ ($\mathbf{17.897}/\sqrt{\mu - \delta}$ on $[0.75\mu,\mu)$); for all $\delta \in [0.60\mu, \mu)$, $C_\delta^{\mathrm{multi}} \le \mathbf{18.014}/\sqrt{\mu - \delta}$.
+  \item Point witnesses ($\mu = 1$): $C_{0.51}^{\mathrm{multi}} \le \mathbf{26.478}$, $C_{0.75}^{\mathrm{multi}} \le \mathbf{35.793}$, $C_{0.76}^{\mathrm{multi}} \le \mathbf{36.532}$, and $C_{0.90}^{\mathrm{multi}} \le \mathbf{56.602}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of Theorems~\ref{thm:thmA} and~\ref{thm:thmB}]
+Every point and universal witness in Table~\ref{tab:witnesses} is certified via Lemma~\ref{lem:tail-induction}(1) inside 50-digit \texttt{mpmath.iv} (\texttt{anc/verify\_all.py}), scaling $\bar{u}_d = h\hat{u}_d$, $\nu_d = h\hat{\nu}_d$ ($h = \mu - \delta$, $\alpha_{\max} = 1 - \delta_{\min}$) with $\alpha_{\max}\hat{a}_{\max} < \delta_{\min}$ so that $\max(\delta, \bar{a}_{d-1}) = \delta$ and a single check at $\alpha_{\max}$ certifies the entire interval $[\delta_{\min}\mu, \mu)$. These certified bounds sit within $0.07\%$ of the relaxed constant-radix limits on the plateau and $[0.70\mu,\mu)$:
+\begin{align*}
+ C_{\mathrm{const}}^{\mathrm{CS}}(11) &= \frac{\pi\sqrt{2}}{\ln 2}\frac{\sqrt{\frac{10}{11}\log_2 132}}{1 - \frac{2}{11\sqrt{1 - 1/\log_2 132}}} \approx 20.182,
+ &
+ K_{\mathrm{const}}^{\mathrm{CS}}(9) &= \frac{\pi\sqrt{2}}{\ln 2}\frac{\sqrt{\frac{8}{9}\log_2 9}}{7/9} \approx 13.834, \\
+ K_{\mathrm{multi}}^{\mathrm{CS}}(5,9) &= \frac{\pi\sqrt{2}}{\ln 2}\sqrt{\frac{8}{5}\log_2 5} + \frac{2}{5} K_{\mathrm{const}}^{\mathrm{CS}}(9) \approx 17.888. && \qedhere
+\end{align*}
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Certified $w=4$ rational witnesses for Theorems~\ref{thm:thmA} and~\ref{thm:thmB} (50-digit \texttt{mpmath.iv} in \texttt{anc/verify\_all.py}; universal rows give $\hat{u}$ scaled by $h=\mu-\delta$, certified $K \le$, and outward-floored normalized slacks).}
+\label{tab:witnesses}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+Witness & $(r_0,\dots;r_{\mathrm{tail}})$ & $10^5\cdot\text{shares}$ & $\bar{a}_{\max}$ & Slack $\ge$ & Cert.\ $\le$ \\
+\midrule
+Thm~A ($\delta \le .50$) & $(11,11,11,12,14;11)$ & $(14187,12174,10445,8666,7061;9911)$ & $0.6245$ & $2.0\times 10^{-5}$ & $C \le \mathbf{20.189}$ \\
+Thm~A ($\mu=.98$) & $(11,11,11,12,14;11)$ & $(13904,11930,10236,8492,6920;9713)$ & $0.6120$ & $2.1\times 10^{-5}$ & $C \le \mathbf{20.394}$ \\
+Thm~A ($a_{\max}<.45$) & $(11,11,11,11;11)$ & $(14181,12163,10434,4497;3598)$ & $0.4488$ & $1.0\times 10^{-3}$ & $C \le \mathbf{20.277}$ \\
+Thm~A $[.70\mu,\mu)$ & $(9,9,9,10,13;11)$ & $(31521,31521,31521,30079,27002;37926)$ & $.569\mu$ & $2.0\times 10^{-4}$ & $K \le \mathbf{13.841}$ \\
+Thm~A $[.60\mu,\mu)$ & $(9,10,11,12,14;11)$ & $(31516,30072,26711,22160,18057;18731)$ & $.589\mu$ & $2.0\times 10^{-4}$ & $K \le \mathbf{13.885}$ \\
+Thm~B $[.70\mu,\mu)$ & $(5,9,9,9,15;8)$ & $(21516,31521,31521,31521,24620;51692)$ & $.578\mu$ & $2.0\times 10^{-4}$ & $K \le \mathbf{17.900}$ \\
+Thm~B $[.60\mu,\mu)$ & $(6,10,12,12,14;8)$ & $(19323,30072,24523,21521,17912;31219)$ & $.579\mu$ & $2.0\times 10^{-4}$ & $K \le \mathbf{18.014}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Explicit Finite-Size \texorpdfstring{$\#\text{3-SAT}$}{\#3-SAT} Threshold at Density \texorpdfstring{$4.27$}{4.27}}
+\label{sec:finite-3sat}
+
+We combine Theorem~\ref{thm:cauchy-schur-ldu}, Lemma~\ref{lem:cs-mode-bound}, and Lemmas~\ref{lem:active-copy}--\ref{lem:dewerra} with Paper~1's explicit finite contraction ledger~\cite[Lemma~4.3]{Bulgaru26a} on the grouped bipartite $\#\text{3-SAT}$ construction of~\cite[Theorem~1.3 and Proposition~4.1]{Vandebroek26}, using the unconditionally proved root degree and multiplicity caps $\mu_0 \le \Delta_0 \le 6g^3 + g$ ($g = \lceil \log_2 n \rceil$).
+
+\begin{theorem}[Explicit finite-size $\#\text{3-SAT}$ threshold at density $4.27$]\label{thm:finite-3sat}
+For every 3-CNF on $n$ variables (each occurring) with $m \le 4.27 n$ clauses and every $\log_2 n \ge \mathbf{28{,}000}$, contracting the grouped bipartite network of~\cite[Theorem~1.3]{Vandebroek26} via Theorem~\ref{thm:cauchy-schur-ldu} and Lemmas~\ref{lem:cs-mode-bound}--\ref{lem:dewerra} (with $\mu_0 \le \Delta_0 \le 6\lceil\log_2 n\rceil^3 + \lceil\log_2 n\rceil$, explicit $L_2 = \lceil \log_2(4 M n_{\mathrm{act}}) \rceil$, and $a_d < 0.45\log_2 s_0(n)$) computes $\#\Phi$ deterministically with total contraction-tree, leaf, branching, and SAT prebranching exponential factor at most $2^{0.99 n}$ (times $(n+m)^{c'} T_{\mathrm{entry}}$, where $T_{\mathrm{entry}} = 2^{O(s_0(n)^{0.45}\log s_0(n))} = 2^{o(n)}$). This lowers the $\log_2 n$ threshold of~\cite[Theorem~8.1(1)]{Vandebroek26} ($2.45\times 10^5$) by $\mathbf{8.75\times}$ and of~\cite[Theorem~4.4]{Bulgaru26a} ($8.2\times 10^4$) by $2.93\times$.
+\end{theorem}
+
+\begin{proof}
+Fix $s_0(n) = \lceil (2D - \frac{1}{2} + \frac{D}{\log_2 n}) n \rceil$ ($D = 4.27$, $C_{\mathrm{init}} = 1$). Both regimes below are strictly verified inside 50-digit \texttt{mpmath.iv} (\texttt{anc/verify\_all.py}):
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Whole-cell enclosures on $[28{,}000,\; 150{,}000]$.} Partition $[28{,}000, 150{,}000]$ into $356$ contiguous cells $[L_k, R_k]$ (width $100$ on $[28{,}000,\allowbreak 36{,}000]$, $250$ on $[36{,}000,\allowbreak 60{,}000]$, and $500$ on $[60{,}000,\allowbreak 150{,}000]$). Use schedule $r = (11,\allowbreak 11,\allowbreak 11,\allowbreak 11;\allowbreak 11)$ with base shares $(0.1419,\allowbreak 0.1217,\allowbreak 0.1044,\allowbreak 0.0420;\allowbreak 0.0300)$ scaled by $985/1000$, margin $m_a = 52$, and $H_{\mathrm{pow}} = 86/100$. On each cell, conservative enclosures $\lambda \in [\lfloor \log_2 s_0 \rfloor_{\mathrm{lo}}, \lceil \log_2 s_0 \rceil_{\mathrm{hi}} + 1]$, exact inherited precision, explicit branching bits $B$, and Lemma~\ref{lem:cs-mode-bound}'s exact monotone envelope $\varepsilon_{\mathrm{CS}}(2\lfloor c_{0,\mathrm{lo}}/2\rfloor + 1)$ ($c_{0,\mathrm{lo}} \ge a_{d-1,\mathrm{lo}} + 54 \ge 54$) strictly pass $C_{\mathrm{fin}} \le \mathbf{20.996}$, exponent per variable $\le \mathbf{0.987138 < 0.99}$ (including $3 D / L_k$ prebranching), and $\max_d a_d/\log_2 s_0 \le \mathbf{0.442953 < 0.45}$.
+  \item \textbf{All-sizes analytic uniform tail for $\log_2 n \ge 150{,}000$.} Use $r = (11,11,11,11; 11)$ with base shares $(0.1419, 0.1217, 0.1044,$ $0.0450; 0.0360)$ scaled by $92/100$, margin $m_a(\lambda) = \max(75,$ $\lceil 3\log_2 \lambda \rceil + 20)$, and $H_{\mathrm{pow}} = 17/20$. By first-failure induction against $\eta_{\mathrm{port}} \le 0.001$ ($\rho_{\mathrm{eff}} = 0.182$, $d < 0.85\log_2\lambda / \log_2(1/\rho_{\mathrm{eff}})$), checking $P'(x) - P(x) < 0$ on the linear/quadratic margin envelopes keeps $a_d < 0.43\lambda < 0.45\log_2 s_0$, normalized numerator exponents stay $< 0.93$ and $< 0.96$ (even without dilution, via $\mu_d \le \Delta_d$), so the decreasing envelopes $Q = 2^{1-0.07\lambda}\lambda^{0.85}$ and $J = 2^{1-0.04\lambda}\lambda^{0.85}$ strictly assert $\eta_p, \eta_{\mathrm{port}} < 10^{-500}$, and activity yields $u_d \ge 369$ uniformly. Because $c_0 \ge m_a + 2 \ge 77$ (odd), Lemma~\ref{lem:cs-mode-bound}'s monotone upper envelope gives $\varepsilon_{\mathrm{CS}}(c_0) \le \varepsilon_{\mathrm{CS}}(77) < 10^{-9}$ uniformly, strictly asserting $C_{\mathrm{fin}} \le \mathbf{21.212}$ and exponent per variable $\le \mathbf{0.4405 < 0.99}$ for every $\log_2 n \ge 150{,}000$.
+\end{enumerate}
+\end{proof}
+
+% ============================================================================
+\section{Application: Galois \texorpdfstring{$\mu_6$}{mu6} Locking and Flat-Plateau Small-Prime NTT \texorpdfstring{$S_3$}{S3}-Tree BTNs}
+\label{sec:ecdlp-s3}
+
+For prime-order $j = 0$ Weierstrass curves $E/\F_p : Y^2 = X^3 + b_c$ ($\operatorname{char} p \ge 5$, e.g.\ \texttt{secp256k1} with $b_c = 7$ and $p = 2^{256} - 2^{32} - 977$), Semaev's third summation polynomial~\cite{Semaev04,Semaev15} provides an $x$-only relation predicate that avoids affine slope-degeneracy bugs and automatically locks onto $E(\F_p)$.
+
+\begin{theorem}[Symmetric $S_3$ identities, twist-locking, and $3$-equation constant-$z$ reduction]\label{thm:s3-twist}
+Let $p \ge 5$ be prime, let $E/\F_p : Y^2 = X^3 + b_c$ have odd order ($f(x) \coloneqq x^3 + b_c \ne 0$ on $\F_p$), and let $E'/\F_p : d Y^2 = X^3 + b_c$ be its common-coordinate quadratic twist ($d \in \F_p^\times \setminus (\F_p^\times)^2$). Write $e_1 = x + y + z$, $e_2 = xy + yz + zx$, $e_3 = xyz$. Then identically in $\Z[x, y, z, b_c, \beta]$:
+\begin{enumerate}[leftmargin=*]
+  \item $S_3(x,y,z) = (x-y)^2 z^2 - 2(xy(x+y)+2b_c)z + x^2 y^2 - 4b_c(x+y) = e_2^2 - 4(e_3+b_c)e_1$ (Lean: \texttt{semaev\_S3\_symmetric\_identity}), with $z$-discriminant $B^2 - 4 A C = 16 f(x) f(y)$ (\texttt{semaev\_S3\_discriminant\_identity}) and non-degenerate diagonal $S_3(x,x,z) = x^4 - 8 b_c x - 4 f(x) z$ (\texttt{semaev\_S3\_diagonal\_doubling}).
+  \item \textbf{$3$-equation constant-$z$ and $\mu_3$-equivariance identities:}
+  \begin{align}
+   S_3(x, y, z) &= \bigl(xy - z(x+y)\bigr)^2 - 4 z^2 (xy) - 4 b_c(x + y + z), \label{eq:s3-three-eq}\\
+   S_3(\beta x, \beta y, \beta z) - \beta S_3(x, y, z) &= \beta(\beta^3 - 1)(e_2^2 - 4 e_3 e_1) \label{eq:s3-mu3}
+  \end{align}
+  (Lean: \texttt{semaev\_\allowbreak S3\_\allowbreak three\_\allowbreak eq\_\allowbreak identity}, \texttt{semaev\_\allowbreak S3\_\allowbreak mu3\_\allowbreak equivariance}).
+  \item Every root $(x,y,z) \in \F_p^3$ of $S_3(x,y,z) = 0$ forces $f(x), f(y), f(z)$ to share the same quadratic character and certifies a genuine signed relation $\pm P_x \pm P_y \pm P_z = \calO$ on $E(\F_p)$ (or all three on $E'(\F_p)$). Thus any finite solution of the anchored $4$-leaf tree
+  \begin{equation}\label{eq:s3-tree4}
+   S_3(x_1, x_2, u) = 0,\qquad S_3(x_3, x_4, v) = 0,\qquad S_3(u, v, x_R) = 0
+  \end{equation}
+  (or $5$-leaf tree with $S_3(x_5, x_R, w) = 0$, $S_3(u, v, w) = 0$) with $x_R \in x(E(\F_p))$ is automatically twist-locked onto $E(\F_p)$ and certifies $\sum_{j=1}^m \varepsilon_j P_j = R$ ($\varepsilon_j \in \{\pm 1\}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Items~(1)--(2) are polynomial identities over $\Z$ (machine-checked in Lean~4). Item~(3) follows from $B^2 - 4AC = 16 f(x) f(y)$ (for $x \ne y$) and $S_3(x,x,z) = -4 f(x)(z - x(2P))$ (for $x = y$), propagating quadratic character from $x_R$ across the tree; both character locking and the signed group law are exhaustively checked across all $140{,}799$ zeros in $\F_p^3$ for $p \in \{43, 127, 349\}$ in \texttt{anc/verify\_all.py}.
+\end{proof}
+
+When $p \equiv 1 \pmod 3$, $E : Y^2 = X^3 + b_c$ admits the $\F_p$-rational CM automorphism $\phi(x,y) = (\omega x, y)$ ($\omega^2 + \omega + 1 = 0$ in $\F_p$) generating $\mu_6 = \{\pm 1, \pm \phi, \pm \phi^2\} \subset \mathrm{End}_{\F_p}(E)$. Taking the norm over $\mu_3 \times \mu_3$ gives the $\mu_6$-quotient polynomial $\widetilde{S}_3(t_1, t_2, t_3) = \prod_{a,b=0}^2 S_3(x_1, \omega^a x_2, \omega^b x_3) \in \Z[t_1, t_2, t_3, b_c]$ ($t_i = x_i^3$). One might fear that passing from $x$ to $t = x^3$ allows spurious solutions whose cube roots live in cubic extensions $\F_{p^3} \setminus \F_p$. The next theorem rules out \emph{all} cube leaks and twist leaks unconditionally in three lines.
+
+\begin{theorem}[Unconditional Galois $\mu_6$ cube-locking and twist-locking]\label{thm:mu6-locking}
+Let $p \equiv 1 \pmod 3$ be prime and let $E/\F_p : Y^2 = X^3 + b_c$ satisfy $\gcd(6, \#E(\F_p)) = 1$ (e.g.\ \texttt{secp256k1}). If $(t_1, t_2, t_3) \in \F_p^3$ satisfies $\widetilde{S}_3(t_1, t_2, t_3) = 0$ and $t_3 = x(R)^3$ for an anchored point $R \in E(\F_p)\setminus\{\calO\}$, then $t_1, t_2$ are cubes in $\F_p$, $t_1 + b_c, t_2 + b_c \in (\F_p^\times)^2$, and there exist $\F_p$-rational lifts $P_1, P_2 \in E(\F_p)$ with $x(P_i)^3 = t_i$ and $\alpha_1 P_1 + \alpha_2 P_2 = R$ for some $\alpha_1, \alpha_2 \in \mu_6$.
+\end{theorem}
+
+\begin{proof}
+Since $\widetilde{S}_3(t_1, t_2, t_3) = 0$, choosing algebraic cube roots $x_1, x_2 \in \overline{\F}_p$ of $t_1, t_2$ and square roots $y_i$ of $t_i + b_c$ yields affine points $P_1 = (x_1, y_1), P_2 = (x_2, y_2) \in E(\overline{\F}_p)$ satisfying $P_1 + P_2 = R$ (absorbing $\pm \phi^c$ into the lifts). Because $t_i = x_i^3 \in \F_p$ and $y_i^2 = t_i + b_c \in \F_p$, the $p$-power Frobenius acts as $\Fr_p(P_i) = \alpha_i(P_i)$ for some $\alpha_1, \alpha_2 \in \mu_6 \subset \mathrm{End}_{\F_p}(E)$ (including $x_i = 0$ or $y_i = 0$). Since $\Fr_p(R) = R$, we have both $P_1 + P_2 = R$ and $\alpha_1 P_1 + \alpha_2 P_2 = R$, whence $(\alpha_2 - \alpha_1) P_1 = (\alpha_2 - 1) R$. Applying $\Fr_p$—which commutes with $\mathrm{End}_{\F_p}(E)$ and fixes $R$—yields $\alpha_1(\alpha_2 - \alpha_1) P_1 = (\alpha_2 - 1) R$, and subtracting gives
+\[
+ (\alpha_1 - 1)(\alpha_2 - 1) R = (\alpha_1 - 1)(\alpha_2 - \alpha_1) P_1 = \calO.
+\]
+Identifying $\Z[\phi] \cong \Z[\omega]$, every $\alpha \in \mu_6 \setminus \{1\}$ satisfies $\Nm(\alpha - 1) \in \{1, 3, 4\} \mid 12$, so if $\alpha_1 \ne 1$ and $\alpha_2 \ne 1$ then multiplying by $\overline{(\alpha_1-1)(\alpha_2-1)}$ yields $\Nm(\alpha_1 - 1)\Nm(\alpha_2 - 1) R = \calO$, hence $144 R = \calO$ (Lean: \texttt{Eisenstein.\allowbreak conj\_\allowbreak mul\_\allowbreak eq\_\allowbreak norm}, \texttt{Eisenstein.\allowbreak mu6\_\allowbreak pair\_\allowbreak norm\_\allowbreak div\_\allowbreak 144}). This contradicts $\gcd(6, \#E(\F_p)) = 1$ and $R \ne \calO$. Thus $\alpha_1 = 1$ or $\alpha_2 = 1$; since $P_1 + P_2 = R \in E(\F_p)$, one point being $\F_p$-rational forces the other to be $\F_p$-rational too, so $P_1, P_2 \in E(\F_p)$. (Exhaustively verified across all $1{,}571$ anchored zeros on $p \in \{43, 67, 79\}$ in \texttt{anc/verify\_all.py}.)
+\end{proof}
+
+Finally, we overcome the $\delta = 3/4$ bottleneck of Sch\"onhage--Strassen FFT BTNs (where $2^K + 1$ forces $N \mid K$, locking $K \ge \sqrt{b}$ and $\Delta = \Theta(b^{3/4})$) and slash the wire constant by moving to a \textbf{globally fused small-prime NTT} architecture over $\F_q$.
+
+\begin{proposition}[Flat-plateau globally fused small-prime NTT $S_3$-tree BTN]\label{prop:global-ntt-btn}
+Let $p \ge 5$ be any sufficiently large $b$-bit prime ($b \ge b_0$, with explicit finite-$b$ instances down to $b = 32$ certified below) and $E/\F_p : Y^2 = X^3 + b_c$ ($0 \le b_c < p$) have odd order with fixed target $x_R \in x(E(\F_p))$, and fix $m \in \{4, 5\}$ leaves ($b_{\mathrm{leaf}} = \lfloor b/4 \rfloor - 1$ for $m=4$, $\lceil b/5\rceil$ for $m=5$, so $4 b_{\mathrm{leaf}} \le b - 4$ in both cases).
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Arbitrary-$b_c$-safe leaf, $3$-equation anchor, and $4$-equation general top reductions:} On each leaf pair $(x_a, x_b) \to z$, define $b_c$-independent nonnegative integers $s_{ab} = x_a + x_b$, $p_{ab} = x_a x_b$, $A_{ab} = (x_a - x_b)^2$, $D_{ab} = 2 s_{ab} p_{ab}$, $E_{ab} = p_{ab}^2$ in a single exact-length leaf ring $\mathrm{ringL}$ (product width $4 b_{\mathrm{leaf}} + 6$), and enforce $z_2 \equiv z^2 \pmod p$ plus
+  \[
+   A_{ab} z_2 - (D_{ab} + 4 b_c) z + E_{ab} - 4 b_c s_{ab} + 16 p^2 - q_{\mathrm{leaf}} p = 0
+  \]
+  in the main ring $\mathrm{ringF}$ ($0 \le q_{\mathrm{leaf}} < 20p < 2^{b+5}$ for every $b_c \in [0, p)$ and $x_a, x_b \in [0, 2^{b_{\mathrm{leaf}}})$, including diagonal doubling $x_a = x_b$). On the constant-$x_R$ node $S_3(u, v, x_R) = 0$ (top node for $m=4$; anchor node $S_3(x_5, w, x_R) = 0$ for $m=5$), use the $3$-equation identity~\eqref{eq:s3-three-eq} ($r \equiv uv$, $w_s \equiv r - x_R(u+v) + 2p^2$, $w_s^2 - 4 c_2 r - 4 b_c(u+v+x_R) + 20p^2 \equiv 0 \pmod p$ with public $c_2 = x_R^2 \bmod p$, giving $0 \le q_2 \le 2p < 2^{b+2}$ and $0 \le q_3 < 21p < 2^{b+5}$). For $m = 5$, on the general top node $S_3(u, v, w) = 0$, enforce $r_{xy} \equiv uv$, $e_2 \equiv r_{xy} + (u+v)w$, $e_3 \equiv r_{xy} w$, and $e_2^2 - 4(e_3 + b_c)(u + v + w) + 24 p^2 - q_4 p = 0$ ($0 \le q_4 < 25p < 2^{b+5}$ uniformly across all $b_c \in [0, p)$).
+  \item \textbf{Smooth-length small-prime NTT and global fusion:} Take limb width $c = \lceil C_1 \log_2 b \rceil$ for an absolute constant $C_1$ exceeding half the exponent $C_0$ of Gallagher's prime number theorem in arithmetic progressions~\cite{Gallagher70}, $5$-smooth length $N = R_1 R_2 \ge N_{\mathrm{prod}} + 2$ ($N = \Theta(b / \log_2 b) \le b$, $R_1, R_2 = \Theta(\sqrt{N})$), carry width $c_T = c + \lceil\log_2 N_{\mathrm{op}}\rceil + 8$, and prime $q \equiv 1 \pmod N$ in $(2 H_{\max}, 4 H_{\max})$ with $H_{\max} = \Theta(N_{\mathrm{op}} 2^{2c}) = \Theta(b^{2 C_1 + 1}/\log_2 b)$. Every real primitive character modulo a $5$-smooth $N$ has conductor dividing $8\cdot 3\cdot 5 = 120$, uniformly bounding real zeros away from $1$, while $2 H_{\max} > N^{C_0}$ for all sufficiently large $b \ge b_0$; hence~\cite{Gallagher70} guarantees existence of a prime $q \equiv 1 \pmod N$ in $(2 H_{\max}, 4 H_{\max})$, and since $4 H_{\max} = \mathrm{poly}(b)$, both $q$ and a primitive $N$-th root $\omega = g^{(q-1)/N} \bmod q$ are found deterministically in $\mathrm{poly}(b)$ time by scanning $k N + 1 \in (2 H_{\max}, 4 H_{\max})$ and testing $g^{(q-1)/r} \not\equiv 1 \pmod q$ for every prime divisor $r \mid N$. (At concrete finite widths $b \in \{32, 256, 1024, 4096, 8192\}$ in \texttt{anc/verify\_all.py}, the narrower Proth--Pocklington progression $q = m\cdot 2^e N + 1$ with $2^e N > \sqrt{q}$ certifies every constructed modulus inside $(2H_{\max}, 4H_{\max})$ directly without asserting a universal finite cutoff $b_0$.) Place all bit buses and the $R_1$ \emph{globally fused} vertices \texttt{Global\_Fused\_Pts}$[k_1]$ (combining radix-$R_2$ \texttt{Fwd-2} and \emph{all} pointwise frequency checks across every equation in that ring) on Side~0, and place \texttt{Fwd-1}$[j_2]$ (sending each variable's bus at most once per NTT ring) and $c$-bit chunked MSB-to-LSB $< p$ comparators on Side~1.
+  \item \textbf{Global parameters and flat-plateau contraction:} The resulting $0/1$ globally $2$-colored bipartite BTN family $G_b^{(m)}$ counts finite solutions of~\eqref{eq:s3-tree4} (and its $5$-leaf analogue) with $x_j \in [0, 2^{b_{\mathrm{leaf}}})$ bijectively in $\mathrm{poly}(b)$ deterministic construction and per-vertex time with
+  \[
+   M(G_b^{(m)}) = \Theta(b), \quad
+   \Delta(G_b^{(m)}) = O\bigl(b^{1/2}\sqrt{\log_2 b}\bigr)\;(\delta = 1/2), \quad
+   \mu_0(G_b^{(m)}) = O(\log_2 b)\;(\nu_0 = 0),
+  \]
+  hence inherits Theorem~\ref{thm:thmA}'s \textbf{flat-plateau bound $C_{0.50} \le 20.189$} with zero multiplicity penalty and zero trivalent wire-splitting blowup.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Soundness and bijective witness counting on the bounded leaf domain $x_j \in [0, 2^{b_{\mathrm{leaf}}})$ follow from $q > 2 H_{\max}$ and invertibility of the length-$N$ NTT over $\F_q$ ($N \mid q - 1$, $\mathrm{ord}(\omega) = N$): every carry polynomial $T_e(X)$ has $\deg T_e \le N - 2$ and encoded coefficients $-2^{c_T - 1} \le t_{e,\ell} < 2^{c_T - 1}$, so vanishing at all $N$ roots $\omega^k \in \F_q^\times$ holds iff $F_e(X) = (X - 2^c)T_e(X)$ identically in $\Z[X]$, forcing $F_e(2^c) = 0$. Every edge connects Side~0 to Side~1 (zero odd cycles). Each variable enters \texttt{Fwd-1} and transmits $R_1 R_2 \lceil \log_2 q \rceil = \Theta(b)$ wires to \texttt{Global\_Fused\_Pts} at most once per NTT ring; each \texttt{Global\_Fused\_Pts}$[k_1]$ receives $O(1)$ operands of $R_2$ field elements each, giving degree $O(R_2 \log_2 q) = O(b^{1/2}\sqrt{\log_2 b})$ and edge multiplicity $\lceil \log_2 q \rceil = O(\log_2 b)$.
+
+In \texttt{anc/verify\_all.py}, the finite-$b$ parameter selector optimizes $c = \Theta(\log b)$ per ring and certifies every modulus $q = m\cdot 2^e N + 1$ ($2^e N > \sqrt{q}$) via unconditional Proth--Pocklington primality (verified to bypass the 12-base strong pseudoprime $318665857834031151167461$) plus exact order $\omega^N \equiv 1 \pmod q$. The class \texttt{GlobalFusedNTTS3BTN} constructs $G_b^{(m)}$ for both $m \in \{4, 5\}$, enforces strict Boolean bit inputs, evaluates every Side-1 chunked $< p$ comparator, Side-1 \texttt{Fwd-1} butterfly (from its physically wired incoming bit edges to its physical outgoing bus edges \texttt{(fv, pts\_v)}), and Side-0 \texttt{Global\_Fused\_Pts} port (enforcing physical-port injectivity, counted bundle widths, and reading strictly from \texttt{(fv, pts\_v)}): it accepts both 32-bit large-$b_c$ diagonal trees ($4P, 5P$ at $b_c = 858{,}993{,}495$), the 32-bit extreme negative-residual $5$-leaf stress fixture ($b_c = p - 2$), and real 256-bit \texttt{secp256k1} $4$- and $5$-point trees; rejects all dynamically counted adversarial corruptions (split-brain leaf flip, physical-port aliasing, deleted physical bit-to-forward edge, non-Boolean injection, bit/bus/parameter tampering, and carry-routing mutation); and asserts every row of Table~\ref{tab:ntt-scaling}.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Measured parameters of the executable flat-plateau NTT $S_3$-tree BTN $G_b^{(m)}$ (\texttt{anc/verify\_all.py}, all counts and upward-rounded model ceilings strictly asserted) and leading-term heuristic crossover model $\log_2 b \approx (C_{0.50}(M/b)/\mathrm{budget})^2$ ($C_{0.50} = 20.189$, model budget $0.25b$ for $m=4$ and $0.30b$ for $m=5$; exact $\mu_0/\log_2 b$ upward to $0.1$).}
+\label{tab:ntt-scaling}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Family & $b$ & Wires $M$ & $M/b$ & $\Delta$ ($\Delta / \sqrt{b}$) & $\mu_0$ ($\mu_0 / \log_2 b$) & Model $\log_2 b \le$ \\
+\midrule
+$m=4$ (budget $0.25b$) & $256$ & $77{,}246$ & $301.75$ & $13{,}440$ ($840.0$) & $120$ ($15.0$) & $5.938\times 10^8$ \\
+$m=4$ (budget $0.25b$) & $1024$ & $264{,}549$ & $258.35$ & $27{,}776$ ($868.0$) & $173$ ($17.3$) & $4.353\times 10^8$ \\
+$m=4$ (budget $0.25b$) & $4096$ & $971{,}233$ & $237.12$ & $56{,}196$ ($878.1$) & $223$ ($18.6$) & $3.667\times 10^8$ \\
+$m=4$ (budget $0.25b$) & $8192$ & $1{,}894{,}095$ & $\mathbf{231.22}$ & $98{,}280$ ($1085.9$) & $351$ ($27.0$) & $\mathbf{3.487\times 10^8}$ \\
+\midrule
+$m=5$ (budget $0.30b$) & $1024$ & $339{,}111$ & $331.17$ & $40{,}672$ ($1271.0$) & $124$ ($12.4$) & $4.967\times 10^8$ \\
+$m=5$ (budget $0.30b$) & $8192$ & $2{,}395{,}915$ & $\mathbf{292.48}$ & $143{,}910$ ($1590.0$) & $351$ ($27.0$) & $\mathbf{3.874\times 10^8}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Leading-term heuristic ECDLP crossover model and scope caveats]\label{rem:ecdlp-caveats}
+Under the standard heuristic relation-search model—assuming a factor base of size $B \approx p^{1/4}/b$ yields sufficiently many independent relations in $O(B \cdot b^4) = 2^{0.25b + O(\log b)}$ calls and sparse Block Wiedemann solves the resulting system in $O(B^2 \cdot \tilde{O}(b)) = o(p^{1/2})$ time—the leading per-call budget is $0.25b$ for $m = 4$ (and $0.30b$ for $m = 5$ with $B \approx p^{1/5}$). Freezing our measured $b = 8192$ wire constant $M/b = 231.22$ ($m=4$) alongside $C_{0.50} \le 20.189$ gives a leading-term model estimate $\log_2 b \approx 3.49\times 10^8$ ($3.87\times 10^8$ for $m=5$)—a $\mathbf{1{,}139\times}$ reduction against Vandebroek's $\mu=0.98$ bound ($132.294$) on a $1{,}429b$-wire forward-and-inverse Sch\"onhage--Strassen $S_3$-tree at the $0.30b$ five-leaf budget ($\log_2 b \approx 3.97\times 10^{11}$) and $15.7\times$ below Vandebroek's bounded-degree $334b$-wire $0.30b$-budget baseline ($5.48\times 10^9$~\cite{Bulgaru26a}). Four caveats apply: (i)~Proposition~\ref{prop:global-ntt-btn} proves a finite relation predicate on $x_j \in [0, 2^{b_{\mathrm{leaf}}})$, not a deterministic outer relation-collection or linear-algebra rank guarantee; (ii)~we do not certify a finite ECDLP crossover or a uniform asymptotic wire constant $231.22$; (iii)~achieving truly subexponential ECDLP requires letting $m \to \infty$ with $b$; and (iv)~real cryptographic curves such as 256-bit \texttt{secp256k1} ($\log_2 b = 8$) remain astronomically below asymptotic crossover.
+\end{remark}
+
+% ============================================================================
+\section{Structural Completeness, Barriers Beyond \texorpdfstring{$1/2$}{1/2}, and Artifacts}
+\label{sec:conclusion}
+
+Combined with~\cite{Bulgaru26a}, this work resolves all three individual pillars of packet-by-packet binary Cauchy--Hermite contraction:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Taper:} $C_{\mathrm{slot}}(2) = 6$ is uniquely optimal by $M$-matrix duality~\cite{Bulgaru26a}.
+  \item \textbf{Crossing kernel:} Theorem~\ref{thm:cauchy-schur-ldu} achieves the exact $2$-adic Smith normal form ($w = 4$) and is provably optimal among all integral bilinear rank-$1$ decompositions over $\calO$.
+  \item \textbf{Packing:} Active-coordinate rational Bernstein packing with de Werra coloring sits within $0.07\%$ of its relaxed constant-radix benchmark on the plateau ($20.189$ vs.\ $20.182$) and on $[0.70\mu, \mu)$ ($13.841$ vs.\ $13.834$).
+\end{enumerate}
+
+Within this packet-by-packet binary Cauchy--Hermite template, further constant-factor gains from tightening any single pillar in isolation are tightly constrained, and breaking the asymptotic $1/2$ exponent in $2^{O(M/\sqrt{\log M})}$ faces three natural (still conjectural, not yet proved as unconditional lower bounds) obstacles beyond the cyclic half-grid obstruction of Remark~\ref{rem:cyclic-negative}: (i)~1D $2$-adic SNF linearity ($w_b = 4b + c_0 - 2 s_2(b)$) together with $L_d \le s^{O(1)}$ forces $u_d = O(\log s)$ and, at nominal crossing counts $V = \Theta(M/L_d)$ and taper budgets $p_t = \Theta(M L_d/(2^i u_d))$, gives $\sqrt{2^i V p_t} = \Theta(M/\sqrt{u_d}) = \Omega(M/\sqrt{\log s})$; (ii)~2D product kernels create partial-crossing terms where the local factor takes the diagonal unit form $W(x_2, y_2; t_2) = \frac{\mathcal{C}'(t_2)}{\mathcal{C}'(0)}\1_{y_2 - x_2 = t_2}$~\cite[Appendix~D]{OpenAI26}, reverting to 1D mode counts; and (iii)~ramified/unramified base rings ($\Z[\sqrt{2}], \Z[\omega]$) or entrywise kernel powers $W^k$ do not improve the valuation-to-degree ratio. Surpassing $1/2$ thus appears to require genuine \emph{cross-packet global tensor compression} or a non-Cauchy-Hermite deformation engine.
+
+\paragraph{Machine verification and provenance.}
+\begin{itemize}[leftmargin=*,nosep]
+  \item \texttt{anc/CauchySchurBernstein.lean}: standalone Lean~4.36.0 file (35 theorems, zero \texttt{sorry}, zero external dependencies, verified via \texttt{\#print axioms}: only \texttt{propext} and \texttt{Quot.sound}) formalizing Legendre's identity, subadditivity of $s_2$, Kummer's $2$-adic binomial integrality, exact Cauchy--Schur pivot weights, both cases of Lemma~\ref{lem:cs-mode-bound}(1), the $2\times 2$ Cauchy--Schur identity, interleaved off-residue non-divisibility and same-residue difference, active-coordinate copy-bit invariance and rounding, bipartite unique-ordered-class partner uniqueness, de Werra clone-degree and color-swap potential drop, cleared Bernstein upper-tail threshold and AM--GM bound, sharp multiplicity-free implication, convex endpoint dominance, all five Semaev $S_3$ identities over $\Z$, and the Eisenstein norm divisibility theorem $\Nm(\alpha_1-1)\Nm(\alpha_2-1) \mid 144$.
+  \item \texttt{anc/verify\_all.py}: standalone Python script (stdlib + 50-digit \texttt{mpmath.iv}) certifying unramified LDU mod $2^{64}$ (11 cases), exact toy BTN contraction mod $2^{16}$, cyclic half-grid SNF ceiling, all 12 point schedules and 6 universal scaling laws ($w=4$), all 356 whole-cell $\#\text{3-SAT}$ enclosures on $[28{,}000, 150{,}000]$ plus the uniform analytic tail $\ge 150{,}000$ (with tightened assertions matching the paper's stated bounds verbatim), exhaustive $S_3$ twist-locking ($140{,}799$ zeros) and Galois $\mu_6$ cube-locking ($1{,}571$ zeros), unconditional Proth--Pocklington NTT prime certification, and the physical-edge executable \texttt{GlobalFusedNTTS3BTN} for both $m \in \{4, 5\}$ across 32-bit large-$b_c$ ($4P, 5P, b_c = p - 2$) and 256-bit \texttt{secp256k1} fixtures plus all Table~\ref{tab:ntt-scaling} rows.
+\end{itemize}
+Large language models assisted with symbolic exploration, adversarial proof auditing, verification scripting, and Lean~4 formalization; the author directed the research, verified all proofs and ancillary certificates, and takes full responsibility for every claim.
+
+\begin{thebibliography}{99}
+
+\bibitem{OpenAI26}
+OpenAI,
+\emph{The Exponential Time Hypothesis is False},
+manuscript, revised 25 October 2026 (Appendix~D, \nolinkurl{quantitative-contraction.tex}),
+\url{https://github.com/openai/math/blob/42907c9e999cc00d6abe7a50bfc1023250edd1b9/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-contraction.tex}.
+
+\bibitem{Vandebroek26}
+B.~Vandebroek,
+\emph{Explicit Constants for Subexponential $\#k$-SAT: Quantitative Tensor Contraction, Sparsification and Sparse Networks},
+preprint, November 2026,
+\url{https://www.alphaxiv.org/abs/2611.subexponential-sat-tensor-contraction}.
+
+\bibitem{Bulgaru26a}
+C.~Bulgaru,
+\emph{Prime-Grid Cauchy--Hermite Minimax Tapers, Odd-Prime Locality, and Depth-Adaptive Nonuniform Packing for Boolean Tensor Contraction},
+preprint, November 2026,
+\url{https://github.com/crisb420/math/tree/main/papers/2026-11-prime-grid-cauchy-hermite}.
+
+\bibitem{Bochum26}
+Akshima, R.~Bacho, Y.-H.~Huang, E.~Kiltz, A.~Nishaburi, S.~Nooripoor, N.~Tittelbach, and E.~Wiedijk,
+\emph{A Subexponential Time Algorithm for Elliptic Curve Discrete Logarithm},
+preprint, October 2026,
+\url{https://github.com/bochum-crypto/subexponential-ecdl/blob/main/subexponential-ecdl.pdf}.
+
+\bibitem{Kaarelson26}
+K.~Kaarelson,
+\emph{A Fast Algorithm for Elliptic-Curve Discrete Logarithms},
+preprint, November 2026,
+\url{https://github.com/kaarelkaarelson/fast-ecdlp}.
+
+\bibitem{LZR26}
+S.~Liu, B.~Zhang, and K.~Ren,
+\emph{A Deterministic Subexponential-time Algorithm for the Discrete Logarithm Problem},
+IACR Cryptology ePrint Archive 2026/3020, November 2026,
+\url{https://eprint.iacr.org/2026/3020}.
+
+\bibitem{SS26}
+C.~Strassle and B.~Subercaseaux,
+\emph{Simulating Nondeterministic Turing Machines in Subexponential Deterministic Time},
+arXiv:2611.11832, November 2026,
+\url{https://arxiv.org/abs/2611.11832}.
+
+\bibitem{Raghavan88}
+P.~Raghavan,
+\emph{Probabilistic construction of deterministic algorithms: approximating packing integer programs},
+Journal of Computer and System Sciences \textbf{37}(2) (1988), 130--143.
+
+\bibitem{deWerra71}
+D.~de Werra,
+\emph{Equitable colorations of graphs},
+Revue Fran\c{c}aise d'Informatique et de Recherche Op\'erationnelle \textbf{5}(R3) (1971), 3--8.
+
+\bibitem{Semaev04}
+I.~Semaev,
+\emph{Summation polynomials and the discrete logarithm problem on elliptic curves},
+IACR Cryptology ePrint Archive 2004/031, 2004.
+
+\bibitem{Semaev15}
+I.~Semaev,
+\emph{New algorithm for the discrete logarithm problem on elliptic curves},
+arXiv:1504.01175, 2015.
+
+\bibitem{Gallagher70}
+P.~X.~Gallagher,
+\emph{A large sieve density estimate near $\sigma = 1$},
+Inventiones Mathematicae \textbf{11} (1970), 329--339.
+
+\end{thebibliography}
+\end{document}

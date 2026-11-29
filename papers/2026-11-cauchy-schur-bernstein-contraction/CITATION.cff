@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "SNF-Optimal Two-Sided Cauchy-Schur Contraction, Active-Coordinate Bernstein Packing, and Flat-Plateau Arithmetic Tensor Networks"
+authors:
+  - family-names: "Bulgaru"
+    given-names: "Cristian"
+date-released: 2026-11-28
+version: "2.0"
+url: "https://github.com/crisb420/math/tree/main/papers/2026-11-cauchy-schur-bernstein-contraction"
+license: MIT

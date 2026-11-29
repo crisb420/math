@@ -4,6 +4,8 @@
 
 This repository contains the LaTeX manuscript, compiled PDF, standalone Lean 4 formalization, and 50-digit interval-arithmetic verifier for *"Prime-Grid Cauchy–Hermite Minimax Tapers, Odd-Prime Locality, and Depth-Adaptive Nonuniform Packing for Boolean Tensor Contraction"*.
 
+> **Companion / Sequel Paper:** For the subsequent resolution of Pillars (2) and (3)—SNF-optimal $w = 4$ two-sided Cauchy–Schur LDU contraction ($C_0 \le 20.189$, $K \le 13.841$, `#3-SAT` $\log_2 n \ge 28{,}000$), active-coordinate rational Bernstein packing, unconditional Galois $\mu_6$ cube-locking, and flat-plateau small-prime NTT $S_3$-tree arithmetic BTNs—see [Paper 2 (`2026-11-cauchy-schur-bernstein-contraction`)](../2026-11-cauchy-schur-bernstein-contraction/).
+
 ## Headline Results
 
 Assuming the subexponential Boolean tensor network (BTN) contraction framework of OpenAI (Oct. 2026) and Vandebroek's finite Newton-difference mode basis (Nov. 2026):
