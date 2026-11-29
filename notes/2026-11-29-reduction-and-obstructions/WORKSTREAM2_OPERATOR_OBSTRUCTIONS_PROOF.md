@@ -1,6 +1,6 @@
 # Workstream 2: Exact Operator-Algebra Rank Obstructions & 2D Plane-Partition Audit
 
-**Epistemic Tag:** Conventional mathematical proofs (`Theorems W2.1`, `W2.2`, `Proposition W2.3`) + exact rational machine verification (`exp13_workstream2_allweight_and_plane_partitions.py`).
+**Epistemic Tag:** Conventional mathematical proofs (`Theorems W2.1`, `W2.2`, `Proposition W2.3`, `Theorem W2.4`) + exact rational & 50-digit `mpmath.iv` machine verification (`exp13`, `exp14`, `exp20`).
 **Prior Art:** Carlos Stein Brito (`hexagon:2610.00692v1`, Oct 30, 2026) proved the graded-piece $\alpha \ge 1/2$ / $\rho \ge 1/\sqrt{2}$ barrier for $E = h$ (Proposition 3.1), proved sparse Heisenberg failure for infinite-complement mode sets (Proposition 4.1), and identified the $h < E$ "algebra much larger than the module" escape door in Remark 3.2.
 
 ---
@@ -115,16 +115,54 @@ Let $V_{\text{pp}} = \mathbb{Q}[t_k^{(a)} : k \ge 1,\; 1 \le a \le k]$ with $\de
 
 ---
 
-## 5. Surviving Mechanisms Beyond the Weight-Count Barrier (Non-Exhaustive Map)
+## 5. Theorem W2.4 — Universal Minor-Support Dual Obstruction for Grouped Noncommuting Tensor Powers ($N_0 \le 4$, `exp20`)
 
-Combining Brito (`2610.00692v1`) with Theorems W2.1–W2.2 leaves at least **four** open routes to beat $\rho = 1/\sqrt{2}$ (not claimed exhaustive):
+In the grouped tensor-power architecture ($N_0 \ge 2$, $d = N_0^2$, $k$ fixed rational matrices $M_1, \dots, M_k \in M_d(\mathbb{Q})$ with $\sum_{i=1}^k M_i = I_d$, not assumed commuting; $A_\alpha(t) = [z^\alpha](\sum_i z_i M_i)^{\otimes t}$, piece count $\binom{t+k-1}{k-1} = \operatorname{poly}(\log N)$), Schur–Weyl duality gives $\operatorname{rank} A_\alpha(t) = \sum_{\lambda \vdash t,\, \ell(\lambda) \le d} f^\lambda \operatorname{rank}([z^\alpha] S_\lambda(M(z)))$, and the minor-support Gibbs-entropy dual certifies $\rho \le \frac{\log_2(\sum 2^{-a_i}) + \log_2(\sum 2^{-b_i})}{4 \log_2 N_0}$ subject to
+$$\sum_{i=1}^r a_i \le \tau \cdot q \quad (\forall q \in P_r(M)), \qquad \sum_{i=1}^r b_i \le -\tau \cdot q' \quad (\forall q' \in P_r(\Gamma M)) \qquad (r = 1, \dots, d),$$
+where $P_r(M)$ is the set of exponent vectors appearing in any $r \times r$ minor of $M(z) = \sum_i z_i M_i$.
+
+### Theorem W2.4 (Unconditional Minor-Support Dual Floor for All $N_0 \ge 2$ and All $k \ge 1$)
+Let $N_0 \ge 2$, $d = N_0^2$, $k \ge 1$, and let $M_1, \dots, M_k \in M_d(\mathbb{Q})$ be **any** matrices (commuting or noncommuting, signed or unsigned, arbitrary ranks) satisfying $\sum_{i=1}^k M_i = I_d$. Then every feasible minor-support dual certificate $(a, b, \tau)$ satisfies
+$$\rho_{\mathrm{dual}}(a, b, \tau) \ge \rho_{\min}^{\mathrm{minor}}(N_0) := \frac{\log_2\!\left(\frac{(1 + (d-2) y^* + (y^*)^2)^2}{y^*}\right)}{4 \log_2 N_0}, \qquad y^* := \frac{-(d-2) + \sqrt{(d-2)^2 + 12}}{6}.$$
+In particular, **NO minor-support dual certificate can beat $\rho = 1/\sqrt{2} = 0.70710678\ldots$ for any $N_0 \in \{2, 3, 4\}$ (regardless of $k$, noncommutativity, or signed cancellation!)**:
+- **$N_0 = 2$ ($d = 4$, $y^* = 1/3$):** $\rho_{\min}^{\mathrm{minor}}(2) = \frac{8 - 3\log_2 3}{4} = \mathbf{0.811278124459\ldots > 1/\sqrt{2}}$ (IMPOSSIBLE);
+- **$N_0 = 3$ ($d = 9$):** $\rho_{\min}^{\mathrm{minor}}(3) = \mathbf{0.762702540290\ldots > 1/\sqrt{2}}$ (IMPOSSIBLE);
+- **$N_0 = 4$ ($d = 16$):** $\rho_{\min}^{\mathrm{minor}}(4) = \mathbf{0.726827979089\ldots > 1/\sqrt{2}}$ (IMPOSSIBLE);
+- **$N_0 = 5$ ($d = 25$):** $\rho_{\min}^{\mathrm{minor}}(5) = \mathbf{0.702678563015\ldots < 1/\sqrt{2}}$ (**first crossing**; $N_0 = 8 \implies 0.6629$, $N_0 \to \infty \implies 1/2$).
+
+**Proof.** Let $I_+ = \{i : M_i \ne 0\} \ne \emptyset$. Because the partial transpose $\Gamma$ is a bijection on the $d^2$ matrix coordinates, $M_i \ne 0 \iff \Gamma(M_i) \ne 0$, so $P_1(M) = P_1(\Gamma M) = \{e_i : i \in I_+\}$. Shifting $\tau \mapsto \tau - c\mathbf{1}$ (which maps $(a, b) \mapsto (a - c\mathbf{1}, b + c\mathbf{1})$ and leaves all inequalities and the objective invariant), normalize $\min_{i \in I_+} \tau_i = 0$ (attained at $i_0 \in I_+$) and $\max_{i \in I_+} \tau_i = \Delta \ge 0$ (attained at $i_1 \in I_+$).
+
+1. **Constraints at $r = 1$ and $r = d$:** Feasibility at $r = 1$ gives $a_1 \le 0$ and $b_1 \le -\Delta$. Since $\det M(\mathbf{1}) = \det \Gamma(M(\mathbf{1})) = \det I_d = 1 \ne 0$, both $P_d(M)$ and $P_d(\Gamma M)$ are nonempty; every $q \in P_d(M)$ has $|q| = d$ and support in $I_+$, so $\tau \cdot q \le d\Delta$ and $-\tau \cdot q' \le 0$, giving $\sum_{i=1}^d a_i \le d\Delta$ and $\sum_{i=1}^d b_i \le 0$.
+2. **Perturbation Lemma at $r = d - 1$:** Put $A := M_{i_0} \ne 0$ and evaluate $M(\mathbf{1} + t e_{i_0}) = I_d + t A$.
+   - If $A$ has any off-diagonal entry $A_{r_1, c_1} \ne 0$ ($r_1 \ne c_1$), let $S := \{1, \dots, d\} \setminus \{r_1, c_1\}$ ($|S| = d - 2$). Expanding the $(d-1)\times(d-1)$ minor on $(\{r_1\}\cup S) \times (\{c_1\}\cup S)$ gives $\det((I_d + tA)_{\{r_1\}\cup S,\, \{c_1\}\cup S}) = t A_{r_1, c_1} + O(t^2) \ne 0$.
+   - If $A$ is purely diagonal with $A_{r_1, r_1} \ne 0$, pick any $S \subseteq \{1, \dots, d\} \setminus \{r_1\}$ of size $d - 2$; the principal minor $(1 + t A_{r_1, r_1}) \prod_{s \in S} (1 + t A_{s,s})$ vanishes at $t = -1/A_{r_1, r_1}$ while equaling $1$ at $t = 0$, so it is nonconstant in $t$.
+   In both cases, some $(d-1)\times(d-1)$ minor of $M(z)$ contains a nonzero monomial $z^q$ with $q_{i_0} \ge 1$, so $\tau \cdot q \le (d - 2)\Delta$, giving $\sum_{i=1}^{d-1} a_i \le (d - 2)\Delta$. Applying the identical argument to $\Gamma(M(\mathbf{1} + t e_{i_1})) = I_d + t\Gamma(M_{i_1})$ ($\Gamma(M_{i_1}) \ne 0$) yields a monomial $q' \in P_{d-1}(\Gamma M)$ with $q'_{i_1} \ge 1$, hence $-\tau \cdot q' \le -\Delta$ and $\sum_{i=1}^{d-1} b_i \le -\Delta$.
+3. **Exact convex minimization:** Writing $a_1 = -s$ ($s \ge 0$) and $a_d = 2\Delta + w$, any $w < 0$ leaves $\sum_{i=2}^{d-1} a_i \le (d-2)\Delta + s$ unchanged while strictly increasing $2^{-a_d}$, so $w \ge 0$ at optimum and $\sum_{i=2}^{d-1} a_i \le (d-2)\Delta + s - w$. By Jensen's inequality,
+   $$\sum_{i=1}^d 2^{-a_i} \ge F(s, w) := 2^s + (d-2) 2^{-\Delta - \frac{s-w}{d-2}} + 2^{-2\Delta - w}.$$
+   Since $F$ is strictly convex on $\mathbb{R}_{\ge 0}^2$ with $\partial_s F(0,0) = \ln 2 \cdot (1 - 2^{-\Delta}) \ge 0$ and $\partial_w F(0,0) = \ln 2 \cdot (2^{-\Delta} - 2^{-2\Delta}) \ge 0$, its unique global minimum on $\mathbb{R}_{\ge 0}^2$ is $(0, 0)$, giving $\sum 2^{-a_i} \ge 1 + (d-2)2^{-\Delta} + 2^{-2\Delta}$. Symmetrically, writing $b_1 = -\Delta - s$ and $b_d = \Delta + w$ ($s, w \ge 0$) gives $\sum 2^{-b_i} \ge 2^\Delta (1 + (d-2)2^{-\Delta} + 2^{-2\Delta})$. Setting $y := 2^{-\Delta} \in (0, 1]$, the product is at least $h(y) := (1 + (d-2)y + y^2)^2 / y$, uniquely minimized on $(0, 1]$ at $3 y^2 + (d-2)y - 1 = 0$, i.e., $y = y^*$. $\square$
+
+*(Scope note: Theorem W2.4 obstructs the **minor-support outer relaxation** at $N_0 \le 4$; it does NOT rule out true beyond-minor Schur-block cancellations $[z^\alpha] S_\lambda(M(z)) = 0$ inside the polytope interior, nor minor-support certificates at $N_0 \ge 5$!)*
+
+### Complete Classification of the $N_0 = 2, k = 3$ Noncommuting Ansatz & Beyond-Minor Checks (`exp20` Parts 1–4)
+- **Exact-GCM 50-digit certificate verified on 3-piece Brauer:** `rho_hi = 0.96837589771991243601...` (matches and tightens the `1e-9`-slack reference `0.9683758982...` by `5e-10`).
+- **Complete branch classification of $M_1 = \Gamma(s t^\top) = (S \otimes T^\top) F$, $M_2 = u v^\top$, $M_3 = I_4 - M_1 - M_2$ ($\operatorname{rank} M_3 \le 2$, $\operatorname{rank} \Gamma M_3 \le 2$, $[M_1, M_2] \ne 0$):**
+  Under local equivalence $X = S T^\top$, $\operatorname{rank}(I_4 - M_1) \le 3$ forces $M_1$ to have eigenvalue $+1$ (6 canonical branches: $X = I_2$, $X = -I_2$ [proved commuting-only], Jordan $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, $\mathrm{diag}(1, \lambda)$, $\det X = 1$, and $\operatorname{rank} X = 1$). Across all discovered exact rational noncommuting families + signed/skew/nilpotent $k = 3, 4$ pencils:
+  - `BranchA` ($X = I_2$, noncommuting shears `[[1,1],[0,1]]`, `[[1,2],[-1,1]]`, etc.) is spectrally identical to Brauer (`rho_hi = 0.9683758977`, exact $t=2$ max `49`, exact $t=3$ max `625 = 25*25`).
+  - `BranchC_Jordan` (non-diagonalizable Jordan block $X = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$) achieves genuine beyond-minor rank drops relative to Brauer (`t=2` max `44` vs `49`; `t=3` max `621 = 27*23` vs `625`), yet still sits at naive $\rho_3 = 0.7732 > 1/\sqrt{2}$ (and `rho_hi = 0.971959`).
+
+---
+
+## 6. Surviving Mechanisms Beyond the Weight-Count Barrier (Non-Exhaustive Map)
+
+Combining Brito (`2610.00692v1`) with Theorems W2.1–W2.4 leaves **four** open routes to beat $\rho = 1/\sqrt{2}$ (not claimed exhaustive):
 1. **Actual matrix rank compression ($\operatorname{rank}(A_s) \ll \dim V_{\le W}$):** A graded or vacuum-valid construction whose pieces factor through weight spaces of dimension $D$, yet whose actual matrices have exponentially smaller rank than $D$ (explicitly excluded from Brito's weight-count model and from Theorem W2.1's weight-count conclusion).
 2. **Weight-localized graded operators** ($\alpha > 1/2$, $\gamma < 2^{1/(2\alpha)} - 1$) where at least one of exchange symmetry (a), support (b), or nondegenerate pairing (c) fails on every weight space $V_W$ with $W < E_{\min} - h$ (requiring $\delta + \gamma > (1 + \gamma) 2^{-1/(2\alpha)}$ in general, or $\delta + \gamma \ge 1$ under capacity saturation $r = \lambda / f(E) \to 1$).
 3. **Non-regularly-varying dimension profiles** along a sparse sequence of weights (Brito Remark 3.2).
-4. **Genuinely ungraded swap-tensor decompositions** with polynomial piece count (e.g., grouped tensor powers of exact commuting/algebraic base decompositions, audited in `exp14`). *(Note on our earlier 6-line ungraded $k = 2$ lower bound $\rho \ge 3/4$: related to Hrubeš–Wigderson–Yehudayoff [HWY11] and partial-transpose rank; extending to $k \ge 3$ remains open.)*
+4. **Genuinely ungraded swap-tensor decompositions** with polynomial piece count — inside the fixed-base grouped-power architecture, Theorem W2.4 narrows this decisively to EITHER **(i) larger local base $N_0 \ge 5$ ($d \ge 25$)** for minor-support certification, OR **(ii) essential signed-cancellation beyond-minor Schur-block vanishing** $[z^\alpha] S_\lambda(M(z)) = 0$ at $N_0 \ge 2$.
 
 **Reproducible Commands (from snapshot directory):**
 ```bash
 python3 scripts/exp13_workstream2_allweight_and_plane_partitions.py
 python3 scripts/exp14_rank_compression_and_tensor_power.py
+python3 scripts/exp20_noncommuting_schur_tensor_hunt.py
 ```
