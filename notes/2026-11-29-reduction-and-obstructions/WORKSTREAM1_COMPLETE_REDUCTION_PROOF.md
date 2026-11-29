@@ -1,6 +1,6 @@
 # Workstream 1: Complete Conventional Reduction Proof for SubGrid & Folded $S_3$-Tree Decomposition Networks
 
-**Epistemic Tag:** Conventional mathematical proof + certified exact-rational schedule arithmetic + finite-instance numerical verification (`exp4`, `exp7`, `exp9`, `exp10`, `exp12`). Not yet formalized in Lean 4.
+**Epistemic Tag:** Conventional mathematical proof + machine-checked zero-axiom Lean 4.36.0 schedule arithmetic (`ScheduleCert.lean`) + single-source-of-truth physical manifest & executable Crandall verification (`exp12`, `exp16`, `exp17`). The conventional reduction and finite prime-density analytic inputs are **not** yet formalized in Lean 4; accordingly, finite crossover thresholds are **verified arithmetic conditional on the analytic prime-existence input** in §5.2, not unconditional finite ECDLP runtime crossovers.
 **Scope Warning:** All crossover improvements are in the **galactic asymptotic regime** ($\log_2 \log_2 p \ge 1.42 \times 10^6$ vs. $\log_2 256 = 8$ for 256-bit `secp256k1`). This construction yields **no practical scalar-recovery speedup**, and matched small-instance Gröbner benchmarks (`exp10`, `exp12`) showed **no Gröbner speedup** for the 2-identity root form over standard or FGHR symmetric $S_3$ formulations.
 
 ---
@@ -94,78 +94,87 @@ For any $R \in E(\mathbb{F}_p) \setminus E[2](\mathbb{F}_p)$ and prefix $\pi \in
 
 ## 5. Arithmetic Network Construction, Unique Witnessing, and $D_{\text{eff}} = 2$ Block Clustering
 
-### 5.1 Polynomial Identities and Uniqueness of Auxiliary Variables
+### 5.1 Polynomial Identities, Unique Witnessing, and Canonical Signed Carry Encoding
 For $m = 5$ leaves ($x_1, \dots, x_5$ of $L/5$ bits, $z_1, z_2, z_3 \in \mathbb{F}_p \setminus E[2]_x$, public anchor $R = (x_R, y_R)$):
 1. **Universal 2-Identity Constant-Anchor Identity (exact in $\mathbb{Z}[u, v, z, A, B]$):**
    Setting $d := uv - z(u + v) - A$,
    $$S_3(u, v, z) \equiv d^2 - 4z^2 d - 4(z^3 + Az + B)(u + v) - 4z(Az + B).$$
    At the root $z = x_R$ ($f(x_R) = y_R^2$), $C_1 = 4x_R^2$, $C_2 = 4y_R^2$, $C_0 = 4x_R(A x_R + B)$ are public constants, reducing $S_3(z_2, z_3, x_R) = 0$ to **2 quadratic congruences** (`d4 = z2*z3 - x_R*(z2+z3) - A mod p` and `d4^2 - C1*d4 - C2*(z2+z3) - C0 = 0 mod p`).
-2. **Unique witnessing:** Every helper variable (`p12 = x1*x2`, `w12 = (x1-x2)*z1 mod p`, `b12` or `t12`, `q5 = x5^2`, `f5 = x5*q5 + A*x5 + B mod p`, `d3`, `d4`) is enforced to lie in $[0, p)$ (or exact integer range for `p12, t12, q5`), so each is **uniquely determined** by $(x_1, \dots, x_5, z_1, z_2, z_3)$.
-   - **General primes (SubGrid NTT):** Each modular identity $E(\xi) - q(\xi) p(\xi) = (\xi - 2^d) \gamma(\xi)$ has unique $q \in \mathbb{Z}$ (since the output variable is constrained to $[0, p)$) and unique carry $\gamma(\xi)$ (since $\xi - 2^d$ is a non-zero-divisor in $\mathbb{Z}[\xi]$).
-   - **Folded Cyclic-Carry NTT ($p = 2^L - c$ with $N \mid L$, or Cyclotomic-Solinas $p = 2^L - 2^{L/2} + 1$ with $N \mid L/2$):** Reducing $E(\xi)$ modulo $\xi^N - c$ (or $\xi^N - \xi^{N/2} + 1$) eliminates all explicit quotients $q$; the cyclic carry system $M_{\text{car}} \gamma = \widetilde{E}$ has exact determinant $\det(M_{\text{car}}) = \pm p \ne 0$, so a unique bounded integer carry vector $\gamma \in [-B_{\text{car}}, B_{\text{car}}]^N$ exists iff $E(2^d) \equiv 0 \pmod p$ (proved & verified in `exp4`, `exp5`, `exp9`).
+2. **Unique witnessing and canonical bit-range encodings (certified in `exp16`):**
+   - **Folded $A = 0$ ($29.0$ folded sends, $32$ wires: $18$ variables + $14$ carries):** Every leaf helper is either an exact integer (`p12 = x1*x2`, `t12 = (x1+x2)*p12`, `p34 = x3*x4`, `t34 = (x3+x4)*p34`, `q5 = x5^2`, and the **$B_u$-independent** `f5_raw = x5*q5`, so arbitrary curve dilation $B_u \in [0, p)$ adds zero mod-$p$ wrap!) or reduced canonically in $[0, p)$ (`w12, w34, d3, d4`). Each helper is uniquely determined by $(x_1,\dots,x_5,z_1,z_2,z_3)$.
+   - **Canonical carry and quotient representations:** Every signed carry limb $\gamma_r \in [-B_{\text{car}}, B_{\text{car}}]$ (with explicit bound $B_{\text{car}} \le 32 N \cdot 2^d$, or $40(1+c)N \cdot 2^d$ for Crandall constant $c$) is encoded uniquely as a nonnegative offset integer $\widetilde{\gamma}_r := \gamma_r + B_{\text{car}} \in [0, 2 B_{\text{car}}]$ occupying $d_{\text{car}} = d + \log_2 N + 7$ bits per limb, with FA-slices subtracting $B_{\text{car}}$ linearly before NTT evaluation. In General SubGrid networks, each nonnegative quotient $q < 25 p$ uses $d + 5$ bits per limb on its unique canonical integer value.
+   - **Folded Cyclic-Carry Integrality & Uniqueness ($p = 2^L - c$ with $N \mid L$, or Cyclotomic-Solinas $p = 2^L - 2^{L/2} + 1$ with $N \mid L/2$):** Reducing $E(\xi)$ modulo $\xi^N - c$ eliminates all explicit quotients $q$. For any folded polynomial $\widetilde{E}(\xi)$ with $\widetilde{E}(2^d) \equiv 0 \pmod p$, the cyclic carry system $M_{\text{car}} \gamma = \widetilde{E}$ has $\det(M_{\text{car}}) = \pm p \ne 0$, and back-substitution from $\gamma_{N-1} = -\widetilde{E}(2^d)/p \in \mathbb{Z}$ proves **exact integrality** of every $\gamma_r \in \mathbb{Z}$ (`exp16` Part 3 explicitly asserts integrality, $|\gamma_r| \le B_{\text{car}}$, and $\gamma_{N-1} = 0$ on all 6 exact-integer identities).
 
-### 5.2 Small-Prime Modulus Density & Zero-Factorization Root Sampling (Erdős–Odlyzko 1979)
-Choose $N = 2^r$ near $L / (\log_2 L)^2$ (with $N \mid L$ for Folded Crandall, $N \mid (L/2)$ for Cyclotomic-Solinas) and limb width $d = \lceil L / N \rceil = \Theta((\log_2 L)^2)$. Let $T = 2N$ (General SubGrid) or $T = N$ (Folded), with $T = A_1 A_2$, $A_1 = A_2 = \sqrt{T}$ (taking $T$ an even power of 2).
+### 5.2 Small-Prime Modulus Density (Repaired Erdős–Odlyzko Interval) & Root Sampling
+Choose a power-of-two transform length $N = 2^r$ near $L / (\log_2 L)^2$ and limb width $d = \lceil L / N \rceil = \Theta((\log_2 L)^2)$, enforcing **$N \cdot d \ge L$** (and the explicit **Folded divisibility condition** $N \cdot d = L$, i.e., $N \mid L$ for Crandall primes or $N \mid (L/2)$ for Cyclotomic-Solinas primes — a condition on supported bit lengths, not an automatic property of every prime of those forms). Let $T = 2N$ (General SubGrid) or $T = N$ (Folded), factored as $T = A_1 A_2$ with $A_1, A_2$ powers of 2 within a factor of 2.
 - The required transform modulus lower bound is $X_0 := 2 H_{\max} = \operatorname{poly}(N) \cdot 2^{2d} = 2^{2d + O(\log L)}$.
-- We seek a prime $q \in [X_0, 2 X_0]$ with $q \equiv 1 \pmod M$, where $M = 2N = 2^{r+1}$ (General SubGrid) or $M = 3N = 3 \cdot 2^r$ (Cyclotomic-Solinas $2^L - 2^{L/2} + 1$, where $\xi^N - \xi^{N/2} + 1 = \Phi_6(\xi^{N/2}) \mid (\xi^{3N} - 1)$).
-- **Asymptotic prime density (unconditional, zero GRH):** By **Erdős–Odlyzko (1979), *J. Number Theory* 11, Lemma 1**, for moduli $M$ supported on any fixed finite set of primes (here $\{2, 3\}$, covering both $M = 2^{r+1}$ and $M = 3 \cdot 2^r$), there exist positive effectively computable constants $c_6, c_7 > 0$ such that
-  $$\pi(x; M, 1) \ge \frac{c_6 x}{M \log x} \qquad \text{for all } x \ge M^{c_7}.$$
-  Since $X_0 = 2^{2d + O(\log L)} = L^{\Theta(\log L)}$ grows super-polynomially in $M = \Theta(L / (\log L)^2)$, $X_0 \ge M^{c_7}$ holds for all sufficiently large $L$, giving density $\Omega(1 / \log X_0) = \Omega(1 / (\log L)^2)$ in $[X_0, 2 X_0]$ (or dyadic intervals $[X_0, C X_0]$ where $\pi(C X_0; M, 1) - \pi(X_0; M, 1) \ge c_6' X_0 / (M \log X_0)$). Las Vegas sampling of $k$ with $q = k M + 1$ plus deterministic AKS primality verification finds $q$ with $q_b = \lceil \log_2 q \rceil = (2 + O(1/\log L)) d$ in unconditional expected $\operatorname{poly}(\log L)$ time (**zero GRH**). *(General Crandall $p = 2^L - c$ with $c > 1$ requires $\xi^N - c$ to split mod $q$, which asymptotically relies on effective Chebotarev / GRH or is checked directly for fixed $p$.)*
-- **Explicit finite-bound caveat:** Erdős–Odlyzko Lemma 1 is an effective asymptotic theorem; explicitly evaluating numerical values of $(c_6, c_7)$ at our finite crossover threshold $\log_2 L \approx 1.4 \times 10^6$ (and checking the exact upper endpoint keeping $\log_2 q$ inside the `1.0001` wire-overhead budget) is **not** performed by the schedule arithmetic checker in §6 and remains an explicit analytic input.
-- **Zero-factorization NTT root sampling:** Once $q \equiv 1 \pmod M$ is found, sample uniform $a \in \mathbb{F}_q^*$ and put $\omega = a^{(q-1)/M} \bmod q$.
-  - For $M = 2^{r+1}$: accept iff $\omega^{M/2} \not\equiv 1 \pmod q$ (exact order $M$; success probability $1/2$).
-  - For $M = 3 \cdot 2^r$: accept iff $\omega^{M/2} \not\equiv 1 \pmod q$ and $\omega^{M/3} \not\equiv 1 \pmod q$ (exact order $M$; success probability $(1 - 1/2)(1 - 1/3) = 1/3$).
-  This requires **no factorization of $q - 1$** and finishes in $O(1)$ expected trials.
+- We sample primes $q \equiv 1 \pmod M$ in the interval **$[X_0, Y]$ with $Y := X_0 (\log X_0)^2$**, where $M = 2N = 2^{r+1}$ (General SubGrid) or $M = 3N = 3 \cdot 2^r$ (Cyclotomic-Solinas $2^L - 2^{L/2} + 1$, where $\xi^N - \xi^{N/2} + 1 = \Phi_6(\xi^{N/2}) \mid (\xi^{3N} - 1)$).
+- **Repaired asymptotic prime density (unconditional, zero GRH):** By **Erdős–Odlyzko (1979), *J. Number Theory* 11, Lemma 1** (p. 259), for moduli $M$ supported on the fixed prime set $\{2, 3\}$, there exist positive effectively computable constants $c_6, c_7 > 0$ such that $\pi(Y; M, 1) \ge \frac{c_6 Y}{M \log Y}$ for all $Y \ge M^{c_7}$. *(Note: this cumulative lower bound alone does NOT imply positive density on $[X_0, 2 X_0]$ because subtracting an upper bound on $\pi(X_0; M, 1)$ can dominate.)* Choosing $Y = X_0 (\log X_0)^2$ and subtracting the trivial progression bound $\pi(X_0; M, 1) \le X_0 / M + 1$ yields
+  $$\pi(Y; M, 1) - \pi(X_0; M, 1) \ge \frac{c_6 Y}{M \log Y} - \frac{X_0}{M} - 1 \ge \frac{c_6}{2} \frac{Y}{M \log Y}$$
+  for all sufficiently large $X_0$ (since $X_0 / Y = (\log X_0)^{-2} \ll (\log Y)^{-1}$). Uniform progression sampling in $[X_0, Y]$ + deterministic AKS primality verification finds $q$ in expected $O(\log Y) = \operatorname{poly}(\log L)$ time (**zero GRH**), while $\log_2 q \le \log_2 X_0 + 2 \log_2 \log X_0 = (2 + O(\frac{\log\log L}{(\log L)^2})) d$ preserves the leading wire constant (the extra $+2 \lceil \log_2 \log_2 X_0 \rceil + 4$ bits are explicitly charged in `exp16`).
+- **Whole-algorithm deterministic alternative:** When zero random bits are required (e.g., composing with Liu–Zhang–Ren §7 below), deterministic enumeration over $q \in [X_0, Y]$ and $a \in \mathbb{F}_q^*$ takes time $2^{O((\log L)^2)}$, which forfeits $\operatorname{poly}(\log L)$ preprocessing but remains asymptotically negligible against $2^{O(L/\sqrt{\log\log L})}$.
+- **Explicit finite-bound caveat:** Erdős–Odlyzko Lemma 1 is an effective asymptotic theorem; explicitly evaluating numerical values of $(c_6, c_7)$ at our finite crossover threshold $\log_2 L \approx 1.4 \times 10^6$ (verifying a prime exists inside the `1.0001` wire-overhead budget) is **not** performed by the schedule arithmetic checker in §6 and remains an explicit analytic input. *(General Crandall $p = 2^L - c$ with $c > 1$ additionally requires $\xi^N - c$ to split mod $q$.)*
+- **Zero-factorization NTT root sampling:** Given $q \equiv 1 \pmod M$, testing $\omega = a^{(q-1)/M} \bmod q$ for $\omega^{M/2} \not\equiv 1$ (and $\omega^{M/3} \not\equiv 1$ when $3 \mid M$) finds an exact order-$M$ root in $O(1)$ expected trials without factoring $q - 1$.
 
-### 5.3 Piggybacked 2-Bit Comparison Automata & $D_{\text{eff}} = 2$ Block Clustering
+### 5.3 Explicit Predicate Manifest, Merged-Cluster Held Bits, and Cyclic Block Staggering (`exp16`)
 Arrange the $N$ limbs of each variable in striped 2D order $j = r_1 + A_1 r_2$ ($0 \le r_1 < A_1$, $0 \le r_2 < A_2$):
-- **FA-slice node $r_1 \in [0, A_1)$** holds limbs $\{p_{r_1 + A_1 r_2} : 0 \le r_2 < A_2\}$, computes the partial inner NTT sum $S_{r_1}(k_2) \in \mathbb{F}_q$, and sends $S_{r_1}(k_2)$ ($q_b$ bits) to MID node $k_2$.
-- **Piggybacked 2-bit range/comparison automata (resolving the $O(A_2)$ adjacent-block bottleneck):** For every variable requiring a comparison check (`< p`, `< B_x`, `!= r_j` for $r_j \in E[2]_x$), FA-slice $r_1$ piggybacks a **2-bit local comparison flag** (`<, =, >`) for limb $j = r_1 + A_1 r_2$ onto its existing edge to **MID node $r_2$** (`+2` bits per variable on a $q_b \approx 2(\log L)^2$-bit edge: $O(1/(\log L)^2)$ relative overhead). MID node $r_2$ locally reduces all $A_1$ contiguous limbs $\{r_1 + A_1 r_2\}$ into a single 2-bit block summary and passes **only $2 V_{\text{cmp}}$ bits** to MID node $r_2 + 1$.
-- **Block Clustering (Anthropic Lemma 8(ii)):** For any even power of two $g \le 2\sqrt{T} = \Theta(L^{1/2}/\log L)$, group FA-slices into $g/2$ contiguous FA-blocks and MID nodes into $g/2$ **contiguous** MID-blocks. For any SubGrid identity of degree fraction $\alpha < 1$, pick a **strided** subset of $\lceil \alpha A_2 \rceil$ MID indices distributed uniformly across all $g/2$ MID-blocks (valid over the field $\mathbb{F}_q$ since any $A_1 \lceil \alpha A_2 \rceil \ge \alpha T$ distinct roots determine a polynomial of degree $< \alpha T$ uniquely).
-- **Verified Lemma 8(ii) Bounds (`exp12` Part 2):**
-  - Between FA-block $a$ and MID-block $b$: uniform cross-load $c_{a,b} \le P^*/g$.
-  - Between adjacent MID-blocks $b, b+1$: only $2 V_{\text{cmp}} = O(m)$ bits ($\ll P^*/g = \Theta(m d)$).
-  - Between FA-blocks: $0$ bits.
-  - Held bits per cluster: $\le 0.46 \sum_{b \ne a} c_{a,b} \le P^*$ on FA-blocks and $= \sum_{b \ne a} c_{a,b} \le P^*$ on MID-blocks.
-  - Total ratio: $g P^* / U \le 2.20 < 7/3$, giving **$D_{\text{eff}} = 2$** ($\log_2 L \ge 2(x_\ell + s_{\text{top}}) + \log_2 d$, with $\log_2 d \le 52$ at $\log_2 L \le 2 \times 10^7$).
+- **Predicate-by-predicate comparison budget (`C_cmp`):** Rather than charging a flat 2 bits per variable, `exp16` builds an explicit predicate manifest (`< B_x` = 2 bits, `< p` = 2 bits, `!= r_j` = 1 bit per $E[2]_x$ root, up to 3 roots = 3 bits per internal $z_k$):
+  - **Folded $A = 0$ ($m = 5$, $32$ wires, exact $29.0$ sends):** $5 \times 2$ (`x_i < B_x`) $+ 3 \times (2 + 3)$ (`z_k < p` and `z_k != r_1, r_2, r_3`) $+ 4 \times 2$ (`w12, w34, d3, d4 < p`) $= \mathbf{C_{\text{cmp}} = 33}$ explicit bits per FA$\to$MID edge and per adjacent MID-block wire.
+  - **General All-$A,B$ ($m = 5$, $43$ wires, exact $35.8$ sends):** $\mathbf{C_{\text{cmp}} = 39}$ explicit bits.
+- **Merged-cluster realization (Kaarelson Def. 2.2):** For any even power of two $g = 2h \le 2\min(A_1, A_2)$, construct the $h$ contiguous FA-blocks and $h$ contiguous MID-blocks directly as merged cluster vertices. Each merged MID-block vertex computes its internal comparison-chain states locally from its incoming FA$\to$MID piggybacked flags, so its external held-bit count equals its incoming cross-cluster degree (`max_mid_held == max_mid_deg`). Adjacent MID-blocks exchange only one $C_{\text{cmp}}$-bit summary wire.
+- **Deterministic cyclic block staggering for SubGrid variables:** Each manifest wire $v$ with degree fraction $\alpha_v \in (0, 1]$ requires $\mathrm{tot}_m(v) = \lceil \alpha_v A_2 \rceil = q_m h + r_m$ ($0 \le r_m < h$) distinct MID evaluation roots in $\mathbb{F}_q$. Because $r_m > 0 \implies q_m + 1 \le A_2 / h$, assigning $q_m$ roots in every MID-block plus $1$ extra root in the $r_m$ blocks $(\mathrm{cursor} + j) \bmod h$ ($0 \le j < r_m$) and advancing $\mathrm{cursor} \leftarrow (\mathrm{cursor} + r_m) \bmod h$ balances the total wire evaluations across all $h$ MID-blocks to within $\pm 1$:
+  $$\max_{0 \le b < h} \mathrm{load}(b) = \left\lceil \frac{\sum_v \mathrm{tot}_m(v)}{h} \right\rceil.$$
+  *(Without staggering, piling all $16$ fractional remainders of General All-$A,B$ into block $0$ at $A_2 / h = 1$ pushes $g P^*/U = 2.3999 > 7/3$; cyclic staggering restores $g P^*/U = 2.0096 \le 7/3$!)*
+- **Single-source-of-truth physical verification (`exp16`, strictly asserting `N * d == L`, `max_fa_held <= max_fa_deg`, and `g * P* / U <= 7/3`):**
+  - Finite concrete networks (`Folded_A0` at $L \in \{2^{20}, 2^{24}, 2^{30}\}$ and `Gen_AllAB` at $L \in \{2^{24}, 2^{30}\}$): ALL 5 pass `N*d == L`, explicit block-load balance $\max - \min \le 1$, `held/deg` $\in [0.262, 0.374] < 1$, `MM/FM` $\in [0.00026, 0.00647]$, and **`g*P*/U` $\in [2.00958, 2.06872] \le 7/3$**.
+  - Executable value verification (`exp16` Part 3 on real Crandall prime $p = 2^8 - 5 = 251$, $N = 4, d = 2, q = 89261$, arbitrarily dilated $B_u = 173$): verifies all 18 variables, all 14 folded identities (`29.0` exact sends), exact-integer $\gamma_{N-1} = 0$, canonical carry offsets $\gamma_r + B_{\text{car}} \in [0, 2 B_{\text{car}}]$, accepting **`25/25`** valid 5-point witnesses and rejecting **`275/275` (`100%`)** adversarial variable and carry corruptions!
 
-### 5.4 Exact Wire Constants $c_1(5) = U / (5L)$
+### 5.4 Exact Wire Constants $c_1(5) = U / (5L)$ and Direct Manifest-to-Schedule Certification
 - **General Prime SubGrid $S_3$-Tree ($8L$ per full send, with Linear-FA $s_{12} = x_1 + x_2$ saving $0.4$ per leaf pair):**
-  - All $(A, B)$: $8.0 + 2(7.2) + 8.4 + 5.0 = 35.8$ full sends $\implies U = 286.4 L$, **$c_1(5) = 57.28$**.
+  - All $(A, B)$: $8.0 + 2(7.2) + 8.4 + 5.0 = 35.8$ full sends ($43$ manifest wires) $\implies U = 286.4 L$, **$c_1(5) = 57.28$**.
   - $A = 0$: $8.0 + 2(6.3) + 7.5 + 5.0 = 33.1$ full sends $\implies U = 264.8 L$, **$c_1(5) = 52.96$**.
 - **Folded Cyclic-Carry $S_3$-Tree ($4L$ per folded send, zero quotients):**
   - All $(A, B)$: $8.0 + 2(6.4) + 6.4 + 3.0 = 30.2$ folded sends $\implies U = 120.8 L$, **$c_1(5) = 24.16$**.
-  - $A = 0$: $8.0 + 2(6.0) + 6.0 + 3.0 = 29.0$ folded sends $\implies U = 116.0 L$, **$c_1(5) = 23.20$**.
+  - $A = 0$: $8.0 + 2(6.0) + 6.0 + 3.0 = 29.0$ folded sends ($32$ manifest wires) $\implies U = 116.0 L$, **$c_1(5) = 23.20$**.
 
 ---
 
-## 6. Reference Schedule Validation & Certified Exact-Rational Schedules (`exp12` Part 1)
+## 6. Direct Manifest $\to$ `L149_Core` $\to$ Zero-Axiom Lean 4 Schedule Certification (`exp12`, `exp16`, `ScheduleCert.lean`)
 
-Using an exact Python `Fraction` port of Kaarelson's Lean checker `L149_Core.lean` (`LN2U = 6931471808/10^10`, `RHOU = 707106781187/10^12`, `CC = 2^18 - 5`, `stepB`, `chainB`, `top_ok`, `top_min`, outward 12-digit rounding, $E_n c_1^{\text{eff}} \cdot 5 \le 0.2999$, $\zeta_{\text{top}} = 2^{-20}$):
+Using BOTH our exact Python `Fraction` checker (`exp12`/`exp16`) AND our machine-checked zero-axiom Lean 4.36.0 certificate (`ScheduleCert.lean`, `0` axioms, exact port of Kaarelson's `L149_Core.lean` with `LN2U = 6931471808/10^10`, `RHOU = 707106781187/10^12`, `CC = 2^18 - 5`, `stepB`, `chainB`, `top_ok`, `top_min`, outward 12-digit rounding, $E_n c_1^{\text{eff}} \cdot 5 \le 0.2999$, $\zeta_{\text{top}} = 2^{-20}$), `exp16` Part 2 directly feeds the manifest-derived `c1_eff` (including Erdős–Odlyzko $Y = X_0(\log X_0)^2$ modulus margin, staggered block loads, and `C_cmp`) into `L149_Core` AND strictly asserts `c1_eff_cert <= c1_lean_cap` (so `ScheduleCert.lean` certifies every manifest-derived `c1_eff` by monotonicity!):
 
-| Construction / Schedule | $c_1^{\text{eff}}$ | $D_{\text{eff}}$ | Levels $\ell$ | $x_\ell$ | $s_{\text{top}}$ | Certified $\log_2 L \ge$ | vs. Kaarelson | Status |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| **Kaarelson `V8x` Paper (`schedQPaper`)** | `89.0104` | 4 | 18 | `15,728,490` | 64 | **`62,914,220`** | `1.00x` | Exact bit-for-bit match to `L173_E0Quarter.lean` |
-| **Kaarelson `V8x` Free (`schedQFree`, R1)** | `89.0104` | 4 | 18 | `10,929,394` | 63 | **`43,717,832`** | `1.00x` | Exact bit-for-bit match to `L173_E0Quarter.lean` |
-| **GenPrime SubGrid $S_3$ (All $A,B$, Paper)** | `57.2857` | 2 | 17 | `7,864,176` | 63 | **`15,728,530`** | `4.00x` vs Paper | Exact `chainB`+`top_ok` certified, ZERO GRH/R1 |
-| **GenPrime SubGrid $S_3$ (All $A,B$, Free, R1)** | `57.2857` | 2 | 16 | `3,560,676` | 62 | **`7,121,528`** | `6.14x` vs Free | Exact `chainB`+`top_ok` certified, ZERO GRH |
-| **GenPrime SubGrid $S_3$ ($A=0$, Free, R1)** | `52.9653` | 2 | 16 | `3,164,118` | 62 | **`6,328,412`** | `6.91x` vs Free | Exact `chainB`+`top_ok` certified, ZERO GRH |
-| **Folded $S_3$ (All $A,B$, Paper)** | `24.1624` | 2 | 15 | `1,965,948` | 61 | **`3,932,070`** | `16.00x` vs Paper | Exact `chainB`+`top_ok` certified, NO R1 |
-| **Folded $S_3$ ($A=0$, Paper)** | `23.2023` | 2 | 14 | `982,914` | 60 | **`1,966,000`** | **`32.00x` vs Paper** | Exact `chainB`+`top_ok` certified, Solinas ZERO GRH / NO R1 |
-| **Folded $S_3$ ($A=0$, Free, R1)** | `23.2023` | 2 | 14 | `708,944` | 59 | **`1,418,058`** | **`30.83x` vs Free** | Exact `chainB`+`top_ok` certified, Solinas ZERO GRH |
+| Construction / Schedule | Manifest $c_1^{\text{eff}}$ (`exp16`) | Lean Cap (`ScheduleCert.lean`) | $D_{\text{eff}}$ | Levels $\ell$ | $x_\ell$ | $s_{\text{top}}$ | Certified $\log_2 L \ge$ | vs. Kaarelson | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **Kaarelson `V8x` Paper (`schedQPaper`)** | — | `89.0104` | 4 | 18 | `15,728,490` | 64 | **`62,914,220`** | `1.00x` | Zero-axiom Lean 4 + bit-for-bit `L173` match |
+| **Kaarelson `V8x` Free (`schedQFree`, R1)** | — | `89.0104` | 4 | 18 | `10,929,394` | 63 | **`43,717,832`** | `1.00x` | Zero-axiom Lean 4 + bit-for-bit `L173` match |
+| **GenPrime SubGrid $S_3$ (All $A,B$, Paper)** | **`57.280219`** | `57.285728` | 2 | 17 | `7,864,176` | 63 | **`15,728,530`** | `4.00x` vs Paper | Manifest (`gP*/U=2.00419`) + Zero-axiom Lean 4 |
+| **GenPrime SubGrid $S_3$ (All $A,B$, Free, R1)** | **`57.280219`** | `57.285728` | 2 | 16 | `3,560,676` | 62 | **`7,121,528`** | `6.14x` vs Free | Manifest (`gP*/U=2.00419`) + Zero-axiom Lean 4 |
+| **GenPrime SubGrid $S_3$ ($A=0$, Free, R1)** | — | `52.9653` | 2 | 16 | `3,164,118` | 62 | **`6,328,412`** | `6.91x` vs Free | Exact `chainB`+`top_ok` (`exp12`) |
+| **Folded $S_3$ (All $A,B$, Paper)** | — | `24.1624` | 2 | 15 | `1,965,948` | 61 | **`3,932,070`** | `16.00x` vs Paper | Exact `chainB`+`top_ok` (`exp12`) |
+| **Folded $S_3$ ($A=0$, Paper)** | **`23.200089`** | `23.202320` | 2 | 14 | `982,914` | 60 | **`1,966,000`** | **`32.00x` vs Paper** | Manifest (`gP*/U=2.00431`) + Zero-axiom Lean 4 |
+| **Folded $S_3$ ($A=0$, Free, R1)** | **`23.200089`** | `23.202320` | 2 | 14 | `708,944` | 59 | **`1,418,058`** | **`30.83x` vs Free** | Manifest (`gP*/U=2.00431`) + Zero-axiom Lean 4 |
 
-*(Conservative `1.0001` multiplier on $c_1$ covers actual finite-$L$ overhead $\le 4.5 \times 10^{-6}$ by $>20\times$, and additive `+52` bits covers $\log_2 d \le 49$.)*
+*(Every manifest-derived `c1_eff` strictly satisfies `c1_eff <= c1_lean_cap`, `held/deg < 1`, `g*P*/U <= 2.0044 <= 7/3`, and `E_n * c1_eff * 5 <= 0.2999`; finite thresholds remain conditional on the uncomputed Erdős–Odlyzko finite prime-existence constant in §5.2.)*
 
 ---
 
-## 7. Comparison with Liu–Zhang–Ren (`ePrint 2026/3020`, Nov. 24 / rev. Nov. 28, 2026)
+## 7. Full-PDF Composition Analysis with Liu–Zhang–Ren (`ePrint 2026/3020`, `exp17`)
 
-**Status:** Abstract & public-record comparison ONLY (`https://eprint.iacr.org/2026/3020.pdf` returned a Cloudflare anti-bot challenge; full PDF proof and Lean claims have **not** been inspected or validated).
+**Provenance & Scope:** Analysis of an inspected 25-page PDF copy of Liu–Zhang–Ren, *A Deterministic Subexponential-time Algorithm for the Discrete Logarithm Problem*, `ePrint 2026/3020` (internal date Nov. 23, 2026; SHA256 `a3dce4f9939394d74dc1b273408d09c3e47586bb0a80fb0264a0d5a990fc1023`). The official landing page lists receipt Nov. 24 and revision Nov. 28; byte identity with the Nov. 28 revision has not been established. This analysis evaluates exact **interface composition** with our $S_3$-tree and Paper 2 contraction engine; it does **not** independently validate LZR's full $2^{O(b/\sqrt{\log\log b})}$ theorem or Lean formalization.
 
-- **Advertised ingredients of `2026/3020`:** Assuming OpenAI's Oct. 2026 Cauchy–Hermite BTN contraction, Liu–Zhang–Ren claim a deterministic worst-case $2^{O(b/\sqrt{\log\log b})}$ algorithm for DLP in $\mathbb{F}_p^*$ and prime-order $E(\mathbb{F}_p)$ using: (i) deterministic conditional-expectation construction of small affine-interval factor bases whose $h$-fold sumsets cover the group, and (ii) terminal-preserving partial contraction compressing the low-degree arithmetic core onto boundary wires before exact digitwise contraction.
-- **Concrete comparison points (pending full PDF inspection):**
-  1. *Factor-base coverage:* If valid, a deterministic affine-interval covering factor base would eliminate Kaarelson's randomized dilation over $E_u$ ($u \in \mathbb{F}_p^*$) and the fixed-model $u=1$ open problem; whether it preserves $A = 0$ and our Sharp Twist-Locking $S_3$-tree admissibility requires inspecting the full PDF.
-  2. *Partial contraction + sparse encoding:* Our Paper 2 SNF-optimal Cauchy–Schur contraction ($C_0 \le 20.189$, flat plateau $\delta \le 1/2$) directly improves the OpenAI contraction backbone assumed by `2026/3020`. Whether `2026/3020`'s terminal-preserving partial contraction composes with our 2-layer SubGrid/Folded $S_3$-tree (and what it charges for boundary-tensor entries) remains **OPEN** until the full PDF is inspected.
+1. **Signed Factor-Base Interface & Stage I Preservation (Parsimonious Moment Boundary):**
+   In LZR §3.1–3.2, each deterministic affine-hash factor base $F_i = \{(x,y) \ne \mathcal{O} : h_{i, y \bmod 2}(x) < T\}$ uses independent seeds per $y$-parity and is **not closed under negation** (`P -> -P`). On $E_1/\mathbb{F}_{131}$ ($y^2 = x^3 + 2x + 11$, $|E| = 127$ prime, $G = (0, 50)$), with $F_i = \{G\}$ the $x$-only $S_3$-tree accepts $-5G = (72, 70)$ even though the unique oriented tuple sums to $+5G$. Moreover, LZR Stage I's conditional-expectation potential $\Phi(S) = (N C_S + 64(W_S - \mu)^2)/\mu^2$ requires exact unweighted moments $(W_S, C_S)$: **Stage I must retain LZR's parsimonious Lemma 2.5 addition chains** (never replaced by nonuniform-multiplicity $S_3$ counts).
+2. **Universal Admissible $2m$-Term $S_3$ Composition (Single-Target Decomposition — Eliminating Curve Dilation & Preserving $A = 0$):**
+   Following the post-construction symmetrization & moment-deletion lemma (independently derived in the external audit and verified numerically in `exp17` Part 1):
+   - Define $F_i^+ := F_i \cup (-F_i)$ after Stage I completes ($|F_i^+| \le 4T$). On odd-order curves, membership is the $x$-only predicate $(h_{i,0}(x) < T) \lor (h_{i,1}(x) < T)$, with injective point address $\mathrm{idx}_i^+(x,y) = 2T\sigma(x) + T(y \bmod 2) + h_{i,\sigma(x)}(x) \in [0, 4T)$ costing **exactly $+1$ address bit**.
+   - From LZR's potential bound $\Phi(S) < 64/57$, the collision energy of the *original* oriented $F_i$ satisfies $\delta_{\text{eff}} = W^2 / (N C) > 7/8$. Deleting all tuples with any internal tree partial sum in $B = E[2](\mathbb{F}_p)$ ($e = |B|$) removes at most $\eta W$ tuples where $\eta = e(m-1) / f_{\min}$, so Cauchy–Schwarz gives $|D_{\text{adm}}| > \frac{7}{8}(1 - \eta)^2 N > N/2$ whenever $\eta < 1 - 2/\sqrt{7} \approx 0.244$ (satisfied asymptotically in LZR's $m = \Theta((\log b)^{1/4})$ regime).
+   - Therefore **every** target $R \in H \setminus \{\mathcal{O}\}$ lies in $D_{\text{adm}} + D_{\text{adm}}$, admitting a $2m$-leaf tree-admissible decomposition into $F_1^+, \dots, F_m^+, F_1^+, \dots, F_m^+$ with zero internal $E[2]$ collisions. Sharp Twist-Locking (Lemma 2.1) applies verbatim, and post-search sign lifting over $O(2^{2m}) = 2^{O((\log b)^{1/4})} = b^{o(1)}$ sign vectors stays subpolynomial!
+   - **Verified on two real non-anomalous prime-order curves (`exp17` Part 1):** $E_1/\mathbb{F}_{131}$ ($A=2, |E|=127, m=2 \to 2m=4$: $\Phi = 1.03751 < 64/57$, $\eta = 0.0263$, $|D_{\text{adm}}| = 126 > 105.35$, universal coverage `126/126 = 100%`) and $E_2/\mathbb{F}_{163}$ ($A=0, |E|=139, m=2 \to 2m=4$: $\Phi = 1.01994 < 64/57$, $\eta = 0.0250$, $|D_{\text{adm}}| = 138 > 115.62$, universal coverage `138/138 = 100%`, **preserving $A = 0$ without randomized curve dilation**!).
+   - **Growing-$m$ wire cost (`exp17` Part 2):** For $2m$-leaf $S_3$-trees with growing $m$ (all $2m-1$ merges), $c_1^{\text{fold}}(2m) = 23.0 \text{ to } 31.0$ and $c_1^{\text{gen}}(2m) = 55.0 \text{ to } 82.1$ across $m \in [2, 16]$, versus LZR Lemma 2.5's $> 8800\, w b$ explicit chain wires (noting our $m=5$ constants $23.20$ / $57.28$ do **not** transfer unchanged to growing-$m$ $2m$-leaf trees).
+3. **Stage II Simultaneous Filter $N_y$ Obstruction (`exp17` Part 2):**
+   LZR §4.2 evaluates a polynomial-filter separator $N_y$ coupling leaf lookup tensors $T_{i, r_0, \varsigma}(\mathrm{idx}_i^+(x,y))$ to $(1 + z)^{\pm y_{i,A}}$ *inside* the tensor sum prior to contraction. Because an $x$-only $S_3$-tree leaves leaf signs unresolved until post-contraction root lifting, a pure $x$-only $S_3$-tree **cannot directly substitute into LZR Stage II's simultaneous filter** without adding explicit leaf-sign/address coupling inside the network.
+4. **Paper 2 $w = 4$ Cauchy–Schur LDU Compatibility with LZR Section 5 (`exp17` Part 3):**
+   Replacing OpenAI's $w = 1$ Cauchy–Hermite engine inside LZR §5's terminal-preserving partial contraction by Paper 2's SNF-optimal $w = 4$ Cauchy–Schur LDU contraction preserves every structural invariant of LZR §5.1–5.3: boundary-balance potential $\Psi$, immutable creation precision $\varpi_{\text{create}}$, child-edge conservation $2M$, boundary conservation $\beta_c$, and Lemma 5.3(iii) / §5.3 on-demand boundary-entry evaluation cost $\operatorname{poly}(S + L) \cdot 2^{O(b/m)}$, while cutting the mode-count exponent by $1/2$ vs. OpenAI ($w = 1$) and $1/\sqrt{2}$ vs. Vandebroek ($w = 2$).
 
 ---
 
@@ -176,8 +185,10 @@ On three non-anomalous curves ($\operatorname{trace} \ne 1$) with complete bound
 - `E2/GF(131)` ($y^2 = x^3 + 2x + 11$, $|E| = 127$ prime, $\text{trace} = +5$, $A \ne 0$): `FGHR_Sym_S3` `3,352 ms` $\approx$ `Std_S3` `3,352 ms` < `2ID_S3` `4,370 ms` (`8/8` ideal & lift match).
 - `E3/GF(1009)` ($y^2 = x^3 + 11$, $|E| = 967$ prime, $\text{trace} = +43$, $A = 0$): `FGHR_Sym_S3` `3,522 ms` < `Std_S3` `3,613 ms` < `2ID_S3` `4,618 ms` (`8/8` ideal & lift match).
 
-**Reproducible Command:**
+**Reproducible Commands (from snapshot directory):**
 ```bash
-python3 \
-  scripts/exp12_exact_schedule_validation_and_reduction_checks.py
+python3 scripts/exp12_exact_schedule_validation_and_reduction_checks.py
+python3 scripts/exp16_physical_29send_network_cert.py
+python3 scripts/exp17_lzr_s3_composition_and_partial_contraction.py
+lean ScheduleCert.lean
 ```

@@ -51,21 +51,31 @@ $$\lambda \le f(W_0 + h) + O(\log(W_0 + h)).$$
   $$\rho = \frac{f(E + h)}{2\lambda} \ge \frac{f(2 E_{\min})}{2 f(E_{\min})} - o(1) = 2^{\alpha - 1} - o(1).$$
   Combining with Brito's Remark 3.3 bound $\rho \ge 2^{-\alpha} - o(1)$ yields
   $$\rho \ge \max\!\bigl(2^{\alpha - 1},\; 2^{-\alpha}\bigr) - o(1) \ge \frac{1}{\sqrt{2}} - o(1) \qquad \forall \alpha \in (0, 1],\; \forall \gamma > 0.$$
-- **Corollary W2.1b (Weight-Localized Threshold $W_0 = \delta E$):**
-  For any $\delta \in [0, 1]$, $\lambda \le \min(f(E), f((\delta + \gamma) E)) + o(\lambda)$ combined with $\rho \ge 2^{-\alpha}$ yields
-  $$\rho \ge \max\!\left(\frac{(1 + \gamma)^\alpha}{2},\; \frac{(1 + \gamma)^\alpha}{2(\delta + \gamma)^\alpha},\; 2^{-\alpha}\right) \ge 2^{-1 / \log_2(4 - 2\delta)}.$$
-  In particular, beating $1/\sqrt{2}$ in the weight-count model requires $\delta + \gamma \ge 1$ — i.e., **at every weight space $V_W$ with $W < (1 - \gamma) E$, at least one of exchange symmetry (a), support (b), or nondegenerate pairing (c) must fail**!
+- **Corollary W2.1b (Weight-Localized Threshold $W_0 = \delta E$ and Capacity Utilization $r = \lambda / f(E)$):**
+  Define the capacity utilization ratio $r := \lambda / f(E) \in (0, 1]$. For any $\delta \in [0, 1]$, Theorem W2.1 on $V_{W_0}$ gives $\lambda \le \min(f(E), f((\delta + \gamma) E)) + o(\lambda)$, i.e., $r \le \min(1, (\delta + \gamma)^\alpha) + o(1)$. Combined with $\rho = \frac{f(E+h)}{2\lambda} + o(1) = \frac{(1+\gamma)^\alpha}{2 r} + o(1)$ and Brito's bound $\rho \ge 2^{-\alpha} - o(1)$, this yields
+  $$\rho \ge \max\!\left(\frac{(1 + \gamma)^\alpha}{2},\; \frac{(1 + \gamma)^\alpha}{2(\delta + \gamma)^\alpha},\; 2^{-\alpha}\right) - o(1).$$
+  - **Saturated regime ($r \to 1$, i.e., $\lambda \sim f(E)$):** $\lambda \le f((\delta + \gamma)E) + o(\lambda)$ forces $\delta + \gamma \ge 1$ directly (so $W_0 + h \ge (1 - o(1)) E$).
+  - **General (nonsaturated) regime ($r \in (0, 1]$):** $\delta + \gamma \ge 1$ is **not** necessary without saturation! *(Audit counterexample: at $\alpha = 0.65, \delta = 0.40, \gamma = 0.55$, we have $\delta + \gamma = 0.95 < 1$, yet setting $r = (\delta+\gamma)^\alpha \approx 0.96721$ gives $\max(0.66479, 0.68733, 0.63728) = 0.68733 < 1/\sqrt{2} \approx 0.70711$; this refutes the unqualified inference from the inequalities, without constructing an operator family.)* From the exact displayed lower bound, beating $\rho < 1/\sqrt{2}$ in the general weight-count model requires the exact necessary conditions:
+    $$\alpha > \frac{1}{2}, \qquad \gamma < 2^{1/(2\alpha)} - 1, \qquad \delta + \gamma > (1 + \gamma)\, 2^{-1/(2\alpha)}$$
+    (equivalently, $W_0 + h \ge (1 - o(1)) E_{\min}$ where $f(E_{\min}) = \lambda$, meaning at every weight space $V_W$ with $W < E_{\min} - h$ — or $W < (1-\gamma)E$ under saturation $r \to 1$ — at least one of exchange symmetry (a), support (b), or nondegenerate pairing (c) must fail).
 
 ---
 
 ## 3. Theorem W2.2 — Exact All-Weight Rank Floor Without Exchange Symmetry (Constrained Domain)
 
-Even if condition (a) (exchange symmetry) is **dropped completely** on $V_W$ ($W < E$), assuming only conditions (b) and (c) on all weight spaces $V_W$ for $W \in [0, E]$ (following GPT 6 Pro's all-weight observation) gives an exact closed-form asymptotic envelope strictly sharper than the vacuum $V_{\le 2h}$ bound $2^{-\log_3 2} \approx 0.64576$. *(Finite-weight inequalities carry an explicit $+O(\log(E+h))$ additive term from the $(2W+2h+1)(2h+1)$ polynomial factor.)*
+Even if exchange symmetry (a) is **dropped completely** on $V_W$ ($W < E$), assuming the **full operator crossing identity** (not merely Theorem W2.1's 1-vector slice!) on every weight space $V_W$ for $W \in [0, E]$ gives an exact closed-form asymptotic envelope strictly sharper than the vacuum $V_{\le 2h}$ bound $2^{-\log_3 2} \approx 0.64576$. *(Finite-weight inequalities carry an explicit $+O(\log(E+h))$ additive term from the $(2W+2h+1)(2h+1)$ polynomial factor.)*
 
 ### Theorem W2.2
-Suppose conditions (b) and (c) hold on $V_W$ for every $W \in [0, E]$ (no exchange symmetry assumed on $V_W$ for $W < E$), with $h = \gamma E$ ($\gamma > 0$) and $f(W) = (c + o(1)) W^\alpha$. Then:
-1. Subadditivity of rank on the $|\mathscr{X}| \cdot \dim V_W$ crossing at weight $W \in [0, E]$ gives the **constrained** optimization
+Suppose that for every weight $W \in [0, E]$, the operator family satisfies the **full operator support and pairing identities on $V_W$** (no exchange symmetry assumed for $W < E$):
+- **(b$_{\text{full}}$)** $Q_s(x, v)\big|_{V_W} = 0$ for all $|s| > W + h$, and
+- **(c$_{\text{full}}$)** $\sum_{s = -(W+h)}^{W+h} Q_s(x, v)\big|_{V_W} = d_W [x = v]\, I_{V_W}$ for a scalar $d_W \ne 0$ in the working field,
+
+with $h = \gamma E$ ($\gamma > 0$) and regularly varying $f(W) = (c + o(1)) W^\alpha$. Then:
+1. For each $W \in [0, E]$, viewing $\sum_{|s|\le W+h} A_s^{(W)} = d_W I_{|\mathscr{X}| \cdot \dim V_W}$ as an $(|\mathscr{X}| \dim V_W) \times (|\mathscr{X}| \dim V_W)$ matrix (whose $s$-th term factors through intermediate weights $\le 2W + 2h$ with at most $2h+1$ sub-terms), rank subadditivity gives
+   $$2^\lambda \cdot \dim V_W \le (2W + 2h + 1)(2h + 1) \dim V_{\le 2W + 2h}.$$
+   Since $\dim V_W$ is nondecreasing in $W$, $\dim V_W \ge \dim V_{\le W} / (W + 1)$, so $\log_2 \dim V_W \ge f(W) - \log_2(W + 1)$, yielding the **constrained** optimization
    $$\lambda \le \min_{0 \le W \le E} \bigl(f(2W + 2h) - f(W)\bigr) + O(\log(E + h)).$$
+   *(Remark: Theorem W2.1's weaker 1-vector slice $\langle e_0 | \sum_s Q_s | e_0 \rangle = d[x=v]$ forces crossing rank only $|\mathscr{X}|$, not $|\mathscr{X}| \dim V_W$; the full operator identity (c$_{\text{full}}$) on all of $V_W$ is essential for subtracting $f(W)$.)*
 2. Setting $g(W) := c(2W + 2h)^\alpha - c W^\alpha$, the unconstrained stationary point is
    $$W^*(\alpha) = \frac{h}{2^{\alpha/(1-\alpha)} - 1} \qquad (\alpha \in (0, 1)),$$
    which satisfies $W^*(\alpha) < h$ if and only if $\alpha > 1/2$ ($W^*(1/2) = h$, and $W^*(\alpha) > h$ for $\alpha < 1/2$). On the constrained interval $W \in [0, E]$, the minimizer is $W_{\text{opt}} = \min(W^*(\alpha), E)$:
@@ -73,14 +83,14 @@ Suppose conditions (b) and (c) hold on $V_W$ for every $W \in [0, E]$ (no exchan
      $$\min_{0 \le W \le E} g(W) = g(W^*(\alpha)) = c h^\alpha \Phi(\alpha), \qquad \Phi(\alpha) := \bigl(2^{\alpha/(1-\alpha)} - 1\bigr)^{1 - \alpha}.$$
    - **Boundary branch ($W^*(\alpha) > E$, i.e., $\gamma > 2^{\alpha/(1-\alpha)} - 1$):**
      $$\min_{0 \le W \le E} g(W) = g(E) = c\bigl((2 + 2\gamma)^\alpha - 1\bigr) E^\alpha.$$
-3. **Active branch $\alpha \in (1/2, 1)$:** At the minimax ratio $\gamma^*(\alpha) := \Phi(\alpha)^{-1/\alpha} = \bigl(2^{\alpha/(1-\alpha)} - 1\bigr)^{-(1-\alpha)/\alpha}$, we have
+3. **Active branch $\alpha \in (1/2, 1)$:** Writing $r = \lambda / f(E) \le \min(1, \gamma^\alpha \Phi(\alpha)) + o(1)$ in the interior branch, the cost is $\rho \ge \frac{(1+\gamma)^\alpha}{2 \min(1, \gamma^\alpha \Phi(\alpha))} - o(1)$, minimized at $\gamma^*(\alpha) := \Phi(\alpha)^{-1/\alpha} = \bigl(2^{\alpha/(1-\alpha)} - 1\bigr)^{-(1-\alpha)/\alpha}$ where
    $$\frac{W^*(\alpha)}{E} = \frac{\gamma^*(\alpha)}{2^{\alpha/(1-\alpha)} - 1} = \bigl(2^{\alpha/(1-\alpha)} - 1\bigr)^{-1/\alpha} < 1 \qquad \forall \alpha \in (1/2, 1),$$
    so $W^*(\alpha) < E$ holds strictly inside $[0, E]$! Consequently, for all $\alpha \in (1/2, 1)$ and all $\gamma > 0$:
    $$\rho(\alpha, \gamma) \ge \rho_{\text{all-wt}}^*(\alpha) - o(1), \qquad \rho_{\text{all-wt}}^*(\alpha) := \frac{1}{2}\Bigl(1 + \Phi(\alpha)^{-1/\alpha}\Bigr)^\alpha.$$
    *(For $\alpha \le 1/2$, Brito's Prop. 3.1(ii) already gives $\rho \ge 2^{-\alpha} \ge 1/\sqrt{2}$, and the boundary branch $W = E$ yields the even stronger bound $\rho \ge \max(2^{-\alpha}, \frac{(1+\gamma)^\alpha}{2((2+2\gamma)^\alpha - 1)}) \ge 1/\sqrt{2}$.)*
 4. **Key exact values on the active branch $\alpha \in (1/2, 1)$ (`exp13` Part 1, 40-digit `mpmath`):**
    - At $\alpha = 1/2$: $\Phi(1/2) = 1$, $\gamma^* = 1$, $W^*/E = 1$, $\rho_{\text{all-wt}}^*(1/2) = 1/\sqrt{2} = 0.707107$.
-   - At $\alpha = 2/3$ (2D plane partitions): $W^* = h/3$, $\Phi(2/3) = 3^{1/3} < 2^{2/3}$, **ruling out $h = E/2$** (confirming GPT 6 Pro); sharpest surviving ratio is $\gamma^* = 1/\sqrt{3} \approx 0.577350$ ($W^*/E = 1/(3\sqrt{3}) \approx 0.19245 < 1$), with $\rho_{\text{all-wt}}^*(2/3) = \frac{1}{2}(1 + 1/\sqrt{3})^{2/3} \approx 0.677520$.
+   - At $\alpha = 2/3$ (2D plane partitions): $W^* = h/3$, $\Phi(2/3) = 3^{1/3} < 2^{2/3}$. At $\gamma = 1/2$ ($h = E/2$), the capacity inequality forces underutilization $r = \lambda / f(E) \le (3/4)^{1/3}$, giving $\rho \ge 3^{1/3}/2 \approx 0.72112 > 1/\sqrt{2}$ (**so $h = E/2$ cannot beat $1/\sqrt{2}$ in the weight-count model**, though it is not excluded as an arbitrary operator family without a target-cost requirement). The sharpest surviving ratio is $\gamma^* = 1/\sqrt{3} \approx 0.577350$ ($W^*/E = 1/(3\sqrt{3}) \approx 0.19245 < 1$), with $\rho_{\text{all-wt}}^*(2/3) = \frac{1}{2}(1 + 1/\sqrt{3})^{2/3} \approx 0.677520$.
    - Global minimum over $\alpha \in (1/2, 1)$: **$\rho_{\text{all-wt}}^{\min} = 0.677268646139\ldots$** at $\alpha^* = 0.6500591\ldots$, $\gamma^* = 0.5949126\ldots$, $W^*/E = 0.22671\ldots < 1$.
    - As $\alpha \to 1^-$: $\Phi(\alpha) \to 2$, $\gamma^* \to 1/2$, $W^*/E \to 0$, $\rho_{\text{all-wt}}^*(\alpha) \to 3/4 = 0.75$.
 
@@ -90,12 +100,14 @@ Suppose conditions (b) and (c) hold on $V_W$ for every $W \in [0, E]$ (no exchan
 
 ## 4. Concrete Operator Candidate Audit: 2D Plane-Partition MacMahon Fock Space $V_{\text{pp}}$
 
-### Proposition W2.3 (All-Weight Invariant-Subspace & Triangular Dual Proof on $V_{\text{pp}}$)
+### Proposition W2.3 (All-Weight Invariant-Subspace & Triangular Dual Construction on $V_{\text{pp}}$)
 Let $V_{\text{pp}} = \mathbb{Q}[t_k^{(a)} : k \ge 1,\; 1 \le a \le k]$ with $\deg(t_k^{(a)}) = k$, so $\dim (V_{\text{pp}})_W = \mathrm{pp}(W)$ (MacMahon plane partitions, $\log_2 \mathrm{pp}(W) \sim c W^{2/3}$, $\alpha = 2/3$). Define mode operators $u[r]$ by Anthropic eq. (47) restricted per color $a$ to modes $S_a = \{a, a+1, \dots\}$, and $Q_s(u, v)$ by eq. (48). Then:
 1. **All-weight invariant-subspace proof of Lemma 9(a), (b), (c):** Embed $V_{\text{pp}} \hookrightarrow \widetilde{V} := \mathbb{Q}[t_k^{(a)} : k \ge 1,\; a \ge 1]$ (the full multi-color Heisenberg Fock space, where Lemma 9 holds identically as a tensor product of independent copies of Anthropic Appendix B). For any allowed generator $t_n^{(a)}$ ($n \ge a$), every creation coefficient $\binom{l-1}{n-1}$ vanishes for $1 \le l < n$ (hence for all $1 \le l < a$), so no forbidden variable $t_l^{(a)}$ ($l < a$) is ever created. Meanwhile, every missing annihilation operator $\nabla_k^{(a)}$ ($1 \le k < a$) differentiates a variable absent from $V_{\text{pp}}$, so it acts identically as $0$ on $V_{\text{pp}}$. Therefore the ambient operators $u[r]$ preserve the subspace $V_{\text{pp}} \subset \widetilde{V}$, and $V_{\text{pp}}$ **inherits Lemma 9(a), (b), (c) at every weight $E, h \ge 0$ unconditionally** (contrasting Brito Prop. 4.1's infinite-complement obstruction).
 2. **All-weight triangular dual construction (Lemma 10 analogue without missing low modes):** For each color $a \ge 1$ and mode $n \ge a$, define the degree-$n$ annihilation polynomial (suggested via external review):
    $$F_{n, a}(k) := k(k+1)\cdots(k+a-1)\prod_{s=a}^{n-1}(k - s).$$
-   Notice that $F_{n, a}(k)$ vanishes at every $k \in \{0, -1, \dots, -(a-1)\}$ and at every allowed mode $k \in \{a, a+1, \dots, n-1\}$, while $F_{n, a}(n) = \frac{(n+a-1)!}{(a-1)!} \cdot (n-a)! \ne 0$. Because $\left\{\binom{-k-1}{j-1} = (-1)^{j-1} \frac{(k+1)\cdots(k+j-1)}{(j-1)!}\right\}_{j=a}^{n}$ spans all polynomials of degree $\le n - 1$ divisible by $(k+1)\cdots(k+a-1)$, the quotient $F_{n,a}(k)/k$ expands uniquely as a $\mathbb{Q}$-linear combination $\sum_{j=a}^{n} c_{n,a,j} \binom{-k-1}{j-1}$ using **only allowed modes $j \ge a$**! Setting $y_n^{(a)} := \sum_{j=a}^{n} c_{n,a,j} t_j^{(a)} \in (V_{\text{pp}})_{\le n}$ and $a^\mu := \prod y_{n_i}^{(a_i)}$ yields an exact triangular/diagonal pairing $a^\mu[-h] t^\nu = D_\mu [\mu = \nu]$ ($D_\mu \ne 0$) for **every weight $h \ge 1$**! *(Verified explicitly in exact $\mathbb{Q}$ arithmetic for $1 \le a \le n \le 10$ and full diagonal pairing through $h = 5$ in `exp14`, alongside `exp13`'s `332/332` Lemma 9 checks.)*
+   Notice that $F_{n, a}(k)$ vanishes at every $k \in \{0, -1, \dots, -(a-1)\}$ and at every allowed mode $k \in \{a, a+1, \dots, n-1\}$, while
+   $$F_{n, a}(n) = \frac{(n + a - 1)!}{(n - 1)!} \cdot (n - a)! \ne 0$$
+   *(regression check: at $n = 3, a = 2$, $F_{3,2}(3) = 3 \cdot 4 \cdot (3 - 2) = 12 = \frac{4!}{2!} \cdot 1!$; note that `exp14` evaluated $F_{n,a}/k$ directly by product loops rather than the earlier typographical denominator $(a-1)!$)*. Because $\left\{\binom{-k-1}{j-1} = (-1)^{j-1} \frac{(k+1)\cdots(k+j-1)}{(j-1)!}\right\}_{j=a}^{n}$ spans all polynomials of degree $\le n - 1$ divisible by $(k+1)\cdots(k+a-1)$, the quotient $F_{n,a}(k)/k$ expands uniquely as a $\mathbb{Q}$-linear combination $\sum_{j=a}^{n} c_{n,a,j} \binom{-k-1}{j-1}$ using **only allowed modes $j \ge a$**! Setting $y_n^{(a)} := \sum_{j=a}^{n} c_{n,a,j} t_j^{(a)} \in (V_{\text{pp}})_{\le n}$ and $a^\mu := \prod y_{n_i}^{(a_i)}$ yields an exact triangular/diagonal pairing $a^\mu[-h] t^\nu = D_\mu [\mu = \nu]$ ($D_\mu \ne 0$) for **every weight $h \ge 1$**! *(Verified explicitly in exact $\mathbb{Q}$ arithmetic for $1 \le a \le n \le 10$ and full diagonal pairing through $h = 5$ in `exp14`, alongside `exp13`'s `332/332` Lemma 9 checks; these finite checks accompany the structural argument and are not a machine-checked formalization of all weights.)*
 3. **Why $V_{\text{pp}}$ does not beat $1/\sqrt{2}$:**
    - The colored Heisenberg VOA itself gives weight count $\rho = 2^{2/3 - 1} = 2^{-1/3} \approx 0.7937 > 1/\sqrt{2}$ (and `exp14` checks actual matrix ranks of $A_s$ directly).
    - By **Theorem W2.1**, **no** larger exchange-symmetric operator algebra on $V_{\text{pp}}$ valid on $V_0$ can beat $1/\sqrt{2}$ in the weight-count model.
@@ -107,12 +119,12 @@ Let $V_{\text{pp}} = \mathbb{Q}[t_k^{(a)} : k \ge 1,\; 1 \le a \le k]$ with $\de
 
 Combining Brito (`2610.00692v1`) with Theorems W2.1–W2.2 leaves at least **four** open routes to beat $\rho = 1/\sqrt{2}$ (not claimed exhaustive):
 1. **Actual matrix rank compression ($\operatorname{rank}(A_s) \ll \dim V_{\le W}$):** A graded or vacuum-valid construction whose pieces factor through weight spaces of dimension $D$, yet whose actual matrices have exponentially smaller rank than $D$ (explicitly excluded from Brito's weight-count model and from Theorem W2.1's weight-count conclusion).
-2. **Weight-localized graded operators** ($\alpha > 1/2$) where at least one of exchange symmetry (a), support (b), or nondegenerate pairing (c) fails on every weight space $V_W$ with $W < (1 - \gamma) E$.
+2. **Weight-localized graded operators** ($\alpha > 1/2$, $\gamma < 2^{1/(2\alpha)} - 1$) where at least one of exchange symmetry (a), support (b), or nondegenerate pairing (c) fails on every weight space $V_W$ with $W < E_{\min} - h$ (requiring $\delta + \gamma > (1 + \gamma) 2^{-1/(2\alpha)}$ in general, or $\delta + \gamma \ge 1$ under capacity saturation $r = \lambda / f(E) \to 1$).
 3. **Non-regularly-varying dimension profiles** along a sparse sequence of weights (Brito Remark 3.2).
 4. **Genuinely ungraded swap-tensor decompositions** with polynomial piece count (e.g., grouped tensor powers of exact commuting/algebraic base decompositions, audited in `exp14`). *(Note on our earlier 6-line ungraded $k = 2$ lower bound $\rho \ge 3/4$: related to Hrubeš–Wigderson–Yehudayoff [HWY11] and partial-transpose rank; extending to $k \ge 3$ remains open.)*
 
-**Reproducible Command:**
+**Reproducible Commands (from snapshot directory):**
 ```bash
-python3 \
-  scripts/exp13_workstream2_allweight_and_plane_partitions.py
+python3 scripts/exp13_workstream2_allweight_and_plane_partitions.py
+python3 scripts/exp14_rank_compression_and_tensor_power.py
 ```
