@@ -441,7 +441,7 @@ def run_part1_velu_resultant_box_baseline():
 
     print(f"  [PASS] End-to-end unknown-target scalar recovery via Velu-resultant point oracle (n=1033, A=7, extended-rect guard OK):")
     print(f"         {n_ok}/5 EXACT recoveries (avg {total_queries/n_ok:.1f} box queries, ZERO log table);")
-    print(f"         prep: {prep_ctr.summary()}; schoolbook prototype online work: {dec_ctr.summary()} (true Otilde(A) FLINT backend in exp28!).")
+    print(f"         prep: {prep_ctr.summary()}; schoolbook prototype online work: {dec_ctr.summary()} (true Otilde(A) exact 2-prime NTT backend in exp28!).")
 
 
 # =============================================================================
@@ -509,11 +509,11 @@ def run_part2_f2l_recurrence_and_compression_diagnosis():
         # so the translated rational function F_L(P + [r]G) has a pole of order 2L ONLY at [-r]G!
         # Because the points {-[r]G : r = 0..L-1} are pairwise distinct (ord(G) = n > L), the L
         # translated rational functions have DISJOINT pole supports and are therefore STRICTLY LINEARLY
-        # INDEPENDENT over the constant field F_p (full rank = L over F_p, with > 2L^2 common nonpole
-        # rational points guaranteeing injectivity of evaluation; note: NOT over F_p(E) where dim = 1!).
+        # INDEPENDENT over the constant field F_p (full rank = L over F_p; verified directly on 2L = 16
+        # common nonpole rational evaluation points below; note: NOT over F_p(E) where dim = 1!).
         L_test = 8
         xs_L = [pts[a][0] for a in range(1, L_test + 1)]
-        # Sample 20 non-pole evaluation points P_m (k in [20, 39]) and compute exact F_p matrix rank!
+        # Sample 2*L_test = 16 non-pole evaluation points P_m (k in [20, 35]) and compute exact F_p matrix rank!
         eval_ks = list(range(20, 20 + 2 * L_test))
         mat = []
         for r in range(L_test):

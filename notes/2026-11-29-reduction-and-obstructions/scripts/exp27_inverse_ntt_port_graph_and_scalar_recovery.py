@@ -860,7 +860,7 @@ def run_part2_compiled_merge_scalar_recovery():
     print(f"         learned {len(lin_basis)}/10 independent congruences in {sep_calls} separator calls;")
     print(f"         verified {ntt_merges_verified} merges of ALL recovered witnesses via certified Crandall p=31 (q=4871>2H) global inverse-NTT verifier;")
     print(f"         recovered ALL {recovered}/43 scalars (verified [k]G == T) in {decomp_calls} decomp calls ({dt:.2f}s)!")
-    print(f"  [COST] Complete honest compiled backend charges (frozen toy semantic reference; physical local FA/MID compiler DEFERRED):")
+    print(f"  [COST] Measured structural operation counters (frozen toy semantic reference; does not count every inner ring op; local FA/MID compiler DEFERRED):")
     print(f"         43 group states, 1,849 transitions ({compile_pred_checks:,} compile checks), 961 coord pairs (10 FB pts),")
     print(f"         partner_table_scans={cost_stats['partner_table_scans']:,}, subtree_merges={cost_stats['subtree_merge_steps']:,},")
     print(f"         root_pairs={cost_stats['root_pair_steps']:,}, decomp_merges={cost_stats['decomp_steps']:,}.")

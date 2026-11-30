@@ -352,9 +352,9 @@ def kelley_global_convex_dual(eval_oracle_fn, k: int, N0: int,
     rho_UB_exact_q = best_F_hi_q / norm_lo_q
     assert rho_LB_exact_q <= rho_UB_exact_q, f"Weak duality inverted: {float(rho_LB_exact_q)} > {float(rho_UB_exact_q)}"
 
-    # Outward-rounded readable floats (floor/ceil at 1e-12 precision so readable floats stay valid outward bounds!)
-    rho_LB_out = math.floor(float(rho_LB_exact_q) * 1e12) / 1e12
-    rho_UB_out = math.ceil(float(rho_UB_exact_q) * 1e12) / 1e12
+    # Outward-rounded readable floats (floor/ceil at 1e-9 precision so printed .9f bounds are strictly outward-safe!)
+    rho_LB_out = math.floor(float(rho_LB_exact_q) * 1e9) / 1e9
+    rho_UB_out = math.ceil(float(rho_UB_exact_q) * 1e9) / 1e9
     return {
         "rho_LB": rho_LB_out,
         "rho_UB_iv_hi": rho_UB_out,
@@ -762,7 +762,8 @@ def run_part2_partition_algebra_and_theorem_w26():
     a_full, _, divs_M = bareiss_profile_with_witnesses(pieces_M, tau_opt)
     b_full, _, divs_G = bareiss_profile_with_witnesses(pieces_G, [-t for t in tau_opt])
     rho_full_iv = gibbs_iv_50(a_full, b_full, 5)
-    assert abs(float(rho_full_iv.b) - res_k4["rho_UB_iv_hi"]) < 1e-11
+    assert abs(float(rho_full_iv.b) - float(res_k4["rho_UB_exact_q"])) < 1e-11
+    assert res_k4["rho_UB_iv_hi"] >= float(rho_full_iv.b)
     print(f"  [PASS] Certified 80d-IV + exact rational weak-duality Kelley on P_2(5) k=4 pencil ({res_k4['iters']} cuts, {dt:.2f}s, R={res_k4['R_box']:.0f}):")
     print(f"         EXACT-WD LB = {res_k4['rho_LB']:.9f} <= rho* <= 80d-IV UB = {res_k4['rho_UB_iv_hi']:.9f} (gap = {res_k4['gap']:.2e});")
     print(f"         25x25 FULL Q[z] Bareiss cross-check EXACT match: {float(rho_full_iv.b):.10f} ({divs_M+divs_G:,} exact poly divs)!")

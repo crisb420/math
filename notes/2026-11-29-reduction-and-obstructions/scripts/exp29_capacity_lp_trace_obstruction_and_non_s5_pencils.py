@@ -1,32 +1,34 @@
 #!/usr/bin/env python3
 """
 Experiment 29 (Workstream 2 — Tensor Engine):
-  1. Automated Paired-Support Capacity LP Audit (Theorem W2.7) Across 9 Gamma-Stable Commutant
-     Algebras (S_5, S_4xS_1, S_3xS_2, AGL(1,5), D_5, C_5 at N0=5; S_5xS_1, S_4xS_2, S_3xS_3 at N0=6;
-     plus S_7xS_1 at N0=8 closing > 1/sqrt(2)) + Exact Local GL_{N0} x GL_{N0} Invariance Verification.
-  2. NEW Symmetry-Free Obstructions for General Pencils M_1 + ... + M_k = I_d (Zero Symmetry Assumed!):
-     - Theorem W2.8A (Exact Non-Overshoot Floor): without Smith-valuation overshoot (nu_d <= max tau
-       and tilde_nu_d <= -min tau), rho_dual >= log2(4*(d - 1)) / (4*log2 N0) => at N0=5, >= 0.708997
-       > 1/sqrt(2), proving ANY N0=5 crossing MUST exhibit a strict Smith-valuation overshoot!
+  1. Exploratory Paired-Support Capacity LP Audit (Theorem W2.7) Across 9 Gamma-Stable Commutant
+     Algebras (floating SVD + HiGHS over singleton/pair supports — numerical lower-bound exploration,
+     NOT complete exact-capacity certification; analytic S_N and S_{N-1} x S_1 bounds stand independently!)
+     + Exact Local GL_{N0} x GL_{N0} Invariance Verification (5 exact Q checks + 20 numerical checks).
+  2. Symmetry-Free Obstructions for General Pencils M_1 + ... + M_k = I_d (Zero Symmetry Assumed!):
+     - Theorem W2.8A (Exact Non-Overshoot Floor; zero pieces deleted before taking active min/max weights):
+       without Smith-valuation overshoot, rho_dual >= log2(4*(d - 1)) / (4*log2 N0) => at N0=5, >= 0.708997
+       > 1/sqrt(2) (note: the non-overshoot assumption is now REMOVED completely in exp30 via Shared Hessian + W2.9C!).
      - Theorem W2.8B (Exact Trace-Obstruction Against Simultaneous Full Determinant Valuation):
        proves v_tau(det M) = d*max(tau) => tr(M_j) = 0 for all tau_j < max(tau), contradicting
        v_{-tau}(det Gamma M) = -d*min(tau) (which forces sum_{tau_j=min} tr(M_j) = d); verified on
-       20 non-orthogonal nilpotent 3-piece pencils, tightening ALL 2-level tau in {a,b}^k to the
-       exact 1-sided overshoot floor in 80-digit mp.iv!
-     - Theorem W2.8C (Unconditional All-Matrix k=2 Closure for ALL N0 in {2..11}): exact Jordan-block
-       Smith valuations + W2.5 Part 1 + 80-digit mp.iv log-convexity certification prove NO k=2 pencil
-       M_1 + M_2 = I_d (arbitrary matrices in M_d(C), NO symmetry!) can beat 1/sqrt(2) in the minor-support
-       dual for ANY N0 <= 11 (N0=5: >= 0.778321; N0=8: >= 0.733164; N0=11: >= 0.707991 > 1/sqrt(2))!
+       20 non-orthogonal nilpotent 3-piece pencils. IMPORTANT CORRECTION: W2.8B does NOT force >= 3 weight
+       levels or 1-sided overshoot — verified in exact Q[z] Bareiss on the explicit 2-level both-sided
+       overshoot counterexample M = I_5 kron (J_2(0) + J_2(1) + [1/2]), profiles (0^20, 2^5) & ((-1)^20, 1^5)!
+     - Theorem W2.8C (Unconditional All-Matrix k=2 Closure for ALL N0 in {2..11}; extended to ALL N0 >= 2
+       to infinity in exp30 via Theorem W2.9B!).
   3. Local GL_5 x GL_5 Trap Discovery + Certified 80d-IV Exact-WD Baselines Outside ALL Local Conjugates
      of P_2(5) & Exact Newton-Polytope LP Separation Gate:
-     - Local GL_5 x GL_5 conjugacy trap: proves the natural S_4 x S_1 pencil [F4, K4, R4, Sb, Gb, Rb]
-       (O(4) x {1} commutant) secretly lies inside (A x A) P_2(5) (A^T x A^T) for A in O(5) mapping
+     - Local GL_5 x GL_5 conjugacy trap: proves the natural S_4 x S_1 subset O(4) x {1} pencil
+       [F4, K4, R4, Sb, Gb, Rb] secretly lies inside (A x A) P_2(5) (A^T x A^T) for A in O(5) mapping
        1_5/sqrt(5) -> e_4 (residual < 1e-14), hence is silently recaptured by Theorem W2.6!
-     - Genuine 100% RATIONAL non-P_2(5) baselines in O(3) x O(2) subset S_3 x S_2 (ZERO cyclotomic
-       descent; 3-line algebraic proof via (rk(R2), rk(Gamma(R2)))=(2,2) and (rk(K3), rk(Gamma(K3)))=(1,9)
-       that they escape EVERY local (GL_5 x GL_5)-conjugate of P_2(5)!):
-       (i) 5-piece [F5, K5, R3, R2, Rb] (max_prod = 64 <= 94): certified 0.901566063 <= rho* <= 0.901566951
-           (cross-checked by FULL 25x25 Q[z] Bareiss; beats both cyclotomic C_5 controls over pure Q!);
+     - Genuine 100% RATIONAL non-P_2(5) baselines in End_{O(3) x O(2)} subset End_{S_3 x S_2} (note group
+       inclusion S_3 x S_2 subset O(3) x O(2); ZERO cyclotomic descent; 3-line algebraic proof via the
+       multiplicity-1 block End(span{vec(I_5), vec(J_5)}) -> Gamma(M)F in span{I_5, J_5}^{otimes 2}
+       with sector dims {1,4,4,16}, so R2=(2,2) and K3=(1,9) escape EVERY (GL_5 x GL_5)-conjugate of P_2(5)!):
+       (i) 5-piece [F5, K5, R3, R2, Rb] (max_prod = 64 <= 94): certified [0.901566063, 0.901566951],
+           exact analytic global optimum log(11 + 2*sqrt(13))/(2*log 5) = 0.9015667569...
+           (compare unsplit N0=5 Brauer exact optimum log(10 + 2*sqrt(14))/(2*log 5) = 0.8888963540...);
        (ii) 11-piece noncommuting nilpotent [F3, K3, R3, F2, K2, R2, S32, S23, G32, G23, Rb]
            (S32^2 = S23^2 = G32^2 = G23^2 = 0, max_prod = 64 <= 94): certified [0.932321, 0.932338];
      - Independent reproduction & 80d-IV exact rational weak-duality certification of the cyclotomic
@@ -35,9 +37,9 @@ Experiment 29 (Workstream 2 — Tensor Engine):
      - Exact determinant Newton-polytope LP separation check verified on N0=2 Brauer (sum min = 4 = d)
        and its N0=5 embedded corner (sum min = 25 = d), proving sum min < d is sufficient-only.
 
-Epistemic tag: conventional proofs (Theorems W2.7, W2.8A, W2.8B, W2.8C) + exact rational / 80-digit
-mp.iv weak-duality certificates (all minor-support obstructions remain scoped strictly to the
-minor-support certificate; rho < 1/sqrt(2) at N0 >= 5 remains OPEN).
+Epistemic tag: conventional proofs (analytic W2.7, W2.8A, W2.8B, W2.8C) + exploratory numerical W2.7 table
++ exact rational / 80-digit mp.iv weak-duality certificates (all minor-support obstructions remain scoped
+strictly to the minor-support certificate; see exp30 for unconditional ALL-k closure of N0 <= 7!).
 """
 
 import math
@@ -229,11 +231,12 @@ def run_part1_capacity_audit_and_local_invariance():
         ("S_4 x S_2", generate_perm_group([(1, 0, 2, 3, 4, 5), (1, 2, 3, 0, 4, 5), (0, 1, 2, 3, 5, 4)], 6), 6),
         ("S_3 x S_3", generate_perm_group([(1, 0, 2, 3, 4, 5), (1, 2, 0, 3, 4, 5), (0, 1, 2, 4, 3, 5), (0, 1, 2, 4, 5, 3)], 6), 6),
     ]
-    print(f"  {'Commutant':<12} {'N0':>2} {'dimA':>4} {'CapLP/Sum':>10} {'Proved rho_LB':>14} {'Ceiling':>9}  Status")
+    print(f"  [EXPLORATORY — floating SVD + HiGHS over singleton/pair supports ONLY; NOT a certified complete capacity optimum]")
+    print(f"  {'Commutant':<12} {'N0':>2} {'dimA':>4} {'CapLP/Sum':>10} {'Num. rho_LB':>14} {'Ceiling':>9}  Status")
     print("  " + "-" * 74)
     for name, G, N in groups:
         r = paired_support_capacity_audit(name, G, N)
-        status = "CLOSED (>1/sqrt2)" if r["rho_lp"] > 1.0 / math.sqrt(2.0) else "survives capacity"
+        status = "num >1/sqrt2" if r["rho_lp"] > 1.0 / math.sqrt(2.0) else "survives (num)"
         print(f"  {r['name']:<12} {N:2d} {r['dimA']:4d} {r['cap_lp']:5.1f}/{r['cap_sum']:<4d} {r['rho_lp']:14.6f} {r['rho_ceil']:9.6f}  {status}")
         if name == "S_5":
             assert abs(r["cap_lp"] - 10.0) < 1e-6
@@ -249,7 +252,20 @@ def run_part1_capacity_audit_and_local_invariance():
 
     # Verify exact local GL_{N0} x GL_{N0} similarity invariance:
     # Gamma((A kron B) M (A^-1 kron B^-1)) == (A kron B^-T) Gamma(M) (A^-1 kron B^T)
+    # (a) 5 exact rational checks over Q (N0=3) + (b) 20 numerical checks (N0=5, allclose atol=1e-10)
     rng = np.random.default_rng(2026)
+    for _ in range(5):
+        A_q = sp.eye(3); B_q = sp.eye(3)
+        for _s in range(4):
+            ra, rb = int(rng.integers(0, 3)), int(rng.integers(0, 3))
+            if ra != rb:
+                A_q[ra, :] += int(rng.choice([-1, 1])) * A_q[rb, :]
+                B_q[ra, :] += int(rng.choice([-1, 1])) * B_q[rb, :]
+        M_q = sp.Matrix(9, 9, lambda r_i, c_i: int(rng.integers(-3, 4)))
+        C_q = sp.kronecker_product(A_q, B_q)
+        lhs_q = e25.gamma_sp(C_q * M_q * C_q.inv(), 3)
+        rhs_q = sp.kronecker_product(A_q, B_q.inv().T) * e25.gamma_sp(M_q, 3) * sp.kronecker_product(A_q.inv(), B_q.T)
+        assert lhs_q == rhs_q
     def gamma_np(M, N0):
         return M.reshape(N0, N0, N0, N0).transpose(0, 3, 2, 1).reshape(N0 * N0, N0 * N0)
     for _ in range(20):
@@ -261,7 +277,7 @@ def run_part1_capacity_audit_and_local_invariance():
         lhs = gamma_np(C @ M @ np.linalg.inv(C), N0)
         rhs = np.kron(A, np.linalg.inv(B).T) @ gamma_np(M, N0) @ np.kron(np.linalg.inv(A), B.T)
         assert np.allclose(lhs, rhs, atol=1e-10)
-    print("  [PASS] Local GL_5 x GL_5 similarity invariance verified on 20/20 random pairs (basis disguises preserve ALL Smith spectra!).")
+    print("  [PASS] Local GL x GL similarity identity verified: 5/5 EXACT Q (N0=3) + 20/20 numerical allclose checks (N0=5).")
 
 
 # =============================================================================
@@ -401,7 +417,7 @@ def run_part2_new_symmetry_free_theorems():
         rho_1s = ((vL + dL * (tU - tL)) / ln2) / norm_iv
         if N0 == 5:
             assert float(rho_no_ov.a) > float(sqrt2_inv_iv.b)  # 0.708997 > 0.707107!
-        print(f"  N0={N0} (d={d:2d}): W2.8A non-overshoot >= {float(rho_no_ov.a):.6f} | W2.8B 2-level 1-sided >= {float(rho_1s.a):.6f}")
+        print(f"  N0={N0} (d={d:2d}): W2.8A non-overshoot >= {float(rho_no_ov.a):.6f} | 1-sided overshoot ref >= {float(rho_1s.a):.6f}")
 
     # Verify Theorem W2.8B's 4-line trace proof in EXACT RATIONAL arithmetic on 20 non-orthogonal nilpotent 3-piece pencils:
     # A(1)^-1 B(z) nilpotent for all z => tr(N^r U_j) == 0 for all r >= 0 => tr(M_j) == 0 for all tau_j < max(tau)!
@@ -426,6 +442,29 @@ def run_part2_new_symmetry_free_theorems():
         assert M1 + M2 + M_max == sp.eye(d_t)
         assert M1.trace() == 0 and M2.trace() == 0 and M_max.trace() == d_t
     print("  [PASS] Theorem W2.8B trace-obstruction identity verified in EXACT Q on 20/20 non-orthogonal nilpotent 3-piece pencils!")
+
+    # Verify exact 2-level BOTH-SIDED overshoot counterexample showing W2.8B does NOT force 3 levels or 1-sided overshoot:
+    #   J = J_2(0) (+) J_2(1) (+) [1/2], M = I_5 kron J, pieces [M, I_25 - M], weights (0, 1).
+    #   Since M = I_5 kron J, Gamma(M) = I_5 kron J^T! Both M and I - M have J_2(0) blocks, so BOTH sides overshoot!
+    J_ce = sp.Matrix([
+        [0, 1, 0, 0, 0],
+        [0, 0, 0, 0, 0],
+        [0, 0, 1, 1, 0],
+        [0, 0, 0, 1, 0],
+        [0, 0, 0, 0, sp.Rational(1, 2)],
+    ])
+    M_ce = sp.kronecker_product(sp.eye(5), J_ce)
+    GM_ce = e25.gamma_sp(M_ce, 5)
+    assert GM_ce == sp.kronecker_product(sp.eye(5), J_ce.T)
+    # Compute exact 5x5 block Bareiss profiles (5 identical copies of J_ce and J_ce^T!)
+    a_blk_ce, _, _ = e25.bareiss_profile_with_witnesses([J_ce, sp.eye(5) - J_ce], [F(0), F(1)])
+    b_blk_ce, _, _ = e25.bareiss_profile_with_witnesses([J_ce.T, sp.eye(5) - J_ce.T], [F(0), F(-1)])
+    a_full_ce = sorted(a_blk_ce * 5)
+    b_full_ce = sorted(b_blk_ce * 5)
+    assert a_full_ce == [F(0)] * 20 + [F(2)] * 5 and sum(a_full_ce, F(0)) == F(10)
+    assert b_full_ce == [F(-1)] * 20 + [F(1)] * 5 and sum(b_full_ce, F(0)) == F(-15)
+    print("  [PASS] W2.8B scope correction verified in exact Q[z]: 2-level M = I_5 kron (J_2(0)+J_2(1)+[1/2])")
+    print("         overshoots on BOTH sides: nu=(0^20, 2^5) [det=10<25], tilde_nu=((-1)^20, 1^5) [det=-15>-25]!")
 
     # 2. Cross-check closed-form k=2 Jordan-block Smith valuation formula against exact Bareiss on 15 random pencils!
     for trial in range(15):
@@ -617,15 +656,16 @@ def run_part3_certified_non_p2_baselines_and_newton_gate():
         coef_tr, *_ = np.linalg.lstsq(B_p2_conj, v_tr, rcond=None)
         max_trap_resid = max(max_trap_resid, float(np.linalg.norm(B_p2_conj @ coef_tr - v_tr)))
     assert max_trap_resid < 1e-13
-    print(f"  [PASS] Local GL_5 x GL_5 Trap Discovery: O(4) x {{1}} subset S_4 x S_1 pencil [F4,K4,R4,Sb,Gb,Rb]")
-    print(f"         lies INSIDE (A x A) P_2(5) (A^T x A^T) (max resid = {max_trap_resid:.2e} < 1e-13) -> closed by W2.6!")
+    print(f"  [PASS] Local GL_5 x GL_5 Trap Discovery: End_{{O(4) x {{1}}}} subset End_{{S_4 x S_1}} pencil [F4,K4,R4,Sb,Gb,Rb]")
+    print(f"         (group inclusion S_4 x S_1 subset O(4) x {{1}}) lies INSIDE (A x A) P_2(5) (A^T x A^T) (resid={max_trap_resid:.2e}) -> W2.6!")
 
-    # 2B. GENUINE 100% RATIONAL Non-P_2(5) Baselines in O(3) x O(2) subset S_3 x S_2 (ZERO cyclotomic descent!):
+    # 2B. GENUINE 100% RATIONAL Non-P_2(5) Baselines in End_{O(3) x O(2)} subset End_{S_3 x S_2} (S_3 x S_2 subset O(3) x O(2)):
     #     3-line algebraic proof escaping EVERY local (GL_5 x GL_5)-conjugate of P_2(5):
     #       In P_2(5) = M_2(1) + M_3(4) + C(5) + C(6), every matrix M with rank(M) <= 2 MUST vanish on all
-    #       blocks of multiplicity >= 4, so M lies in M_2(1) = span{I_5, J_5}^{otimes 2}. Applying Gamma gives
-    #       a linear combination of {I_5 x I_5, I_5 x J_5, J_5 x I_5, J_5 x J_5}, simultaneously diagonal on
-    #       eigenspaces of dims {1, 4, 4, 16}. Thus rank(Gamma(M)) MUST be a subset-sum of {1, 4, 4, 16},
+    #       blocks of multiplicity >= 4, so M lies in the multiplicity-1 block End(span{vec(I_5), vec(J_5)}).
+    #       Applying Gamma and right-multiplying by F sends M to Gamma(M)F in span{I_5, J_5}^{otimes 2}, which
+    #       is simultaneously diagonal on eigenspaces of dims {1, 4, 4, 16}. Since F is invertible,
+    #       rank(Gamma(M)) = rank(Gamma(M)F) MUST be a subset-sum of {1, 4, 4, 16},
     #       i.e. in {0, 1, 4, 5, 8, 9, 16, 17, 20, 21, 24, 25} (NEVER 2!), and for rank(M) = 1 its matricized
     #       factors X, Y in span{I_5, J_5} have ranks in {1, 4, 5}, so rank(Gamma(M)) in {1, 4, 5, 16, 20, 25}
     #       (NEVER 9!). Local (GL_5 x GL_5)-equivalence preserves (rank(M), rank(Gamma(M))) identically!
@@ -770,9 +810,16 @@ def run_part3_certified_non_p2_baselines_and_newton_gate():
     ap_w5, _ = o3o2_wedd_oracle(blks_5, t_opt_5)
     bp_w5, _ = o3o2_wedd_oracle(gblks_5, [-x for x in t_opt_5])
     assert ap_full5 == ap_w5 and bp_full5 == bp_w5
-    print(f"  [PASS] 100% RATIONAL Non-P_2(5) O(3)xO(2) 5-piece pencil [F5,K5,R3,R2,Rb] (max_prod=64<=94; R2=(2,2)")
+    # Verify exact closed-form global optima:
+    #   5-piece O(3)xO(2): rho* = log(11 + 2*sqrt(13)) / (2*log 5) = 0.9015667569218874...
+    #   Unsplit N0=5 Brauer: rho*_Brauer = log(10 + 2*sqrt(14)) / (2*log 5) = 0.8888963539687341...
+    rho_o32_exact_iv = mp.iv.log(11 + 2 * mp.iv.sqrt(13)) / (2 * mp.iv.log(5))
+    rho_brauer5_exact_iv = mp.iv.log(10 + 2 * mp.iv.sqrt(14)) / (2 * mp.iv.log(5))
+    assert float(res_o5["rho_LB_exact_q"]) <= float(rho_o32_exact_iv.a) and float(rho_o32_exact_iv.b) <= float(res_o5["rho_UB_exact_q"])
+    print(f"  [PASS] 100% RATIONAL Non-P_2(5) End_{{O(3)xO(2)}} 5-piece pencil [F5,K5,R3,R2,Rb] (max_prod=64<=94; R2=(2,2)")
     print(f"         escapes EVERY (GL_5xGL_5)-conjugate of P_2(5)): {res_o5['iters']} cuts, {dt_o5:.2f}s (25x25 Bareiss {divs_f5a}+{divs_f5b} divs):")
-    print(f"         EXACT-WD LB = {res_o5['rho_LB']:.9f} <= rho* <= 80d-IV UB = {res_o5['rho_UB_iv_hi']:.9f} (BEATS C_5 over pure Q!)")
+    print(f"         EXACT-WD LB = {res_o5['rho_LB']:.9f} <= exact rho* = {float(rho_o32_exact_iv.mid):.12f} <= UB = {res_o5['rho_UB_iv_hi']:.9f}")
+    print(f"         (exact formula log(11+2sqrt(13))/(2log 5); compare unsplit N0=5 Brauer log(10+2sqrt(14))/(2log 5) = {float(rho_brauer5_exact_iv.mid):.12f})")
 
     # (ii) 11-piece noncommuting nilpotent rational O(3) x O(2) pencil [F3,K3,R3,F2,K2,R2,S32,S23,G32,G23,Rb_32]
     pcs_o32_11 = [F3, K3, R3, F2, K2, R2, S32, S23, G32, G23, Rb_32]
