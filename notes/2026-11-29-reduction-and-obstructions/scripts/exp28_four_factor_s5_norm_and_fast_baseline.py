@@ -14,8 +14,8 @@ Experiment 28 (Workstream 3 — Direct Find-k):
        * 2,089/2,089 exact rectangle membership checks on E/F_2143 (r=s=2, A=10, L=22, |C|=484);
        * Deterministic O(log n)-query point-only scalar recovery (ZERO Fourier layer, ZERO scalar
          table!) executed with BOTH:
-           (a) Expanded 16-factor Theta(r^4) norm oracle on ALL 2,089/2,089 targets (~48.92 avg
-               norm calls, max 75; 48.2 avg on the 5 published targets vs ~5,038 Fourier calls!);
+           (a) Expanded 16-factor Theta(r^4) norm oracle on ALL 2,089/2,089 targets (37.19 avg
+               norm calls, max 64; 41.4 avg on the 5 published targets vs ~5,038 Fourier calls!);
            (b) TRUE Otilde(A) = Otilde(r^2) exact 2-prime NTT balanced pair-sum resultant zero-test
                plugged directly into the SAME deterministic 4-translate decoder (exact prep,
                O(A log A) tree storage, NTT, and EC cost accounting!);
@@ -305,10 +305,12 @@ def poly_mod_fast(a: np.ndarray, b: np.ndarray, p: int, ctr: Optional[NTTCounter
     db = len(b) - 1
     if ctr is not None:
         ctr.mod_calls += 1
+    if db == 0:
+        if int(b[0]) % p == 0:
+            raise ZeroDivisionError("Polynomial division by zero polynomial in poly_mod_fast")
+        return np.zeros(1, dtype=np.int64)
     if da < db:
         return a.copy()
-    if db == 0:
-        return np.zeros(1, dtype=np.int64)
     if da - db <= 24 or db <= 24:
         rem = a.copy()
         inv_lc = pow(int(b[-1]), -1, p)

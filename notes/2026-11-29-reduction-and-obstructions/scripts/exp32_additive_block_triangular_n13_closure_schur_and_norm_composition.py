@@ -43,17 +43,19 @@ Experiment 32 (Dual-Front Breakthroughs — Workstream 2 & Workstream 3):
     - Audits pure-corner-valid (r_i s_i <= 7) noncommuting vs commuting families on BOTH single-composition
       max_alpha (r_a s_a)^(1/12) AND the true submultiplicative weighted grouped upper bound
       rho_{actual, 3} = inf_tau log2((sum r_a 2^{-a.tau})(sum s_a 2^{+a.tau})) / 12.
-    - Discovers the explicit self-dual noncommuting 3-piece pencil [M_a, M_b, M_c] (ranks [(2,2),(2,2),(2,2)])
-      strictly beating Brauer [F, K, R] at t = 3 on BOTH metrics (max_prod 576 < 625, rho_sum 1.18821 < 1.20073)
-      via strict Schur-block cancellation — while proving analytically its asymptotic t -> inf rate is 1.000
+    - Discovers TWO explicit pure-corner-valid noncommuting 3-piece pencils beating Brauer [F, K, R] at t = 3:
+      (i) Indep-GL2 Brauer [F_nc, K_nc, R_nc] (nilpotent R_nc^3 = Gamma(R_nc)^3 = 0, strictly beating N_0 = 2
+          Brauer in BOTH minor-support dual 0.926143 < 0.968376 and t = 3 max_prod 441 < 625, rho_sum 1.18345 < 1.20073);
+      (ii) Self-dual [M_a, M_b, M_c] (ranks (2,2) x 3, max_prod 576 < 625, rho_sum 1.18821 < 1.20073),
+      while proving analytically [M_a, M_b, M_c]'s asymptotic t -> inf rate is 1.000
       (and illustrating with Diagonal [E00..E33], max_prod=36 -> 0.4308 at t=3 vs asymptotic 1.000, why only
       the submultiplicative weighted sum certifies an asymptotic improvement from finite t!).
 
   PART 3 (Workstream 3 — North Star: Compact Pair-Sum Norm Composition Under Remainders + Obstructions):
     3A. Compact Pair-Sum Norm Composition Under Euclidean Remainders & Bezout Rank (E/F_2143, r=s=2..5):
         - Compares structured EC progressions (generic H=46G & j=0 CM H_cm) vs random root sets across
-          U, V_T, remainders R_2 = V_T mod U, R_3, R_4, R_5, and Bezout matrices: proves immediate blowup
-          to maximal degree, 100% dense support, and 100% full Hankel rank on R_2 = V_T mod U (e.g. 25/25 at r=s=5).
+          U, V_T, remainders R_2 = V_T mod U, R_3, R_4, and Bezout matrices (at r=2, 3 misses): proves immediate blowup
+          to maximal degree, ~100% dense support, and 100% full leading square Hankel & Bezout rank on R_2 = V_T mod U.
     3B. Independent Verification of Two Workstream 3 Obstructions:
         - Prime-order proper-zero-set isogeny-pullback obstruction (verified on smooth E/F_101: y^2=x^3-x
           with explicit Velu degree-2 separable isogeny phi and prime order-13 subgroup <G>).
@@ -233,12 +235,14 @@ def iv_from_q(x: Q):
 
 
 def q_from_mpf(x) -> Q:
-    """Exact zero-rounding conversion from an mpmath mpf or point ivmpf to Fraction."""
+    """Exact zero-rounding conversion from a finite mpmath mpf or point ivmpf to Fraction."""
     if hasattr(x, "_mpi_"):
         a_t, b_t = x._mpi_
         assert a_t == b_t
+        assert mp.isfinite(x.a) and mp.isfinite(x.b), f"Non-finite interval endpoint: {x}"
         tup = a_t
     else:
+        assert mp.isfinite(x), f"Non-finite mpf value: {x}"
         tup = x._mpf_
     sign, man, exp, _ = tup
     if man == 0:
@@ -443,6 +447,7 @@ def verify_cert_zero_scipy(cert: Dict[str, object], H_fn) -> Tuple[Q, bool]:
     """
     N0 = cert["N0"]
     jet_r = cert["jet_r"]
+    assert jet_r == 2, f"Unconditional Shared Determinant-Hessian verifier accepts jet_r == 2 only (got {jet_r})"
     R_box = cert["R_box"]
     chain = cert["chain"]
     assert pareto_frontier_from_H(N0, H_fn) == chain, "Frontier mismatch!"
@@ -828,7 +833,8 @@ def run_part3_workstream3_norm_composition_and_obstructions():
     )
     H_cm = e18.ec_mul_affine(lam_cm, G, A_c, p)
     # Deterministically pick a target k_T guaranteed to miss BOTH r=2 and r=3 boxes for BOTH H and H_cm!
-    # (At r=4,5, (2D)^2 = 4096, 10000 > n=2089 so the pair-sum box covers E(F_2143) by pigeonhole; Bezout is checked at r=2,3.)
+    # (At r=4, actual bulk sizes are 1,876 [lam=46] and 1,872 [lam_cm=826] < n=2089; at r=5, all 2,089 are covered;
+    #  Bezout nullity == deg gcd(V_T, U) is checked on misses at r=2, 3, and leading square Hankel rank on R_2, R_3, R_4.)
     forb_23 = set()
     for r_b in (2, 3):
         Ib = [(2 * r_b + 1) * q + r_b + 1 for q in range(r_b)]

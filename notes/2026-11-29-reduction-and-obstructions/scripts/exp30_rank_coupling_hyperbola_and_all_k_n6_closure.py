@@ -1020,8 +1020,9 @@ def run_part4_miller_cocycle_and_genus2_collapse():
     negG = (G[0], (-G[1]) % p)
 
     # 1. Exact O(log L) 1-step Miller-Cocycle Identity + exact O(log L) closed-form normalizer c_L:
-    #    F_L(P + G) / F_L(P) = c_L * (x(P) - x([L+1]G)) / (f_{2L+1, -G}(P) * ell_{[L]G, -[2L+1]G}(P))
-    #    where c_L == -psi_{L+1}(G) / psi_L(G) mod p (computable in O(log L) via EDS without whole-group calibration!).
+    #    F_L(P + G) / F_L(P) = c_L / (f_{2L+1, -G}(P) * g_{[L]G, -[2L+1]G}(P))
+    #    where g_{U, V} = ell_{U, V} / v_{U + V} (with g_{U, O} = 1) and c_L == -psi_{L+1}(G) / psi_L(G) mod p
+    #    (holds identically for all 1 <= L <= n - 2, INCLUDING the boundary -[2L+1]G == O!).
     for L in [1, 2, 5, 13, 30, 100]:
         def FL(P_pt):
             prod = 1
@@ -1036,7 +1037,6 @@ def run_part4_miller_cocycle_and_genus2_collapse():
 
         P_L = pts[L]
         P_neg2Lp1 = pts[(-(2 * L + 1)) % n]
-        P_Lp1 = pts[(L + 1) % n]
         ratios = set()
         checked = 0
         for k in range(1, n):
@@ -1049,8 +1049,7 @@ def run_part4_miller_cocycle_and_genus2_collapse():
             if num_lhs == 0 or den_lhs == 0:
                 continue
             fm = miller_f(2 * L + 1, negG, P, A, p)
-            lv, _, _ = ec_line_eval(P_L, P_neg2Lp1, P, A, p)
-            vv = (P[0] - P_Lp1[0]) % p
+            lv, vv, _ = ec_line_eval(P_L, P_neg2Lp1, P, A, p)
             if fm == 0 or lv == 0 or vv == 0:
                 continue
             val = (num_lhs * pow(den_lhs, p - 2, p) % p) * fm % p * lv % p * pow(vv, p - 2, p) % p
@@ -1059,12 +1058,50 @@ def run_part4_miller_cocycle_and_genus2_collapse():
         assert len(ratios) == 1 and next(iter(ratios)) == c_L_eds
         print(f"  [PASS] 1-step O(log L) Miller-Cocycle (E/F_2143, L={L:3d}): {checked:4d}/{checked:4d} pts -> c_L={c_L_eds} == -psi_{{L+1}}(G)/psi_L(G)!")
 
+    # Boundary check where -[2L+1]G == O: E/F_101: y^2 = x^3 - x, G13 = [4](2,39) (ord 13), L = 6 (2L+1 = 13)!
+    # Test across all 88 affine non-2-torsion points outside <G13>: normalized g_{[6]G13, O} = 1 gives exact c_6 = 68!
+    p_b, A_b, B_b, n_b = 101, -1, 0, 13
+    G_b = (2, 39)
+    for _ in range(2):
+        G_b = ec_add(G_b, G_b, A_b, p_b)  # [4](2,39) of exact order 13
+    pts_b: List[Point] = [None]
+    cur_b: Point = None
+    for _ in range(1, n_b):
+        cur_b = ec_add(cur_b, G_b, A_b, p_b)
+        pts_b.append(cur_b)
+    assert ec_add(cur_b, G_b, A_b, p_b) is None
+    sub_b = set(pts_b[1:])
+    negG_b = (G_b[0], (-G_b[1]) % p_b)
+    L_b = 6
+    c_b_eds = (-e24.eds_psi_eval(L_b + 1, G_b, A_b, B_b, p_b) * pow(e24.eds_psi_eval(L_b, G_b, A_b, B_b, p_b), -1, p_b)) % p_b
+    assert c_b_eds == 68
+    b_ok = 0
+    for xb in range(p_b):
+        rhs = (xb * xb * xb + A_b * xb + B_b) % p_b
+        for yb in range(1, p_b):
+            if (yb * yb) % p_b != rhs or (xb, yb) in sub_b:
+                continue
+            Pb = (xb, yb)
+            Pbp = ec_add(Pb, G_b, A_b, p_b)
+            fl_n = 1; fl_d = 1
+            for m_b in range(1, L_b + 1):
+                fl_n = fl_n * (Pbp[0] - pts_b[m_b][0]) % p_b
+                fl_d = fl_d * (Pb[0] - pts_b[m_b][0]) % p_b
+            fm_b = miller_f(2 * L_b + 1, negG_b, Pb, A_b, p_b)
+            lv_b, vv_b, _ = ec_line_eval(pts_b[L_b], pts_b[(-(2 * L_b + 1)) % n_b], Pb, A_b, p_b)
+            assert lv_b == 1 and vv_b == 1  # -[2L+1]G == O => g == 1!
+            assert (fl_n * fm_b * lv_b) % p_b == (c_b_eds * fl_d * vv_b) % p_b
+            b_ok += 1
+    assert b_ok == 88
+    print(f"  [PASS] Boundary Miller-Cocycle (-[2L+1]G == O, E/F_101, ord=13, L=6): {b_ok}/{b_ok} off-subgroup pts -> c_6={c_b_eds}!")
+
     # 2. Exact Genus-2 Square-Factor Collapse for FIXED-BASE Miller functions f_{m, G}(P) (all m = 2q+r)
     #    AND exact group-permutation collapse for EVEN SWAPPED-BASE Miller functions f_{2q, P}(G).
     #    Note: raw accumulated miller_f can produce removable 0/0 artifacts (e.g. P=[4]G at m=1044 gives raw 0,
-    #    while true reduced chord value is g_{[522]P,[522]P}(G) = 1893, chi = +1); we therefore evaluate the
-    #    reduced chord function directly with explicit exceptional convention (= 0 on true zeros/poles), and
-    #    explicitly separate the ODD swapped-base family chi(f_{2q+1, P}(G)), whose pullback degree grows with q.
+    #    while true reduced chord value is g_{[522]P,[522]P}(G) = 1893, chi = +1); the reduced chord helper below
+    #    sets 0 whenever raw tangent numerator or vertical denominator vanishes (including removable simultaneous
+    #    vanishing such as k=1044, q=1 where true reduced value is 1172; full local-expansion tame-symbol
+    #    reduction for ALL odd/even swapped indices is verified in exp33!).
     for m_val in [1044, 1045, 2088]:
         q_val, r_val = divmod(m_val, 2)
         Pq = pts[q_val]

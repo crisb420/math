@@ -290,11 +290,13 @@ def run_part1_workstream3_s5_structure_probes():
     # Universal upper bound: Res_w(S_3(x3,x4,w), Res_z(S_3(x1,x2,z), S_3(z,w,t))) is homogeneous of degree 4
     # in the 3 coefficients (a0, a1, a2) of S_3(x1,x2,z) and in (b0, b1, b2) of S_3(x3,x4,w), giving at most
     # C(4+2, 2) = 15 quartic monomials (rank(K_5(T)) <= 15). When det(M_3(t)) = 2*f_4(t) = 0 (exact 4-torsion
-    # target), rank(M_3(t)) = 2, so the quadratic form depends on 2 linear forms and rank(K_5(T)) <= C(4+1, 1) = 6!
+    # target), rank(M_3(t)) = 2, so the product over the two z-roots is a binary quadratic (3 coefficients) and
+    # evaluating at both w-roots is quadratic in those 3 coefficients => rank(K_5(T)) <= C(3+2-1, 2) = 6!
+    # (Full rank classification: 6 at order 4, 13 at order 8, 15 elsewhere, plus non-CM j != 0, 1728 curves in exp33!)
     assert rk_s5_ceiling <= 15, f"Expected S_5 universal rank <= 15, got {rk_s5_ceiling}"
     print(f"  [PROVED — UNIVERSAL UPPER BOUND rank(K_5(T)) <= 15; EXACT ORDER-4 DROP TO RANK 6]:")
     print(f"    Generic target x(T)={xT}: K_5(T) saturates at rank {rk_s5_ceiling} <= 15 (matching homogeneous deg-4")
-    print(f"    monomial count C(4+2,2)=15; structured generic & j=0 CM progressions match random-root rank {rk_s5_ceiling}/{rk_s5_ceiling}).")
+    print(f"    monomial count C(4+2,2)=15; both H=46G & CM H_cm=826G on j=0 E/F_{p} match random-root rank {rk_s5_ceiling}/{rk_s5_ceiling}).")
 
     # Verify exact smooth order-4 progression rank drop on E/F_101: y^2 = x^3 - x, G=(2,39) (ord 52), T=(10,9) (ord 4):
     p4, A4, B4 = 101, -1, 0
