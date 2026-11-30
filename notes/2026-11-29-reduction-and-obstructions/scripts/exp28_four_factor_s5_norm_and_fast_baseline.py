@@ -421,7 +421,18 @@ def fast_pairsum_zerotest(t: int, U_poly: np.ndarray, V_xs: List[int],
     tests whether prod_{b in Z_+} Res_u(U(u), S_3(u, x(bH), t)) == 0 mod p via exact 2-prime NTT
     product/remainder trees (zero scalar knowledge; exact O(A log A) workspace).
     """
-    quads = [np.array(e26.s3_poly_in_u(vb, t, A_c, B_c, p), dtype=np.int64) for vb in V_xs]
+    quads = []
+    for vb in V_xs:
+        qb = np.array(e26.s3_poly_in_u(vb, t, A_c, B_c, p), dtype=np.int64)
+        if len(qb) == 1:
+            if int(qb[0]) % p == 0:
+                raise ValueError("Identically zero S3 leaf: nonsingular-curve contract violated")
+            # A nonzero constant leaf (e.g. smooth 2-torsion target t == vb) has no u-root,
+            # whereas every remainder modulo a constant is identically zero.
+            continue
+        quads.append(qb)
+    if not quads:
+        return False, 0
     tree = fast_prod_tree(quads, p, ctr)
     q_words = sum(len(node) for lvl in tree for node in lvl)
     if ctr is not None:
@@ -494,6 +505,39 @@ def run_part1_fast_quasilinear_baseline():
     print(f"  [PASS] Exact 2-prime NTT (Q1={NTT_Q1}, Q2={NTT_Q2}, g=3): primality/order verified,")
     print(f"         p=4294967291 overflow cleanly blocked by upfront CRT guard (exact ref=[1,2,3,2,1]),")
     print(f"         16/16 exact convolutions (up to len 16,384 @ p=1,048,573) & deg-256 Newton mod PASSED!")
+
+    # 1b. Constant-leaf & degree-drop regression tests for fast_pairsum_zerotest!
+    #     Smooth 2-torsion edge case: E/F_101: y^2 = x^3 - x, U(z) = z, V_xs = [100], t = 100
+    #     has S_3(z, 100, 100) == 4 (nonzero constant leaf => no root => must return False!).
+    hit_2t, _ = fast_pairsum_zerotest(100, np.array([0, 1], dtype=np.int64), [100], -1, 0, 101)
+    assert hit_2t is False, "Nonzero constant S_3 leaf on smooth 2-torsion target must return False!"
+    #     Singular-curve identically zero leaf must raise ValueError!
+    caught_zero_leaf = False
+    try:
+        fast_pairsum_zerotest(0, np.array([1, 1], dtype=np.int64), [0], 0, 0, 101)
+    except ValueError:
+        caught_zero_leaf = True
+    assert caught_zero_leaf, "Identically zero S_3 leaf must raise ValueError!"
+    #     Exhaustive boundary sweep across 3 smooth curves (all t in F_p, including degree drops t in V_xs):
+    reg_checks = 0
+    reg_drops = 0
+    for p_r, Ar, Br in [(7, 0, 3), (11, 1, 1), (101, -1, 0)]:
+        xs_r = [x for x in range(p_r) if any((y * y - x * x * x - Ar * x - Br) % p_r == 0 for y in range(p_r))]
+        Uxs_r = xs_r[:min(4, len(xs_r))]
+        Vxs_r = xs_r[-min(5, len(xs_r)):]
+        Up_r = fast_prod_tree([np.array([(-x) % p_r, 1], dtype=np.int64) for x in Uxs_r], p_r)[-1][0]
+        for t_r in range(p_r):
+            want_r = any(
+                (((u - v) ** 2 * t_r * t_r - 2 * ((u + v) * (u * v + Ar) + 2 * Br) * t_r
+                  + (u * v - Ar) ** 2 - 4 * Br * (u + v)) % p_r == 0)
+                for u in Uxs_r for v in Vxs_r
+            )
+            got_r, _ = fast_pairsum_zerotest(t_r, Up_r, Vxs_r, Ar, Br, p_r)
+            assert got_r == want_r, f"fast_pairsum_zerotest mismatch at p={p_r}, t={t_r}: got {got_r}, want {want_r}"
+            reg_checks += 1
+            reg_drops += int(t_r in Vxs_r)
+    print(f"  [PASS] Constant-leaf & degree-drop regression: smooth 2-torsion (E/F_101: y^2=x^3-x, t=100) -> False,")
+    print(f"         singular zero-leaf cleanly rejected, {reg_checks}/{reg_checks} exhaustive boundary checks ({reg_drops} degree drops) PASSED!")
 
     # 2. Exact value cross-check on E/F_131 (n=127, A=3): 126/126 exact resultant values + P=(108,80)->104!
     p, A_c, B_c, n, G, rad = 131, 2, 11, 127, (0, 50), 3

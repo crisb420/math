@@ -2,12 +2,15 @@
 """
 Experiment 30 (Workstream 2 Landmark Closure + Workstream 3 Miller-Cocycle Collapse):
   1. Theorem W2.9A (Unified 2-Parameter Adversarial Induction & Rank-Coupling Hyperbola Theorem):
-     - Proves in 7 elementary linear-algebra lines that for EVERY N_0 >= 1 and EVERY M in M_{N_0^2}(C)
-       with r = rank(M) and s = rank(Gamma(I - M)),
-           s >= g_exact(N_0, N_0, r) >= max_{m >= 0} m(N_0 - r*m)  =>  4*r*s + min(r, s)^2 >= N_0^2
-           =>  max(r, s) >= N_0 / sqrt(5),
+     - Proves by quotienting modulo S tensor V (with transpose conjugation C T C swapping U and W)
+       that for EVERY N_0 >= 1 and EVERY M in M_{N_0^2}(C) with r = rank(M) and s = rank(Gamma(I - M)),
+           s >= g_exact(N_0, N_0, r) >= max_{m >= 0} m(N_0 - r*m),
+       and whenever r, s > 0:
+           4*r*s + min(r, s)^2 >= N_0^2  =>  max(r, s) >= N_0 / sqrt(5),
        while automatically recovering W2.5 Part 1 (g_exact(N_0, N_0, 1) == C(N_0, 2)) for ALL N_0 >= 2
        and strictly improving 1-step m(N_0 - r*m) for r >= 2 starting at N_0 = 6!
+       (For zero partial sums in multi-cut pencils, effective positive cut ranks max(1, rank) preserve
+       the exact Pareto-collapse interface with T_0 = 0, T_m = D.)
   2. Theorem W2.9B (Unconditional ALL-N_0 Closure of EVERY k = 2 Pencil — from N_0 = 2 to infinity!):
      - Combines W2.9A with W2.8C's Jordan-block Smith valuations (80d-IV certified N_0=2..108 +
        1-line analytic AM-GM closing ALL N_0 >= 109 to infinity!).
@@ -22,7 +25,8 @@ Experiment 30 (Workstream 2 Landmark Closure + Workstream 3 Miller-Cocycle Colla
          * N_0 = 7 (d = 49): EXACT-WD LB >= 0.707397 > 1/sqrt(2) = 0.707107 (CLOSED ALL k >= 1!!)
            (Explicit ablation: 1-step f_1step gives 0.706603 < 1/sqrt(2) at N_0=7, proving our
             2-parameter induction g_exact(7,7,2)=7 is strictly essential to close N_0 = 7!)
-         * N_0 = 8 (d = 64): NEW FIRST OPEN LOCAL BASE ([0.699649, 0.699659])!
+         * N_0 = 8 (d = 64): first relaxed-envelope open base under W2.10A ([0.699649, 0.699659];
+           NOT claimed attainable — and unconditionally closed through N_0 = 13 in exp32!).
      - THEOREM W2.10B (Fused Higher-Order Common-r-th-Jet Filter at N_0 = 8):
        fusing common r-th-order determinant derivatives at 1 with W2.9C cuts the closing jet order at
        N_0 = 8 in HALF: standalone Jensen requires r = 13, while Fused Jet + W2.9C closes N_0 = 8 at
@@ -32,13 +36,16 @@ Experiment 30 (Workstream 2 Landmark Closure + Workstream 3 Miller-Cocycle Colla
          C >= 1 + C(N_0, 2) (N_0=5: >= 0.744948; N_0=6: >= 0.773706; N_0=8: >= 0.809664 > 1/sqrt(2)!);
        * No-improvement proof for ALL Gamma-fixed Brauer refinements [F, K, R_1, ..., R_m];
        * Exact 2x2 determinant-radical overshoot gate & verification of the 7-piece physical overshoot control.
-  4. Workstream 3 Addendum — Exact O(log L) 1-Step Miller-Cocycle Identity for F_L(P) &
-     Exact Genus-2 Riemann-Hurwitz Square-Factor Collapse Theorem for ALL Miller Legendre Characters.
+  4. Workstream 3 Addendum — Exact O(log L) 1-Step Miller-Cocycle Identity (with exact O(log L)
+     closed-form normalizer c_L = -psi_{L+1}(G) / psi_L(G) via EDS!) & Exact Square-Factor Collapse
+     for Fixed-Base and Even Swapped-Base Miller Legendre Characters (explicitly separating the
+     odd swapped-base family and fixing raw 0/0 removable-zero artifacts via reduced chord functions).
 
 Epistemic tag: conventional mathematical proofs (Theorems W2.9A–C, W2.10A–C + Miller-Cocycle &
 Square-Factor Collapse) + 80-digit mp.iv outward-rounded exact-rational weak-duality certificates
-(all W2 obstructions remain scoped strictly to the minor-support dual; N_0 >= 8 minor-support and
-beyond-minor actual-rank Schur-block cancellation remain OPEN).
+(relaxed-envelope upper endpoints below 1/sqrt(2) do NOT imply attainability; all W2 obstructions
+here remain scoped to the minor-support dual; N_0 <= 13 is closed in exp32 while N_0 >= 14
+minor-support and beyond-minor actual-rank Schur-block cancellation remain OPEN).
 """
 
 from __future__ import annotations
@@ -60,6 +67,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
+import exp24_fixed_box_eds_and_recognizer_frontier as e24
 import exp25_partition_algebra_w26_and_global_convex_dual as e25
 
 mp.mp.dps = 80
@@ -99,9 +107,10 @@ def g_exact(a: int, b: int, r: int) -> int:
     """
     Exact 2-parameter adversarial induction lower bound on rank(T | M(U0, V0))
     where T(X) = X^T - sum_{t=1}^r A_t X B_t^T, dim U0 = a, dim V0 = b.
-    For every choice of m in [1, a], an adversary picks d1 = dim(V0 cap sum A_t(U))
-    in [0, min(b, r*m)], yielding >= m*(b - d1) + g_exact(d1, m, r) by rank-nullity
-    and left/right transpose duality (strictly decreasing a + b whenever (m, d1) != (a, b)).
+    For every choice of m in [1, a] and U <= U0 (dim m), let S = sum_t A_t(U) and d1 = dim(V0 cap S)
+    in [0, min(b, r*m)]. Quotienting modulo S tensor V0 yields m*(b - d1) independent dimensions,
+    and on the kernel U tensor (V0 cap S) transpose conjugation C T C(Y) = Y^T - sum_t B_t Y A_t^T
+    contributes >= g_exact(d1, m, r) whenever (m, d1) != (a, b) (explicitly assigned 0 when (m, d1) == (a, b)).
     """
     if a <= 0 or b <= 0:
         return 0
@@ -323,7 +332,8 @@ def run_part2_all_n0_k2_closure():
 
     assert global_min_lb > inv_s2_hi
     print(f"  [PASS] THEOREM W2.9B CERTIFIED FOR ALL N_0 >= 2 TO INFINITY ({total_pairs_cert} pairs checked in 80d-IV):")
-    print(f"         Global minimum across ALL 2 <= N_0 <= 108: rho_k2 >= {float(global_min_lb):.9f} at N_0={global_min_info[0]}, (r1,s2)={global_min_info[1]} (> 1/sqrt(2))!")
+    print(f"         Minimum over the {total_pairs_cert} explicitly evaluated pairs below the AM-GM cutoff (N_0 = 2..108):")
+    print(f"         rho_k2 >= {float(global_min_lb):.9f} at N_0={global_min_info[0]}, (r1,s2)={global_min_info[1]} (> 1/sqrt(2); all discarded pairs certified > 1/sqrt(2) by AM-GM)!")
 
 
 # =============================================================================
@@ -498,7 +508,7 @@ def run_part3_all_k_n6_closure():
         closed = res["lb_q"] > inv_s2_hi
         if N0 <= 6:
             assert closed, f"Expected N_0={N0} closed!"
-        status = "PROVED CLOSED ALL k >= 1 (> 1/sqrt2)!!" if closed else "OPEN (< 1/sqrt2)"
+        status = "PROVED CLOSED ALL k >= 1 (> 1/sqrt2)!!" if closed else "RELAXED-ENVELOPE OPEN (< 1/sqrt2; NOT claimed attainable)"
         print(f"  N_0={N0} (d={N0*N0:2d}, |P|={len(nd)}): EXACT-WD LB = {res['lb']:.8f} <= rho_W29C* <= UB = {res['ub']:.8f} ({res['cuts']:3d} cuts) -> {status}")
         if N0 in (5, 6, 7):
             print(f"      Pareto frontier P_{N0} = {nd}")
@@ -533,7 +543,8 @@ def run_part3_all_k_n6_closure():
             assert rho_sim >= lb_f - 1e-7, f"Stress violation at N0={N0}: {rho_sim} < {lb_f}"
     print("  [PASS] 500/500 random non-monotone multi-cut (k=3..12) stress tests at N_0=5,6 strictly >= certified W2.9C LB!")
 
-    # Also check ALL k = 3 arbitrary pencils at N_0 = 5, 6, 10, 20, 50 (closed through N_0 >= 50!):
+    # Exploratory Nelder-Mead check for k = 3 arbitrary pencils at N_0 = 5, 6, 10, 20, 50
+    # (uncertified floating-point exploration only — NOT a certified dual proof):
     for N0 in [5, 6, 10, 20, 50]:
         d = N0 * N0
         nd = pareto_frontier_g(N0, use_g_exact=(N0 <= 12))
@@ -563,7 +574,7 @@ def run_part3_all_k_n6_closure():
                     if rr.fun < best_k3:
                         best_k3 = rr.fun
         assert best_k3 > math.sqrt(0.5)
-        print(f"    Universal k = 3 symmetry-free floor at N_0={N0:2d} (d={d:4d}): rho >= {best_k3:.6f} -> CLOSED (> 1/sqrt2)!")
+        print(f"    [Exploratory NM, uncertified] k = 3 relaxation at N_0={N0:2d} (d={d:4d}): best found rho ~ {best_k3:.6f} (> 1/sqrt2)")
 
 
 # =============================================================================
@@ -779,8 +790,28 @@ def run_part3b_fused_hessian_n7_and_jet_gates():
     inv_s2_hi = mpf_to_frac(mp.iv.sqrt(mp.iv.mpf(1) / mp.iv.mpf(2)).b)
 
     # 1. Verify exact 5-line Shared Determinant-Hessian Identity P_ij(1) = tr(M_i)tr(M_j) - tr(M_i M_j) = Q_ij(1)
-    #    and sum_{i,j} P_ij(1) == d*(d - 1) on 15 arbitrary non-orthogonal complex/rational pencils!
+    #    and sum_{i,j} P_ij(1) == d*(d - 1):
+    #    (a) 5 exact rational SymPy checks over Q (zero floating-point tolerance!),
+    #    (b) 15 numerical complex sanity checks (tol 1e-10).
     rng = np.random.default_rng(2026113030)
+    exact_q_ok = 0
+    for N_q in [2, 3]:
+        d_q = N_q * N_q
+        for _ in range(3 if N_q == 2 else 2):
+            A1 = sp.Matrix(rng.integers(-4, 5, size=(d_q, d_q)).tolist())
+            A2 = sp.Matrix(rng.integers(-4, 5, size=(d_q, d_q)).tolist())
+            A3 = sp.eye(d_q) - A1 - A2
+            Ms_q = [A1, A2, A3]
+            GMs_q = [e25.gamma_sp(M, N_q) for M in Ms_q]
+            tot_q = sp.Integer(0)
+            for i in range(3):
+                for j in range(3):
+                    p_ij = Ms_q[i].trace() * Ms_q[j].trace() - (Ms_q[i] * Ms_q[j]).trace()
+                    q_ij = GMs_q[i].trace() * GMs_q[j].trace() - (GMs_q[i] * GMs_q[j]).trace()
+                    assert p_ij == q_ij
+                    tot_q += p_ij
+            assert tot_q == d_q * (d_q - 1)
+            exact_q_ok += 1
     for N_chk in [2, 3, 4]:
         d_c = N_chk * N_chk
         for _ in range(5):
@@ -797,8 +828,8 @@ def run_part3b_fused_hessian_n7_and_jet_gates():
                     assert abs(p_ij - q_ij) < 1e-10
                     tot_h += p_ij
             assert abs(tot_h - d_c * (d_c - 1)) < 1e-9
-    print("  [PASS] Shared Determinant-Hessian Identity P_ij(1)=tr(M_i)tr(M_j)-tr(M_i M_j)=Q_ij(1), sum=d(d-1)")
-    print("         verified on 15/15 non-orthogonal complex pencils (N_0 = 2, 3, 4)!")
+    print("  [PASS] Shared Determinant-Hessian Identity P_ij(1)=tr(M_i)tr(M_j)-tr(M_i M_j)=Q_ij(1), sum=d(d-1):")
+    print(f"         verified identically on {exact_q_ok}/{exact_q_ok} exact rational Q pencils + 15/15 numerical complex sanity checks!")
 
     # 2. LANDMARK THEOREM W2.10A: Fused Shared-Hessian (jet_r=2) + W2.9A (g_exact) + W2.9C (Pareto-Karamata)
     #    closes ALL N_0 in {2, 3, 4, 5, 6, 7} for ALL k >= 1, ZERO symmetry, ALL complex matrices!
@@ -809,7 +840,7 @@ def run_part3b_fused_hessian_n7_and_jet_gates():
         closed = res["lb_q"] > inv_s2_hi
         if N0 <= 7:
             assert closed, f"Expected Fused Hessian + W2.9C to close N_0={N0}, got {res['lb']}"
-        tag = "PROVED CLOSED ALL k >= 1 (> 1/sqrt2)!!" if closed else "NEW FIRST OPEN BASE (< 1/sqrt2)"
+        tag = "PROVED CLOSED ALL k >= 1 (> 1/sqrt2)!!" if closed else "RELAXED-ENVELOPE OPEN under W2.10A (NOT claimed attainable; closed in exp32!)"
         print(f"    N_0={N0} (d={N0*N0:2d}, |P|={len(nd)}): EXACT-WD LB = {res['lb']:.8f} <= rho* <= UB = {res['ub']:.8f} ({res['cuts']:3d} cuts) -> {tag}")
 
     # Crucial ablation at N_0 = 7: prove 1-step f_1step leaves N_0 = 7 OPEN (~0.7066 < 1/sqrt2),
@@ -988,15 +1019,20 @@ def run_part4_miller_cocycle_and_genus2_collapse():
     assert ec_add(cur, G, A, p) is None
     negG = (G[0], (-G[1]) % p)
 
-    # 1. Exact O(log L) 1-step Miller-Cocycle Identity:
+    # 1. Exact O(log L) 1-step Miller-Cocycle Identity + exact O(log L) closed-form normalizer c_L:
     #    F_L(P + G) / F_L(P) = c_L * (x(P) - x([L+1]G)) / (f_{2L+1, -G}(P) * ell_{[L]G, -[2L+1]G}(P))
-    for L in [5, 13, 30, 100]:
+    #    where c_L == -psi_{L+1}(G) / psi_L(G) mod p (computable in O(log L) via EDS without whole-group calibration!).
+    for L in [1, 2, 5, 13, 30, 100]:
         def FL(P_pt):
             prod = 1
             xP = P_pt[0]
             for m in range(1, L + 1):
                 prod = prod * (xP - pts[m][0]) % p
             return prod
+
+        psi_L = e24.eds_psi_eval(L, G, A, B, p)
+        psi_Lp1 = e24.eds_psi_eval(L + 1, G, A, B, p)
+        c_L_eds = (-psi_Lp1 * pow(psi_L, -1, p)) % p
 
         P_L = pts[L]
         P_neg2Lp1 = pts[(-(2 * L + 1)) % n]
@@ -1020,20 +1056,19 @@ def run_part4_miller_cocycle_and_genus2_collapse():
             val = (num_lhs * pow(den_lhs, p - 2, p) % p) * fm % p * lv % p * pow(vv, p - 2, p) % p
             ratios.add(val)
             checked += 1
-        assert len(ratios) == 1
-        print(f"  [PASS] 1-step O(log L) Miller-Cocycle (E/F_2143, L={L:3d}): {checked:4d}/{checked:4d} generic pts -> unique constant c_L={next(iter(ratios))}!")
+        assert len(ratios) == 1 and next(iter(ratios)) == c_L_eds
+        print(f"  [PASS] 1-step O(log L) Miller-Cocycle (E/F_2143, L={L:3d}): {checked:4d}/{checked:4d} pts -> c_L={c_L_eds} == -psi_{{L+1}}(G)/psi_L(G)!")
 
-    # 2. Exact Genus-2 Riemann-Hurwitz Square-Factor Collapse Theorem for ALL Miller functions:
-    #    For EVERY m = 2*q + r (r in {0, 1}):
-    #      - r = 0 (m = 2q): f_{2q, G}(P) = f_{q, G}(P)^2 * (ell_{[q]G, [q]G}(P) / (x(P) - x([2q]G)))  (degree 2!)
-    #      - r = 1 (m = 2q+1): f_{2q+1, G}(P) = f_{q, G}(P)^2 * (ell_{[q]G,[q]G}(P) * ell_{[2q]G, G}(P)) / ((x(P)-x([2q]G))*(x(P)-x([2q+1]G)))
-    #    Verify EXACT algebraic equality (ratio == 1!) on ALL generic points for m = 1044 (even) & m = 1045 (odd),
-    #    AND for SWAPPED base P: f_{2q, P}(G) = f_{q, P}(G)^2 * h_{q, 0, P}(G)!
+    # 2. Exact Genus-2 Square-Factor Collapse for FIXED-BASE Miller functions f_{m, G}(P) (all m = 2q+r)
+    #    AND exact group-permutation collapse for EVEN SWAPPED-BASE Miller functions f_{2q, P}(G).
+    #    Note: raw accumulated miller_f can produce removable 0/0 artifacts (e.g. P=[4]G at m=1044 gives raw 0,
+    #    while true reduced chord value is g_{[522]P,[522]P}(G) = 1893, chi = +1); we therefore evaluate the
+    #    reduced chord function directly with explicit exceptional convention (= 0 on true zeros/poles), and
+    #    explicitly separate the ODD swapped-base family chi(f_{2q+1, P}(G)), whose pullback degree grows with q.
     for m_val in [1044, 1045, 2088]:
         q_val, r_val = divmod(m_val, 2)
         Pq = pts[q_val]
         P2q = pts[(2 * q_val) % n]
-        Pm = pts[m_val % n]
         ok = 0
         for k in range(1, n):
             P = pts[k]
@@ -1054,30 +1089,73 @@ def run_part4_miller_cocycle_and_genus2_collapse():
             assert (fq * fq % p) * h_val % p == fm
             assert legendre(fm, p) == legendre(h_val, p)
             ok += 1
-        print(f"  [PASS] Exact square-factor collapse f_{{m={m_val}, G}}(P) == f_{{q={q_val}, G}}(P)^2 * h_deg<=3(P): {ok:4d}/{ok:4d} pts (chi collapses identically!)")
+        print(f"  [PASS] Fixed-base square-factor collapse f_{{m={m_val}, G}}(P) == f_{{q={q_val}, G}}(P)^2 * h_deg<=3(P): {ok:4d}/{ok:4d} non-exc pts!")
 
-    # Swapped base P: f_{2q, P}(G) == f_{q, P}(G)^2 * ell_{[q]P,[q]P}(G) / (x(G) - x([2q]P))
-    q_sw = 522
-    ok_sw = 0
-    for k in range(1, n):
-        P = pts[k]
-        fm = miller_f(2 * q_sw, P, G, A, p)
-        fq = miller_f(q_sw, P, G, A, p)
-        Pq = pts[(q_sw * k) % n]
-        lv1, vv1, _ = ec_line_eval(Pq, Pq, G, A, p)
-        if fm == 0 or fq == 0 or lv1 == 0 or vv1 == 0:
-            continue
-        h_val = lv1 * pow(vv1, p - 2, p) % p
-        assert (fq * fq % p) * h_val % p == fm
-        assert legendre(fm, p) == legendre(h_val, p)
-        ok_sw += 1
-    print(f"  [PASS] Exact swapped-base collapse f_{{1044, P}}(G) == f_{{522, P}}(G)^2 * chord([522]P; G): {ok_sw:4d}/{ok_sw:4d} pts!")
+    # Explicit check of removable 0/0 artifact at P = [4]G, m = 1044:
+    P4 = pts[4]
+    Q4 = pts[(522 * 4) % n]
+    raw_p4 = miller_f(1044, P4, G, A, p)
+    lv4, vv4, _ = ec_line_eval(Q4, Q4, G, A, p)
+    red_p4 = lv4 * pow(vv4, p - 2, p) % p
+    assert raw_p4 == 0 and red_p4 == 1893 and legendre(red_p4, p) == 1
+    print(f"  [PASS] Removable 0/0 audit at P=[4]G={P4}, m=1044: raw miller_f={raw_p4}, true reduced g_{{Q,Q}}(G)={red_p4} (chi=+1)!")
 
-    # Full-DFT flat-spectrum check for chi(f_{1044, G}(P)), chi(f_{1044, P}(G)), real(f_{1044, P}(G)/p), and chi(R_{522}(P))
+    # Even swapped-base reduced chord score b(Q) = chi(g_{Q,Q}(G)): exact Fourier magnitude permutation |a_q_hat(j)| == |b_hat(j*q^-1 mod n)|!
+    def reduced_chord_even(q_i: int, k_i: int) -> int:
+        Q_pt = pts[(q_i * k_i) % n]
+        if Q_pt is None:
+            return 0
+        lv, vv, _ = ec_line_eval(Q_pt, Q_pt, G, A, p)
+        if lv == 0 or vv == 0:
+            return 0
+        return legendre(lv * pow(vv, p - 2, p) % p, p)
+
+    b_base = np.asarray([0] + [reduced_chord_even(1, k) for k in range(1, n)], dtype=float)
+    b_hat = np.abs(np.fft.fft(b_base)) / n
+    for q_sw in [1, 2, 3, 17, 522]:
+        ok_sw = 0
+        for k in range(1, n):
+            P = pts[k]
+            fm = miller_f(2 * q_sw, P, G, A, p)
+            fq = miller_f(q_sw, P, G, A, p)
+            red = reduced_chord_even(q_sw, k)
+            if fm != 0 and fq != 0 and red != 0:
+                assert legendre(fm, p) == red
+                ok_sw += 1
+        aq = np.asarray([0] + [reduced_chord_even(q_sw, k) for k in range(1, n)], dtype=float)
+        aq_hat = np.abs(np.fft.fft(aq)) / n
+        q_inv = pow(q_sw, -1, n)
+        max_perm_diff = max(abs(float(aq_hat[j]) - float(b_hat[(j * q_inv) % n])) for j in range(n))
+        assert max_perm_diff < 1e-12
+        if q_sw in (1, 522):
+            print(f"  [PASS] Even swapped-base reduced collapse q={q_sw:3d} (m={2*q_sw:4d}): {ok_sw:4d} non-exc matches, exact DFT permutation diff={max_perm_diff:.2e}!")
+
+    # Odd swapped-base family chi(f_{2q+1, P}(G)) = chi(g_{[q]P,[q]P}(G) * g_{[2q]P, P}(G)):
+    # algebraically DISTINCT from even swapped (pullback degree grows with q; NOT covered by genus-2 bound).
+    def reduced_chord_odd(q_i: int, k_i: int) -> int:
+        P_pt = pts[k_i]
+        Q1 = pts[(q_i * k_i) % n]
+        Q2 = pts[(2 * q_i * k_i) % n]
+        if P_pt is None or Q1 is None or Q2 is None:
+            return 0
+        lv1, vv1, _ = ec_line_eval(Q1, Q1, G, A, p)
+        lv2, vv2, _ = ec_line_eval(Q2, P_pt, G, A, p)
+        if not (lv1 and vv1 and lv2 and vv2):
+            return 0
+        return legendre((lv1 * lv2 % p) * pow((vv1 * vv2) % p, p - 2, p) % p, p)
+
+    # Full-DFT flat-spectrum check on REDUCED fixed-base, even-swapped, and odd-swapped Miller scores:
+    def reduced_fixed_even(q_i: int, k_i: int) -> int:
+        Pq = pts[q_i % n]
+        lv, vv, _ = ec_line_eval(Pq, Pq, pts[k_i], A, p)
+        if lv == 0 or vv == 0:
+            return 0
+        return legendre(lv * pow(vv, p - 2, p) % p, p)
+
     for name, sig in [
-        ("chi(f_{1044, G}(P))", [0] + [legendre(miller_f(1044, G, pts[k], A, p), p) for k in range(1, n)]),
-        ("chi(f_{1044, P}(G))", [0] + [legendre(miller_f(1044, pts[k], G, A, p), p) for k in range(1, n)]),
-        ("real(f_{1044, P}(G)/p)", [0.0] + [miller_f(1044, pts[k], G, A, p) / p for k in range(1, n)]),
+        ("chi_red(f_{1044, G}(P)) [fixed]", [0] + [reduced_fixed_even(522, k) for k in range(1, n)]),
+        ("chi_red(f_{1044, P}(G)) [even-sw]", [0] + [reduced_chord_even(522, k) for k in range(1, n)]),
+        ("chi_red(f_{1045, P}(G)) [odd-sw]", [0] + [reduced_chord_odd(522, k) for k in range(1, n)]),
     ]:
         arr = np.asarray(sig, dtype=float)
         arr -= np.mean(arr)
@@ -1086,7 +1164,7 @@ def run_part4_miller_cocycle_and_genus2_collapse():
         j_max = int(np.argmax(spec))
         z = float(spec[j_max]) / (math.sqrt(float(np.mean(arr * arr)) / n) + 1e-15)
         assert z < 4.5  # consistent with O(1/sqrt(n)) flat spectrum (E[max] ~ 3.73 sigma for n=2089)
-        print(f"    DFT {name:24s}: |fhat(1)|={float(spec[1]):.5f}, max|fhat|={float(spec[j_max]):.5f} (j={j_max:4d}, z={z:.2f} sigma)")
+        print(f"    DFT {name:34s}: |fhat(1)|={float(spec[1]):.5f}, max|fhat|={float(spec[j_max]):.5f} (j={j_max:4d}, z={z:.2f} sigma)")
 
 
 def main():

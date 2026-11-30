@@ -9,28 +9,30 @@ Experiment 31 (Dual-Front Frontier Breakthrough Probes — Workstream 3 & Workst
           balanced pair-sum sets U, V (size D = 2rs) as exact Veronese-conic point-line incidence in P^2(F_p).
     1B. Exact F_p-Rank Audit of the 4-Factor Semaev S_5 Evaluation Matrix K_5(T)_{(i,j),(u,v)} and
         Elliptic Chord-Slope / Cauchy Matrices M^{EC}_{a,b}(T) (Structured Progressions vs Random Roots!):
-        - Discovers the exact universal constant rank 15 of K_5(T) (independent of r, s >= 4, matching
-          dim H^0(P^2, O(4)) = 15 on Sym^2 of the Veronese conic!), while proving structured progressions
-          (both generic and j=0 CM) retain full rank 15/15 (zero extra linear rank collapse).
+        - Proves the universal upper bound rank(K_5(T)) <= 15 (homogeneous degree 4 in (a_0, a_1, a_2) and
+          (b_0, b_1, b_2) => at most C(4+2, 2) = 15 quartic monomials; drops to rank <= 6 on exact 4-torsion
+          targets where det(M_3(t)) = 2*f_4(t) = 0 so rank(M_3(t)) = 2, verified on smooth E/F_101: y^2=x^3-x,
+          G=(2,39), T=(10,9) giving exact rank 6 vs 15 on 25x25 elliptic-progression coordinates!), while
+          generic structured progressions (both generic and j=0 CM) retain full rank 15/15.
         - Measures exact F_p-rank of 2D elliptic chord-slope / Cauchy matrices (full rank m/m) and
           verifies the exact 2-step QRT elliptic dynamical map on x([a]G).
 
   PART 2 (Workstream 2 — N_0 = 8 Minor-Support Frontier & Symmetrized t = 2 Tensor-Power Lift):
-    2A. Pure-Piece, Pairwise & 6-Tuple Multilinear 6th-Order Determinant-Jet Gate (Fast O(d^3) Corollary
-        of Theorem W2.10B at N_0 = 8, d = 64!):
-        - Proves any shared pure e_6, pairwise mixed jet-6, or 6-tuple multilinear jet-6 derivative closes
-          an N_0 = 8 pencil instantaneously (rho_dual >= 0.709603 > 1/sqrt(2)); kills ALL THREE tested
-          non-block-orthogonal N_0 = 8 families (C_8 10-piece sector split, C_8 66-piece rank-1 row split,
-          and non-symmetric Gamma-paired 4-piece split!) in milliseconds without a single 64x64 Bareiss call!
-    2B. Symmetrized t = 2 Lift Probe (N_0 = 2 -> N_0' = 4, exact 16x16 over Q & t-adic F_p[[t]]):
+    2A. Modular 6th-Order Determinant-Jet One-Sided Rejection Witnesses (Fixed-Order O(d^3) per Probe,
+        Corollary of Theorem W2.10B at N_0 = 8, d = 64 — note N_0 = 8 is now closed unconditionally
+        for ALL k >= 1 without jet-6 in exp32!):
+        - Any shared nonzero jet-6 derivative mod q implies nonzero over Q (one-sided rejection witness;
+          probed over all pure pieces, pairs in first 16, and one explicit 6-tuple; non-exhaustive in k).
+    2B. Symmetrized t = 2 Lift Probe (N_0 = 2 -> N_0' = 4, exact 16x16 over Q + experimental modular
+        t-adic F_p[[t]] profile + exact all-t pure-corner exclusion of [F, K + u E_01, R - u E_01]):
         - Demonstrates strict piece-rank drops (e.g. (5,5) < (18,18) in noncommuting nilpotent pairs) and
-          massive 3x both-sided Smith-valuation overshoot (max_nu = 3 * max_tau) at t = 2, while proving
-          via Theorem W2.10A at N_0' = 4 that ANY regrouped t = 2 lift of ANY N_0 = 2 pencil satisfies
-          rho_dual >= 0.752927 > 1/sqrt(2) (so N_0 = 2 tensor powers need t >= 3 [N_0'=8] or beyond-minor!).
+          exact all-t pure-corner exclusion of [F, K + u E_01, R - u E_01] for ALL u != 0 (rho_actual >=
+          log2(9)/4 = 0.792481 > 1/sqrt(2)); also notes via exp32 that ANY regrouped lift with N_0' <= 13
+          (including t <= 3 for N_0 = 2 and t <= 2 for N_0 = 3) is unconditionally closed in the minor-support dual!
 
-Epistemic tag: exact symbolic identities + exact F_p/Q linear-algebra diagnostics + fast O(d^3) jet
-pre-filter + exact t=2 actual-rank measurements (no practical sub-sqrt(n) ECDLP attack and no
-rho < 1/sqrt(2) crossing are claimed).
+Epistemic tag: exact symbolic identities + exact F_p/Q linear-algebra diagnostics + one-sided modular
+jet rejection witnesses + experimental modular t-adic profile (specialization can raise valuations;
+no practical sub-sqrt(n) ECDLP attack and no rho < 1/sqrt(2) crossing are claimed).
 """
 
 from __future__ import annotations
@@ -285,14 +287,33 @@ def run_part1_workstream3_s5_structure_probes():
         sz = r_v * s_v
         print(f"  ({r_v},{s_v})    {sz:2d}x{sz:<2d}    {rk_k3:10d} {rk_p:12d} {rk_r:12d} {rk_cm:18d}")
 
-    # Wait: check whether K_5 saturates at a CONSTANT rank <= 15 (independent of r, s!!)
+    # Universal upper bound: Res_w(S_3(x3,x4,w), Res_z(S_3(x1,x2,z), S_3(z,w,t))) is homogeneous of degree 4
+    # in the 3 coefficients (a0, a1, a2) of S_3(x1,x2,z) and in (b0, b1, b2) of S_3(x3,x4,w), giving at most
+    # C(4+2, 2) = 15 quartic monomials (rank(K_5(T)) <= 15). When det(M_3(t)) = 2*f_4(t) = 0 (exact 4-torsion
+    # target), rank(M_3(t)) = 2, so the quadratic form depends on 2 linear forms and rank(K_5(T)) <= C(4+1, 1) = 6!
     assert rk_s5_ceiling <= 15, f"Expected S_5 universal rank <= 15, got {rk_s5_ceiling}"
-    print(f"  [DISCOVERY] The (rs)x(rs) S_5 evaluation matrix K_5(T) saturates at CONSTANT EXACT RANK = {rk_s5_ceiling}")
-    print(f"              (independent of r, s! Because (z1,z2) maps to Sym^2 of the Veronese conic -> dim 15/16 ->")
-    print(f"               EXACT universal low-rank factorization K_5(T) = Phi_G * C_5(T) * Phi_H^T of rank {rk_s5_ceiling}!)")
-    print(f"              Crucial finding: structured progressions (both generic & j=0 CM) match random-root rank {rk_s5_ceiling}/{rk_s5_ceiling}")
-    print(f"              (no extra linear rank collapse in K_5; testing whether a rank-{rk_s5_ceiling} matrix has a ZERO ENTRY")
-    print(f"              is a structured P^{rk_s5_ceiling - 1}(F_p) point-hyperplane incidence problem!).")
+    print(f"  [PROVED — UNIVERSAL UPPER BOUND rank(K_5(T)) <= 15; EXACT ORDER-4 DROP TO RANK 6]:")
+    print(f"    Generic target x(T)={xT}: K_5(T) saturates at rank {rk_s5_ceiling} <= 15 (matching homogeneous deg-4")
+    print(f"    monomial count C(4+2,2)=15; structured generic & j=0 CM progressions match random-root rank {rk_s5_ceiling}/{rk_s5_ceiling}).")
+
+    # Verify exact smooth order-4 progression rank drop on E/F_101: y^2 = x^3 - x, G=(2,39) (ord 52), T=(10,9) (ord 4):
+    p4, A4, B4 = 101, -1, 0
+    assert (4 * A4 ** 3 + 27 * B4 ** 2) % p4 != 0
+    T4 = (10, 9)
+    assert (T4[1] ** 2 - T4[0] ** 3 - A4 * T4[0] - B4) % p4 == 0
+    assert e18.ec_mul_affine(2, T4, A4, p4) == (0, 0) and e18.ec_mul_affine(4, T4, A4, p4) is None
+    G4 = (2, 39)
+    assert e18.ec_mul_affine(52, G4, A4, p4) is None and e18.ec_mul_affine(26, G4, A4, p4) is not None
+    xs4 = [None] + [e18.ec_mul_affine(i, G4, A4, p4)[0] for i in range(1, 21)]
+    rows4 = [(xs4[i], xs4[j]) for i in range(1, 6) for j in range(6, 11)]
+    cols4 = [(xs4[i], xs4[j]) for i in range(11, 16) for j in range(16, 21)]
+    ord4_ranks = {}
+    for t4_val in (10, 91, 2):
+        mat4 = [[s5_eval_fast_fp(a, b, c, d_, t4_val, A4, B4, p4) for (c, d_) in cols4] for (a, b) in rows4]
+        ord4_ranks[t4_val] = fp_rank(mat4, p4)
+    assert ord4_ranks == {10: 6, 91: 6, 2: 15}, f"Unexpected order-4 ranks: {ord4_ranks}"
+    print(f"    Smooth order-4 target check (E/F_101: y^2=x^3-x, G=(2,39) ord 52, T=(10,9) ord 4, 25x25 prog):")
+    print(f"      rank K_5(t=10) = {ord4_ranks[10]}, rank K_5(t=91) = {ord4_ranks[91]} (det M_3 = 0 => rank <= 6!) vs generic t=2 -> {ord4_ranks[2]}!")
 
     # 1C. Exact F_p-rank of 2D Elliptic Chord-Slope / Cauchy Matrix M^{EC}_{a,b}(T) = lambda(aG + bH - T, P_0)
     #     AND exact 2-step QRT dynamical map check on x([a]G)!
@@ -499,7 +520,8 @@ def run_part2_workstream2_n8_jet_and_beyond_minor():
     assert not np.array_equal(gamma_np_int(M3_asym, 8) % q_mod, M3_asym % q_mod)  # strictly NOT Gamma-fixed!
     cand3_full = [F8_std, K8_std, M3_asym, M4_asym]
 
-    print(f"  [PROBE 2A — FAST O(d^3) 6TH-ORDER JET GATE (THEOREM W2.10B) AT N_0 = 8 (d = 64, corner <= 358)]:")
+    print(f"  [PROBE 2A — MODULAR 6TH-ORDER JET ONE-SIDED REJECTION WITNESSES (FIXED-ORDER O(d^3)/PROBE, N_0=8)]:")
+    print(f"   (Note: nonzero mod q={q_mod} => nonzero over Q; probes pure pieces, pairs in first 16, & one 6-tuple; non-exhaustive in k.)")
     for label, pcs_full, gpcs_full in [
         ("C_8 10-piece sector split [F,K,C_0..C_7]",
          [c8_to_full(P) for P in cand1], [c8_to_full(c8_gamma(P)) for P in cand1]),
@@ -638,7 +660,20 @@ def run_part2_workstream2_n8_jet_and_beyond_minor():
                         M_s[r_s, c_s, best_v:] = (M_s[r_s, c_s, best_v:] - np.convolve(q_vec, kv)[:L_v]) % p_mod
         return sorted(vals)
 
-    print(f"\n  [PROBE 2B — SYMMETRIZED t = 2 LIFT TO N_0' = 4 (EXACT 16x16 OVER Q & t-adic SMITH DUAL)]:")
+    print(f"\n  [PROBE 2B — SYMMETRIZED t = 2 LIFT TO N_0' = 4 (EXACT 16x16 OVER Q + EXPERIMENTAL MODULAR t-ADIC PROFILE)]:")
+    # Exact symbolic all-t pure-corner exclusion of [F, K + u*E_01, R - u*E_01] for ALL u != 0:
+    u_sym = sp.Symbol("u", nonzero=True)
+    K_u = K4 + u_sym * N_nilp
+    GK_u = e25.gamma_sp(K_u, 2)
+    R_u = R4 - u_sym * N_nilp
+    GR_u = e25.gamma_sp(R_u, 2)
+    assert K_u.rank() == 2 and GK_u.rank() == 4
+    assert R_u.rank() == 3 and GR_u.rank() == 3
+    rho_pure_ru = math.log2(9.0) / 4.0
+    assert rho_pure_ru > 1.0 / math.sqrt(2.0)
+    print(f"    [EXACT ALL-t EXCLUSION] For ALL u != 0, [F, K + u E_01, R - u E_01] has rank(K+u E_01)=(2,4) [prod=8>7]")
+    print(f"      and rank(R - u E_01) = rank(Gamma(R - u E_01)) = 3 [prod=9>7] => pure corner (R-u E_01)^{{tensor t}}")
+    print(f"      gives rho_actual >= log2(9)/4 = {rho_pure_ru:.6f} > 1/sqrt(2) for ALL t >= 1!")
     for name_p, pcs_p in [
         ("Brauer N0=2 [F, K, R] (commuting)", [F4, K4, R4]),
         ("Noncommuting nilp [F, K+N, R-N]", nc_nilp),
@@ -679,10 +714,11 @@ def run_part2_workstream2_n8_jet_and_beyond_minor():
                         rho_v = math.log2(sum(2.0 ** (-x / 4.0) for x in ap) * sum(2.0 ** (-x / 4.0) for x in bp)) / 8.0
                         if rho_v < best_t2[0]:
                             best_t2 = (rho_v, (u / 4.0, v / 4.0, w / 4.0), ap, bp)
-            print(f"        -> t=2 symmetrized minor-support grid best = {best_t2[0]:.6f} at {best_t2[1]} (max_nu={max(best_t2[2])/4.0:.2f}, max_bnu={max(best_t2[3])/4.0:.2f})")
-    print("  [COROLLARY OF THEOREM W2.10A] ANY regrouped t=2 lift of ANY N_0=2 pencil lives at N_0'=4 (d=16),")
-    print("    where Theorem W2.10A proves rho_dual >= 0.752927 > 1/sqrt(2) unconditionally! Breaking 1/sqrt(2)")
-    print("    from N_0=2 tensor powers requires t >= 3 (N_0'=8) OR genuine beyond-minor actual-rank factorization!")
+            print(f"        -> [experimental modular F_p[[t]] profile; specialization may raise valuations] grid best = {best_t2[0]:.6f} at {best_t2[1]} (max_nu={max(best_t2[2])/4.0:.2f}, max_bnu={max(best_t2[3])/4.0:.2f})")
+    print("  [COROLLARY OF THEOREM W2.10A & EXP32] ANY regrouped t=2 lift of ANY N_0=2 pencil lives at N_0'=4 (d=16),")
+    print("    where Theorem W2.10A proves rho_dual >= 0.752927 > 1/sqrt(2) unconditionally (and exp32 extends minor-support")
+    print("    closure through ALL N_0' <= 13, closing t <= 3 for N_0=2 and t <= 2 for N_0=3!). Breaking 1/sqrt(2)")
+    print("    requires N_0' >= 14 in the minor-support dual OR genuine beyond-minor actual-rank cancellation!")
 
 
 def main():
