@@ -17,7 +17,7 @@ Independent mathematics and theoretical computer science preprints, formalizatio
 
 | Date | Snapshot | Contents |
 |---|---|---|
-| Nov 29, 2026 | [**Reduction Proofs, Operator Obstructions & Parity Audit**](notes/2026-11-29-reduction-and-obstructions/) | [Workstream 1 Proof](notes/2026-11-29-reduction-and-obstructions/WORKSTREAM1_COMPLETE_REDUCTION_PROOF.md) · [Workstream 2 Proof](notes/2026-11-29-reduction-and-obstructions/WORKSTREAM2_OPERATOR_OBSTRUCTIONS_PROOF.md) · [Lean 4 Schedule Cert](notes/2026-11-29-reduction-and-obstructions/ScheduleCert.lean) · [Scripts (`exp10`–`exp15`)](notes/2026-11-29-reduction-and-obstructions/scripts/) |
+| Nov 29–30, 2026 | [**Reduction Proofs, Operator Obstructions & Direct Find-$k$ Audit**](notes/2026-11-29-reduction-and-obstructions/) | [Workstream 1 Proof](notes/2026-11-29-reduction-and-obstructions/WORKSTREAM1_COMPLETE_REDUCTION_PROOF.md) · [Workstream 2 Proof](notes/2026-11-29-reduction-and-obstructions/WORKSTREAM2_OPERATOR_OBSTRUCTIONS_PROOF.md) · [Lean 4 Schedule Cert](notes/2026-11-29-reduction-and-obstructions/ScheduleCert.lean) · [Scripts (`exp10`–`exp29`)](notes/2026-11-29-reduction-and-obstructions/scripts/) |
 
 ## License
 

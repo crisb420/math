@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """
-Experiment 27: Complete Bit-Level Inverse-NTT Local FA/MID Port-Graph Verifier (Closing
+Experiment 27 (Workstream 1 — FROZEN Semantic Reference):
+               Global Inverse-NTT Merge Verifier With Proved No-Wrap Guard (Closing
                probe_exp22_boundary.py Canonical Aliases), Dedicated Lookup Boundary Accounting,
                and Compiled 4-Residual Complete-Merge Engine Plugged Into the Fixed End-to-End
                Scalar-Recovery Contract (E/F_31, |E| = 43, 43/43 Exact Recoveries).
 
-Implements and advances Track C (Work Package C) after commit 5ee6a72:
-  Part 1 (Constructive Full-Domain Inverse-NTT Local FA & MID Port-Graph Verifier):
+Implements and freezes the audited Track C semantic reference (low-width physical local FA/MID
+comparison/broadcast/lookup compiler explicitly DEFERRED):
+  Part 1 (Global Inverse-NTT Merge Verifier With Exact Integer No-Wrap Constructor Guard q > 2H):
     - Verifies the exact cyclic N=8 over F_97 inverse-NTT FA entry predicate across all 32
       canonical binary slices and 1,350 exact semantic checks (matching the codebook independently).
-    - Builds the complete Crandall twisted inverse-NTT local FA & MID entry verifier on
-      p = 2^8 - 5 = 251, N = 4, d = 2, A_1 = 2, A_2 = 2, q = 89261, B = 173:
-      from ONLY outgoing full-domain FA messages + broadcast control bits, untwiddles and inverts
-      the small transform, removes Crandall rho^j, and strictly enforces:
+    - Builds the complete Crandall twisted inverse-NTT global merge verifier on
+      p = 2^8 - 5 = 251, N = 4, d = 2, A_1 = 2, A_2 = 2, q = 89261, B = 173 (plus certified
+      q = 4871 = 2H + 1 for p = 31, and regression tests confirming uncertified q <= 2H raises
+      ValueError!): from outgoing full-domain FA messages + broadcast control bits, untwiddles and
+      inverts the small transform, removes Crandall rho^j, and strictly enforces:
         (1) canonical field-message range < q;
         (2) limb bounds & signed carry-offset bounds;
         (3) canonical field range < p on EVERY field word (u, a, v, b, w, t, h);
@@ -34,7 +37,7 @@ Implements and advances Track C (Work Package C) after commit 5ee6a72:
     - Compiles the 4-residual complete-merge relation R_1..R_4 == 0 (with canonical infinity flags
       and unique canonical helper h < p) into the exact binary-tree merge transition graph (never
       invoking ec_add inside the contracted merge transitions!), verifies EVERY extracted 8-leaf
-      witness through a genuine full-domain inverse-NTT FA/MID port-graph verifier over F_31,
+      witness through a certified global inverse-NTT merge verifier over F_31 (q = 4871 = 2H + 1),
       and executes BOTH replaceable oracles of the fixed outer scalar-recovery reduction:
         * 57/57 exact truncated-series coefficient & Newton-filter checks matching independent
           331,776-tuple literal enumeration across 3 targets;
@@ -151,8 +154,28 @@ class CrandallInverseNTTPortGraph:
         self.eta = pow(self.omega, A1, q)
         self.inv_A2 = pow(A2, -1, q)
         self.B_car = 40 * (1 + c_cr) * N * self.base
+        # Sufficient exact no-wrap bound for all four canonical branch residuals:
+        # digits lie in [0, base - 1], so every folded product coeff has |coeff| <= C.
+        C = (1 + c_cr * (N - 1)) * (self.base - 1) ** 2
+        digit_max = self.base - 1
+        self.residual_coeff_bound = max(
+            C + 3 * digit_max,
+            7 * C + abs(A_ec),
+            2 * digit_max + 2 * C,
+            2 * C + abs(A_ec) * digit_max + abs(B_ec),
+            1,
+        )
+        self.integer_zero_test_bound = (
+            self.residual_coeff_bound + max(self.base + c_cr, self.base + 1) * self.B_car
+        )
+        if q <= 2 * self.integer_zero_test_bound:
+            raise ValueError(
+                f"NTT modulus q={q} is too small for the proved integer no-wrap bound "
+                f"2*H={2 * self.integer_zero_test_bound}"
+            )
         # Precompute evaluation roots r_k = rho * omega^k for k = 0..N-1
         self.roots = [(self.rho * pow(self.omega, k, q)) % q for k in range(N)]
+        assert len(set(self.roots)) == N, "NTT roots must be distinct"
 
     def to_limbs(self, val: int) -> List[int]:
         limbs = []
@@ -513,15 +536,23 @@ def run_part2_compiled_merge_scalar_recovery():
     # Canonical node states: (inf, x, y) with inf in {0,1}, canonical (1,0,0) for O, and 0 <= x,y < p!
     canon_states = [(1, 0, 0)] + [(0, x, y) for x, y in points]
     # Build complete merge lookup purely by solving/checking complete_merge_residuals == (0,0,0,0) with unique h < p!
-    # Also build an inverse-NTT Crandall port-graph verifier for p = 31 = 2^5 - 1 (N=5? Use N=4? Wait:
-    # 31 = 2^5 - 1 has c_cr = 1, L = 5, N = 5, d = 1 -> cyclic transform N = 5 over F_61 (61 = 1 mod 5, rho = 1)!!
-    # Wait: N = 5 is prime so A1 = 1, A2 = 5 -> 5-point full-domain inverse NTT over F_61 (q = 61 > max poly eval?
-    # Better: pick q = 211 or q = 1021 == 1 mod 5 so q > 40*(1+1)*5*2 = 800, e.g., q = 2011 == 1 mod 5 ->
-    # 100% genuine Crandall p = 2^5 - 1 = 31, N = 5, d = 1, A1 = 1, A2 = 5, c_cr = 1, q = 2011 port-graph verifier!!)
-    pg31 = CrandallInverseNTTPortGraph(p=31, c_cr=1, N=5, d=1, A1=1, A2=5, q=2011, A_ec=0, B_ec=3)
+    # Certified no-wrap Crandall p = 2^5 - 1 = 31 verifier (E=35, H=2435 -> q = 4871 = 2*H + 1, prime & 1 mod 5).
+    pg31 = CrandallInverseNTTPortGraph(p=31, c_cr=1, N=5, d=1, A1=1, A2=5, q=4871, A_ec=0, B_ec=3)
+    # Regression check: reject small-q parameter sets violating q > 2*H (e.g., p=7, q=31 false-acceptance regime
+    # and uncertified p=31, q=2011).
+    for bad_kw in [
+        dict(p=7, c_cr=1, N=3, d=1, A1=1, A2=3, q=31, A_ec=0, B_ec=3),
+        dict(p=31, c_cr=1, N=5, d=1, A1=1, A2=5, q=2011, A_ec=0, B_ec=3),
+    ]:
+        try:
+            CrandallInverseNTTPortGraph(**bad_kw)
+            raise AssertionError(f"Expected ValueError for under-sized modulus {bad_kw}")
+        except ValueError:
+            pass
 
     # Compile merge transition table strictly from the 4-residual predicate R_1..R_4 == 0!
     merge_table: Dict[Tuple[Tuple[int, int, int], Tuple[int, int, int]], Tuple[Tuple[int, int, int], int]] = {}
+    compile_pred_checks = 0
     for U_st in canon_states:
         ui, ux, uy = U_st
         for V_st in canon_states:
@@ -540,11 +571,12 @@ def run_part2_compiled_merge_scalar_recovery():
                 else:
                     h_cands = list(range(p))
                 for h in h_cands:
+                    compile_pred_checks += 1
                     if e22.complete_merge_residuals(ui, ux, uy, vi, vx, vy, wi, wx, wy, h, A_ec, B_ec, p) == (0, 0, 0, 0):
                         matches.append((W_st, h))
             assert len(matches) == 1, f"Non-unique 4-residual merge for {U_st}, {V_st}: {matches}"
             merge_table[(U_st, V_st)] = matches[0]
-    assert len(merge_table) == n * n  # 43 * 43 = 1,849 exact canonical 4-residual merge transitions!
+    assert len(merge_table) == n * n and compile_pred_checks == n ** 3  # 1,849 merges, 79,507 predicate checks!
 
     # Verify a witness of all 7 binary-tree merges (sum Y_1..Y_4 - sum X_1..X_4 == P) through pg31 inverse-NTT!
     ntt_merges_verified = 0
@@ -584,7 +616,7 @@ def run_part2_compiled_merge_scalar_recovery():
     # REPLACEABLE BACKEND (1) & (2): COMPILED 4-RESIDUAL MERGE-TREE CONTRACTIONS
     # -------------------------------------------------------------------------
     # Charge every merge-tree contraction step explicitly!
-    cost_stats = {"subtree_merge_steps": 0, "root_pair_steps": 0, "decomp_steps": 0}
+    cost_stats = {"subtree_merge_steps": 0, "root_pair_steps": 0, "partner_table_scans": 0, "decomp_steps": 0}
     cur_labels = [{P: (11 * P[0] + 7 * P[1] + i) % Mlab for P in F} for i, F in enumerate(bases)]
 
     def allowed_pts(slot_i: int, pins: List[Tuple[int, int]]) -> List[Tuple[int, int]]:
@@ -630,7 +662,8 @@ def run_part2_compiled_merge_scalar_recovery():
         dX = contract_4leaf_weighted_subtree(0, pins, negate=True)
         dY = contract_4leaf_weighted_subtree(4, pins, negate=False)
         # Root merge: nX + pY == target_st (checked via merge_table!)
-        # Build inverse root lookup for target_st from merge_table
+        # Build inverse root lookup for target_st from merge_table (explicitly charge full table scan!)
+        cost_stats["partner_table_scans"] += len(merge_table)
         partner = {stA: stB for (stA, stB), (stW, _) in merge_table.items() if stW == target_st}
         dist = Counter()
         for stX, cX in dX.items():
@@ -650,27 +683,36 @@ def run_part2_compiled_merge_scalar_recovery():
         assert decoded == exact_w
         return {"count": sum(dist.values()), "weighted": exact_w, "coefficients": Z}
 
-    # 1. Cross-check compiled 4-residual weighted separator against independent 331,776-tuple literal
-    #    enumeration on the EXACT 3 targets of stage2_weighted_reference.py (57/57 coefficient checks!)
+    # 1. Cross-check compiled 4-residual weighted separator against a single independent 331,776-tuple
+    #    literal enumeration accumulating ALL 57 individual generalized-binomial coefficients!
     ref_targets = [points[0], points[8], points[20]]
+    ref_set = set(ref_targets)
+    lit_cnt = {T_pt: 0 for T_pt in ref_targets}
+    lit_wt = {T_pt: 0 for T_pt in ref_targets}
+    lit_Z = {T_pt: [0] * ell for T_pt in ref_targets}
+    for tup in product(*(bases[i] for i in slots)):
+        acc_pt: Point = None
+        for P_i, sgn in zip(tup, signs):
+            Q_i = (P_i[0], (-P_i[1]) % p) if sgn < 0 else P_i
+            acc_pt = e22.ec_add(acc_pt, Q_i, A_ec, p)
+        if acc_pt in ref_set:
+            dv = sum(sgn * cur_labels[i][P_i] for sgn, i, P_i in zip(signs, slots, tup))
+            lit_cnt[acc_pt] += 1
+            lit_wt[acc_pt] += Q_filter(dv)
+            bs = binoms_ell(dv)
+            zvec = lit_Z[acc_pt]
+            for j in range(ell):
+                zvec[j] = (zvec[j] + bs[j]) % mod_ring
+
     coeff_checks = 0
     for T_pt in ref_targets:
         T_st = (0, T_pt[0], T_pt[1])
         res = compiled_weighted_separator(T_st, return_coeffs=True)
-        # Independent literal brute-force check over all 331,776 tuples!
-        b_cnt = 0
-        b_wt = 0
-        for tup in product(*(bases[i] for i in slots)):
-            acc_pt: Point = None
-            for P_i, sgn in zip(tup, signs):
-                Q_i = (P_i[0], (-P_i[1]) % p) if sgn < 0 else P_i
-                acc_pt = e22.ec_add(acc_pt, Q_i, A_ec, p)
-            if acc_pt == T_pt:
-                dv = sum(sgn * cur_labels[i][P_i] for sgn, i, P_i in zip(signs, slots, tup))
-                b_cnt += 1
-                b_wt += Q_filter(dv)
-        assert (b_cnt, b_wt) == (res["count"], res["weighted"])
-        coeff_checks += ell
+        assert (lit_cnt[T_pt], lit_wt[T_pt]) == (res["count"], res["weighted"])
+        for j in range(ell):
+            assert lit_Z[T_pt][j] == res["coefficients"][j], f"Coeff mismatch at target={T_pt}, j={j}"
+            coeff_checks += 1
+    assert coeff_checks == 57
 
     # Verify exact prefix partition identity
     p0 = [(0, 0)] * q_slots; p0[0] = (1, 0)
@@ -811,15 +853,16 @@ def run_part2_compiled_merge_scalar_recovery():
     assert recovered == 43 and decomp_calls == 1100
 
     dt = time.perf_counter() - t0
-    print(f"  [PASS] 4-residual complete-merge transition table compiled: {len(merge_table)}/1,849 unique merges (ZERO ec_add!).")
-    print(f"  [PASS] Bit-for-bit match vs 331,776-tuple literal enumeration: {coeff_checks}/57 series coeffs + prefix partition OK;")
+    print(f"  [PASS] 4-residual complete-merge transition table compiled: {len(merge_table)}/1,849 unique merges ({compile_pred_checks:,} predicate checks; ZERO ec_add!).")
+    print(f"  [PASS] Bit-for-bit match vs single-pass 331,776-tuple literal enumeration: {coeff_checks}/57 individual series coeffs + prefix partition OK;")
     print(f"         exact X|Y boundary-flattening rank == {len(dX_full)} == n (43x43 permutation minor confirmed!).")
     print(f"  [PASS] Complete fixed scalar-recovery contract executed end-to-end (ZERO hidden scalar / log table):")
     print(f"         learned {len(lin_basis)}/10 independent congruences in {sep_calls} separator calls;")
-    print(f"         verified {ntt_merges_verified} merges of ALL recovered witnesses via Crandall p=31 inverse-NTT FA/MID verifier;")
+    print(f"         verified {ntt_merges_verified} merges of ALL recovered witnesses via certified Crandall p=31 (q=4871>2H) global inverse-NTT verifier;")
     print(f"         recovered ALL {recovered}/43 scalars (verified [k]G == T) in {decomp_calls} decomp calls ({dt:.2f}s)!")
-    print(f"  [COST] Honest compiled backend charges (toy contract validation, NOT a sub-sqrt speedup):")
-    print(f"         961 coord pairs scanned (10 FB pts), subtree_merges={cost_stats['subtree_merge_steps']:,},")
+    print(f"  [COST] Complete honest compiled backend charges (frozen toy semantic reference; physical local FA/MID compiler DEFERRED):")
+    print(f"         43 group states, 1,849 transitions ({compile_pred_checks:,} compile checks), 961 coord pairs (10 FB pts),")
+    print(f"         partner_table_scans={cost_stats['partner_table_scans']:,}, subtree_merges={cost_stats['subtree_merge_steps']:,},")
     print(f"         root_pairs={cost_stats['root_pair_steps']:,}, decomp_merges={cost_stats['decomp_steps']:,}.")
 
 

@@ -58,7 +58,28 @@ from scipy.optimize import linprog
 from sympy.polys.domains import QQ
 from sympy.polys.rings import ring
 
-mp.mp.dps = 50
+mp.mp.dps = 80
+mp.iv.dps = 80
+
+
+def mpf_to_frac(x) -> F:
+    """Exact zero-rounding conversion of a finite mpmath mpf / point-ivmpf endpoint to Fraction."""
+    if hasattr(x, "_mpi_"):
+        a_t, b_t = x._mpi_
+        assert a_t == b_t, "Expected point ivmpf endpoint"
+        tup = a_t
+    else:
+        tup = x._mpf_
+    sign, man, exp, _ = tup
+    if man == 0:
+        return F(0)
+    val = F(man << exp, 1) if exp >= 0 else F(man, 1 << (-exp))
+    return -val if sign else val
+
+
+def frac_to_iv(q: F):
+    """Exact interval enclosure of a rational Fraction in 80-digit mp.iv."""
+    return mp.iv.mpf(q.numerator) / mp.iv.mpf(q.denominator)
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
@@ -164,30 +185,51 @@ def gibbs_iv_50(a: List[F], b: List[F], N0: int):
     return (la + lb) / (4 * mp.iv.log(mp.iv.mpf(N0)) / mp.iv.log(2))
 
 
+def subgradient_iv_80(a: List[F], u: List[Tuple[int, ...]],
+                      b: List[F], v: List[Tuple[int, ...]],
+                      k: int) -> Tuple[object, List[object]]:
+    """
+    80-digit mp.iv interval enclosure of convex objective F(tau) = log2(sum 2^-a) + log2(sum 2^-b)
+    and exact KKT subgradient g(tau) = -sum_r eta_r u_r + sum_r theta_r v_r.
+    """
+    ln2 = mp.iv.log(2)
+
+    def side_iv_and_probs(vals: List[F]):
+        m_q = max(-x for x in vals)
+        m_iv = frac_to_iv(m_q)
+        ws = [mp.iv.exp((-frac_to_iv(x) - m_iv) * ln2) for x in vals]
+        s = sum(ws, mp.iv.mpf(0))
+        ps = [w / s for w in ws]
+        l_iv = m_iv + mp.iv.log(s) / ln2
+        return l_iv, ps
+
+    la_iv, pa = side_iv_and_probs(a)
+    lb_iv, pb = side_iv_and_probs(b)
+    eta = [pa[i] - (pa[i + 1] if i + 1 < len(pa) else mp.iv.mpf(0)) for i in range(len(a))]
+    theta = [pb[i] - (pb[i + 1] if i + 1 < len(b) else mp.iv.mpf(0)) for i in range(len(b))]
+    g_iv = []
+    for j in range(k):
+        acc = mp.iv.mpf(0)
+        for r in range(len(a)):
+            if u[r][j]:
+                acc -= eta[r] * u[r][j]
+            if v[r][j]:
+                acc += theta[r] * v[r][j]
+        g_iv.append(acc)
+    F_iv = la_iv + lb_iv
+    return F_iv, g_iv
+
+
 def subgradient_from_profiles(a: List[F], u: List[Tuple[int, ...]],
                               b: List[F], v: List[Tuple[int, ...]],
                               k: int) -> Tuple[float, List[float]]:
-    """
-    Exact convex objective F(tau) = log2(sum 2^-a) + log2(sum 2^-b) and exact KKT subgradient
-    g(tau) = -sum_r eta_r u_r + sum_r theta_r v_r (valid even at valuation ties!).
-    """
-    ma = max(-float(x) for x in a)
-    mb = max(-float(x) for x in b)
-    pa = [2.0 ** (-float(x) - ma) for x in a]
-    pb = [2.0 ** (-float(x) - mb) for x in b]
-    sa, sb = sum(pa), sum(pb)
-    pa = [p / sa for p in pa]
-    pb = [p / sb for p in pb]
-    eta = [pa[i] - (pa[i + 1] if i + 1 < len(pa) else 0.0) for i in range(len(pa))]
-    theta = [pb[i] - (pb[i + 1] if i + 1 < len(pb) else 0.0) for i in range(len(pb))]
-    g = [sum(-eta[r] * u[r][j] + theta[r] * v[r][j] for r in range(len(a))) for j in range(k)]
-    assert abs(sum(g)) < 1e-9, f"Subgradient sum != 0: {sum(g)}"
-    F_val = (ma + math.log2(sa)) + (mb + math.log2(sb))
-    return F_val, g
+    """Float proposal interface backed by 80-digit interval arithmetic."""
+    F_iv, g_iv = subgradient_iv_80(a, u, b, v, k)
+    return float(F_iv.mid), [float(x.mid) for x in g_iv]
 
 
 # =============================================================================
-# KELLEY CUTTING-PLANE GLOBAL CONVEX DUAL OPTIMIZER (CERTIFIED LB <= OPT <= UB!)
+# KELLEY CUTTING-PLANE GLOBAL CONVEX DUAL OPTIMIZER (80d IV + EXACT RATIONAL WEAK DUALITY!)
 # =============================================================================
 
 def kelley_global_convex_dual(eval_oracle_fn, k: int, N0: int,
@@ -195,57 +237,87 @@ def kelley_global_convex_dual(eval_oracle_fn, k: int, N0: int,
                               quant_den: int = 1024) -> Dict:
     """
     Certified global convex optimization of F(tau) on the compact box [-R, R]^{k-1} (tau_{k-1} = 0),
-    where R = ceil(4 * log2(N0)) is proved to contain every tau improving rho = 1!
-    At every step t, eval_oracle_fn(tau_q) returns (F_val, grad_vec, a, b, u, v) via exact Bareiss
-    active-support separation cuts. Solving the master cutting-plane LP:
-      min_{x in [-R, R]^{k-1}, t}  t
-      s.t.  t >= F(tau^{(s)}) + g^{(s)}_{0..k-2} . (x - tau^{(s)}_{0..k-2})  for all s <= iter
-    yields a 100% VALID GLOBAL LOWER BOUND LB <= inf_{tau in R^k} F(tau) <= UB!
+    where R = ceil(4 * log2(N0)) contains every tau improving rho = 1 (for nonzero pieces,
+    nu_1 = min tau and tilde_nu_1 = -max tau => Gibbs product >= 2^(max tau - min tau), so
+    rho < 1 forces spread < 4 log2 N0).
+    CERTIFICATION (independent of HiGHS solver objective/tolerances!):
+      1. Every cut at exact rational x_s uses 80-digit mp.iv enclosures (F_s, g_s) and exact
+         outward-corrected rational affine underestimator F(x) >= b_s + gbar_s . x on [-R, R]^{k-1},
+         with b_s = lower(F_s) - gbar_s . x_s - sum_j e_{sj} (R + |x_{sj}|).
+      2. HiGHS is used ONLY to propose the next query point and final dual multipliers lambda_s.
+      3. Multipliers are clipped >= 0, converted to exact Fractions summing to 1, and certified by
+         exact rational weak duality: min_box F >= sum_s lambda_s b_s - R * ||sum_s lambda_s gbar_s||_1,
+         divided by an 80-digit outward interval of 4 log2(N0)!
     """
-    R_box = float(math.ceil(4.0 * math.log2(N0)))
-    norm_factor = 4.0 * math.log2(N0)
+    R_int = int(math.ceil(4.0 * math.log2(N0)))
+    R_q = F(R_int)
+    R_box = float(R_int)
+    norm_iv = 4 * mp.iv.log(mp.iv.mpf(N0)) / mp.iv.log(2)
+    norm_hi_q = mpf_to_frac(norm_iv.b)
+    norm_lo_q = mpf_to_frac(norm_iv.a)
+    norm_factor = float(norm_iv.mid)
 
     def quantize(x_vec: List[float]) -> List[F]:
         return [F(int(round(v * quant_den)), quant_den) for v in x_vec] + [F(0)]
 
-    cuts: List[Tuple[List[float], float, List[float]]] = []  # (x_s, F_s, g_s[:k-1])
-    best_F = float("inf")
+    cuts_float: List[Tuple[List[float], float, List[float]]] = []
+    # Exact outward-valid rational cuts: (b_s: Fraction, gbar_s: List[Fraction])
+    cuts_exact: List[Tuple[F, List[F]]] = []
+    best_F_hi_q: Optional[F] = None
     best_tau: List[F] = [F(0)] * k
     best_profiles = None
-    best_LB = -float("inf")
+    last_res = None
 
-    # Seed with tau = 0 and axis directions to stabilize initial polytope
     x_cur = [0.0] * (k - 1)
     for it in range(max_iters):
         tau_q = quantize(x_cur)
-        x_exact = [float(t) for t in tau_q[:-1]]
-        F_val, g_full, a, b, u, v = eval_oracle_fn(tau_q)
-        g_red = g_full[:-1]
-        if F_val < best_F:
-            best_F = F_val
+        x_q = tau_q[:-1]
+        x_exact = [float(t) for t in x_q]
+        _, _, a, b, u, v = eval_oracle_fn(tau_q)
+        F_iv, g_iv_full = subgradient_iv_80(a, u, b, v, k)
+        g_iv_red = g_iv_full[:-1]
+
+        # Build exact outward-valid rational underestimator F(x) >= b_s + gbar_s . x on [-R, R]^{k-1}
+        F_lo_q = mpf_to_frac(F_iv.a)
+        F_hi_q = mpf_to_frac(F_iv.b)
+        gbar_q: List[F] = []
+        err_margin_q = F(0)
+        for j in range(k - 1):
+            glo = mpf_to_frac(g_iv_red[j].a)
+            ghi = mpf_to_frac(g_iv_red[j].b)
+            gmid = (glo + ghi) / 2
+            erad = (ghi - glo) / 2
+            assert erad >= 0
+            gbar_q.append(gmid)
+            err_margin_q += erad * (R_q + abs(x_q[j]))
+        b_s_q = F_lo_q - sum(gbar_q[j] * x_q[j] for j in range(k - 1)) - err_margin_q
+        cuts_exact.append((b_s_q, gbar_q))
+
+        if best_F_hi_q is None or F_hi_q < best_F_hi_q:
+            best_F_hi_q = F_hi_q
             best_tau = tau_q
             best_profiles = (a, b)
-        cuts.append((x_exact, F_val, g_red))
 
-        # Solve cutting-plane master LP: variables = [x_0, ..., x_{k-2}, t]
-        # Constraint: g_s . x - t <= g_s . x_s - F_s
+        F_mid = float(F_iv.mid)
+        g_mid = [float(g_iv_red[j].mid) for j in range(k - 1)]
+        cuts_float.append((x_exact, F_mid, g_mid))
+
+        # Proposal master LP: variables = [x_0, ..., x_{k-2}, t]
+        # Constraint: g_s . x - t <= -b_s (using outward b_s_q)
         A_ub = []
         b_ub = []
-        for xs, Fs, gs in cuts:
-            A_ub.append(list(gs) + [-1.0])
-            b_ub.append(sum(gs[j] * xs[j] for j in range(k - 1)) - Fs)
+        for bs_q, gq in cuts_exact:
+            A_ub.append([float(g) for g in gq] + [-1.0])
+            b_ub.append(float(-bs_q))
         c_obj = [0.0] * (k - 1) + [1.0]
         bounds = [(-R_box, R_box)] * (k - 1) + [(None, None)]
         res = linprog(c_obj, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
         assert res.success, f"Master LP failed at iter {it}: {res.message}"
-        lp_LB = float(res.fun)
-        if lp_LB > best_LB:
-            best_LB = lp_LB
-        gap = (best_F - best_LB) / norm_factor
+        last_res = res
+        gap = (float(best_F_hi_q) - float(res.fun)) / norm_factor
         if gap < tol:
             break
         x_next = [float(res.x[j]) for j in range(k - 1)]
-        # Safeguard against stalled quantized repeat: damp toward best_tau if identical
         if quantize(x_next) == tau_q:
             x_best = [float(t) for t in best_tau[:-1]]
             x_next = [0.5 * (x_next[j] + x_best[j]) for j in range(k - 1)]
@@ -253,18 +325,47 @@ def kelley_global_convex_dual(eval_oracle_fn, k: int, N0: int,
                 break
         x_cur = x_next
 
-    # Compute exact 50-digit interval upper bound at best_tau!
-    assert best_profiles is not None
-    rho_iv = gibbs_iv_50(best_profiles[0], best_profiles[1], N0)
+    # EXACT RATIONAL WEAK DUALITY CERTIFICATION (completely independent of HiGHS objective!)
+    # HiGHS inequality duals res.ineqlin.marginals are <= 0 for A_ub x <= b_ub -> lambda_s = max(0, -marginal_s).
+    assert last_res is not None and best_profiles is not None and best_F_hi_q is not None
+    raw_lam = [max(0.0, -float(m)) for m in last_res.ineqlin.marginals]
+    if sum(raw_lam) <= 0.0:
+        # Fallback: uniform over active cuts if marginals degenerate
+        raw_lam = [1.0] * len(cuts_exact)
+    lam_q_unnorm = [F(lam).limit_denominator(10 ** 12) for lam in raw_lam]
+    lam_sum = sum(lam_q_unnorm, F(0))
+    assert lam_sum > 0
+    lam_q = [l / lam_sum for l in lam_q_unnorm]
+    assert sum(lam_q, F(0)) == 1 and all(l >= 0 for l in lam_q)
+
+    # Exact rational weak-duality bound: min_box F >= sum_s lam_s b_s - R * ||sum_s lam_s gbar_s||_1
+    comb_b = sum((lam_q[s] * cuts_exact[s][0] for s in range(len(cuts_exact))), F(0))
+    comb_g_l1 = F(0)
+    for j in range(k - 1):
+        gj = sum((lam_q[s] * cuts_exact[s][1][j] for s in range(len(cuts_exact))), F(0))
+        comb_g_l1 += abs(gj)
+    F_LB_exact_q = comb_b - R_q * comb_g_l1
+
+    # Outward normalized exact rational endpoints (positive numerator divided by upper/lower 80d norm bound)
+    assert F_LB_exact_q > 0 and best_F_hi_q > 0
+    rho_LB_exact_q = F_LB_exact_q / norm_hi_q
+    rho_UB_exact_q = best_F_hi_q / norm_lo_q
+    assert rho_LB_exact_q <= rho_UB_exact_q, f"Weak duality inverted: {float(rho_LB_exact_q)} > {float(rho_UB_exact_q)}"
+
+    # Outward-rounded readable floats (floor/ceil at 1e-12 precision so readable floats stay valid outward bounds!)
+    rho_LB_out = math.floor(float(rho_LB_exact_q) * 1e12) / 1e12
+    rho_UB_out = math.ceil(float(rho_UB_exact_q) * 1e12) / 1e12
     return {
-        "rho_LB": best_LB / norm_factor,
-        "rho_UB_iv_hi": float(rho_iv.b),
-        "rho_UB_iv_lo": float(rho_iv.a),
-        "gap": float(rho_iv.b) - best_LB / norm_factor,
-        "iters": len(cuts),
+        "rho_LB": rho_LB_out,
+        "rho_UB_iv_hi": rho_UB_out,
+        "rho_LB_exact_q": rho_LB_exact_q,
+        "rho_UB_exact_q": rho_UB_exact_q,
+        "gap": rho_UB_out - rho_LB_out,
+        "iters": len(cuts_exact),
         "best_tau": [str(t) for t in best_tau],
         "R_box": R_box,
         "best_tau_frac": best_tau,
+        "weak_duality_exact": True,
     }
 
 
@@ -349,8 +450,8 @@ def run_part1_pure_corner_and_convex_optimizer():
     assert res_b4["rho_LB"] <= res_b4["rho_UB_iv_hi"]
     assert res_b4["gap"] < 1e-5
     assert abs(res_b4["rho_UB_iv_hi"] - 0.9683758977) < 1e-6
-    print(f"  [PASS] Kelley global convex dual on N0=2 Brauer ({res_b4['iters']} cuts, {dt:.2f}s, R={res_b4['R_box']:.0f}):")
-    print(f"         GLOBAL LB = {res_b4['rho_LB']:.8f} <= rho* <= 50d-IV UB = {res_b4['rho_UB_iv_hi']:.8f} (gap = {res_b4['gap']:.2e}!)")
+    print(f"  [PASS] Certified 80d-IV + exact rational weak-duality Kelley on N0=2 Brauer ({res_b4['iters']} cuts, {dt:.2f}s, R={res_b4['R_box']:.0f}):")
+    print(f"         EXACT-WD LB = {res_b4['rho_LB']:.9f} <= rho* <= 80d-IV UB = {res_b4['rho_UB_iv_hi']:.9f} (gap = {res_b4['gap']:.2e}!)")
 
 
 # =============================================================================
@@ -573,9 +674,16 @@ def run_part2_partition_algebra_and_theorem_w26():
         # Functional L_0 on B_0: (1/(N0-1))*(B0[0,0]+B0[0,1]) + B0[1,0] + B0[1,1] == 1^T M 1 / (N0*(N0-1))
         L0 = sp.Matrix([sp.Rational(1, N0 - 1), sp.Rational(1, N0 - 1), 1, 1] + [0] * 11)
         assert G_w.T * L0 == L0 and (L0.T * w_I)[0] == sp.Rational(N0, N0 - 1)
-        # Functional L_1 on B_1: B1[2,2] == (1 kron v)^T M (1 kron v) / (2*N0)
-        L1 = sp.Matrix([0] * 12 + [1, 0, 0])
+        # Functional L_1 on B_1: exact quadratic form (1 kron v)^T M (1 kron v) / (2*N0)
+        # In the chosen nonorthogonal basis (u0, u1, u2), this equals B1[2,2] + (1/N0)*B1[0,2]
+        # (indices 12 and 6 in the 15-dim Wedderburn vector)! Verify directly on all 15 orbit matrices!
+        L1 = sp.Matrix([0] * 6 + [sp.Rational(1, N0)] + [0] * 5 + [1, 0, 0])
         assert G_w.T * L1 == L1 and (L1.T * w_I)[0] == 1
+        u2_vec = np.array([1 if j == 0 else (-1 if j == 1 else 0) for i in range(N0) for j in range(N0)], dtype=int)
+        for m_idx, O_mat in enumerate(alg["O_basis"]):
+            qf_val = sp.Rational(int(u2_vec @ O_mat @ u2_vec), 2 * N0)
+            wedd_col = alg["T_sp"].col(m_idx)
+            assert (L1.T * wedd_col)[0] == qf_val, f"L1 mismatch on orbit {m_idx}"
         # Functional L_3 on {b_2, b_3}: b_2 + b_3 == 2 * alpha_id (diagram basis!)
         L3 = sp.Matrix([0] * 13 + [1, 1])
         assert G_w.T * L3 == L3 and (L3.T * w_I)[0] == 2
@@ -584,7 +692,7 @@ def run_part2_partition_algebra_and_theorem_w26():
         S_N0 = 1 + (N0 - 1) + d_plus
         assert S_N0 == N0 * (N0 - 1) // 2
         rho_w26 = math.log2(S_N0) / (2.0 * math.log2(N0))
-        print(f"  [PASS] P_2({N0}): exact det(T)={alg['det_T']}, G_wedd^2=I_15, L_0/L_1/L_3 Gamma-invariant verified!")
+        print(f"  [PASS] P_2({N0}): exact det(T_sp[15x15])={alg['det_T']}, G_wedd^2=I_15, L_0/L_1/L_3 exact on 15/15 orbits!")
         print(f"         Disjoint block multiplicity sum = 1 + {N0-1} + {d_plus} = C({N0},2) = {S_N0} => rho_dual >= {rho_w26:.8f}")
 
     # Verify elementary integer inequality closing ALL N0 >= 5 in P_2(N0) with ZERO floating dependence!
@@ -633,7 +741,7 @@ def run_part2_partition_algebra_and_theorem_w26():
 
     print(f"\n  [PASS] Explicit exact rational k=4 rank-feasible pencil in P_2(5): [F, K, M_3a, M_3b]:")
     print(f"         Exact 25x25 ranks = {rks_k4}, max r_i*s_i = {max_prod} <= 94 (corner floor {math.log2(max_prod)/(4*math.log2(5)):.4f} < 1/sqrt2);")
-    print(f"         sum min(r_i, s_i) = {sum_min} < 25 => GUARANTEED disjoint determinant Newton polytopes!")
+    print(f"         sum min(r_i, s_i) = {sum_min} < 25 (sufficient screen => disjoint determinant Newton polytopes; NOT necessary in general!).")
 
     # Run Kelley global convex dual optimizer using exact Wedderburn block oracle!
     G_pieces_w = [G5 * w for w in pieces_w]
@@ -647,16 +755,16 @@ def run_part2_partition_algebra_and_theorem_w26():
     t0 = time.perf_counter()
     res_k4 = kelley_global_convex_dual(oracle_p2_k4, k=4, N0=5, tol=1e-5, max_iters=120)
     dt = time.perf_counter() - t0
-    assert res_k4["rho_LB"] <= res_k4["rho_UB_iv_hi"] and res_k4["gap"] < 1e-4
+    assert res_k4["rho_LB_exact_q"] <= res_k4["rho_UB_exact_q"] and res_k4["gap"] < 1e-4
 
     # Cross-check the exact 25x25 full Q[z] Bareiss profile at the certified global optimum!
     tau_opt = res_k4["best_tau_frac"]
     a_full, _, divs_M = bareiss_profile_with_witnesses(pieces_M, tau_opt)
     b_full, _, divs_G = bareiss_profile_with_witnesses(pieces_G, [-t for t in tau_opt])
     rho_full_iv = gibbs_iv_50(a_full, b_full, 5)
-    assert abs(float(rho_full_iv.b) - res_k4["rho_UB_iv_hi"]) < 1e-12
-    print(f"  [PASS] Kelley global convex dual on P_2(5) k=4 pencil ({res_k4['iters']} cuts, {dt:.2f}s, R={res_k4['R_box']:.0f}):")
-    print(f"         GLOBAL LB = {res_k4['rho_LB']:.8f} <= rho* <= 50d-IV UB = {res_k4['rho_UB_iv_hi']:.8f} (gap = {res_k4['gap']:.2e});")
+    assert abs(float(rho_full_iv.b) - res_k4["rho_UB_iv_hi"]) < 1e-11
+    print(f"  [PASS] Certified 80d-IV + exact rational weak-duality Kelley on P_2(5) k=4 pencil ({res_k4['iters']} cuts, {dt:.2f}s, R={res_k4['R_box']:.0f}):")
+    print(f"         EXACT-WD LB = {res_k4['rho_LB']:.9f} <= rho* <= 80d-IV UB = {res_k4['rho_UB_iv_hi']:.9f} (gap = {res_k4['gap']:.2e});")
     print(f"         25x25 FULL Q[z] Bareiss cross-check EXACT match: {float(rho_full_iv.b):.10f} ({divs_M+divs_G:,} exact poly divs)!")
 
     # Also globally certify N0=5 Brauer k=3 to confirm global optimality of 0.88889657!
@@ -670,9 +778,9 @@ def run_part2_partition_algebra_and_theorem_w26():
         return Fv, gv, a, b, u, v
 
     res_b5 = kelley_global_convex_dual(oracle_b5, k=3, N0=5, tol=1e-5, max_iters=80)
-    assert res_b5["rho_LB"] <= res_b5["rho_UB_iv_hi"] and res_b5["gap"] < 1e-4
-    print(f"  [PASS] Kelley global convex dual on N0=5 Brauer ({res_b5['iters']} cuts):")
-    print(f"         GLOBAL LB = {res_b5['rho_LB']:.8f} <= rho* <= 50d-IV UB = {res_b5['rho_UB_iv_hi']:.8f} (gap = {res_b5['gap']:.2e})!")
+    assert res_b5["rho_LB_exact_q"] <= res_b5["rho_UB_exact_q"] and res_b5["gap"] < 1e-4
+    print(f"  [PASS] Certified 80d-IV + exact rational weak-duality Kelley on N0=5 Brauer ({res_b5['iters']} cuts):")
+    print(f"         EXACT-WD LB = {res_b5['rho_LB']:.9f} <= rho* <= 80d-IV UB = {res_b5['rho_UB_iv_hi']:.9f} (gap = {res_b5['gap']:.2e})!")
 
 
 # =============================================================================

@@ -5,19 +5,21 @@ Experiment 26: Structured Elliptic-Product / Square-Root Velu (arXiv:2003.10118)
                Finite-Field Character Bound, and Strict Epistemic Corrections on exp24.
 
 Implements and advances Track A (Work Package A) after commit 5ee6a72:
-  Part 1 (Exact Nested-Resultant Box Recognizer & Fast Otilde(A) Product-Tree Baseline):
+  Part 1 (Exact Nested-Resultant Box Recognizer & Product-Tree Baseline):
     - Implements the exact symmetric injective box recognizer:
         R_A(T) = U_A(T) * V_A(T) * Res_u(U_A(u), Res_v(V_A(v), S_3(u, v, T)))  (deg = 2*A*(A+1)),
       where U_A(X) = prod_{a=1}^A (X - x([a]G)) and V_A(X) = prod_{b=1}^A (X - x([b]H)).
     - Implements BOTH:
         (a) Exact expanded resultant verification across ALL points of E/F_131 (|E|=127, A=2,3) and
-            E/F_1039 (|E|=1033, A=3,6) — 100% exact box membership!
-        (b) Fast Otilde(A) subproduct-tree / biquadratic Velu-style point-input evaluator
-            (Bernstein-De Feo-Leroux-Smith, arXiv:2003.10118 Theorem 4.11 baseline) using product
-            trees + fast polynomial remainder / multipoint evaluation of the biquadratic S_3 factor
+            E/F_1039 (|E|=1033, A=3,6) — 100% exact box membership (including lc(q_b)^(A - deg r_b)
+            leading-coefficient factor verified 126/126 on exact resultant values!);
+        (b) Subproduct-tree / biquadratic Velu-style point-input evaluator
+            (Bernstein-De Feo-Leroux-Smith, arXiv:2003.10118 Theorem 4.11 architecture, with
+            schoolbook prototype here and true quasilinear split-FFT + Newton in exp28 Part 1)
             WITHOUT expanding the degree-2A(A+1) polynomial R_A(T) — plugged directly into our exact
             O(log n)-query monotone-ray fixed-box scalar decoder (unknown target T, NO log table!),
-            with complete preprocessing, memory, and online query cost accounting!
+            with explicit extended-rectangle no-alias guard (4A < s and 4As + 2A < n) and complete
+            preprocessing, tree-storage, and online query cost accounting!
   Part 2 (Exact Divisor-Equality Translation Recurrence F_{2L} & Compression Diagnosis):
     - Verifies the exact divisor-equality recurrence
         F_{2L}(P) = c_L * F_L(P - [L]G) * F_L(P + [L]G) * (x(P) - x([L]G))^(2L+1)
@@ -26,10 +28,10 @@ Implements and advances Track A (Work Package A) after commit 5ee6a72:
       elliptic-net reformulation of F_L(P) and whether translated evaluations {F_L(P + rG)} admit
       a low-dimensional linear/algebraic recurrence (like psi_k's 8-tuple). Proves by exact pole-
       divisor separation that the translated rational functions {F_L(P + rG)}_{r=0..L-1} have
-      disjoint order-2L poles at -[r]G and therefore span a FULL L-dimensional subspace over F_p(E)
-      (verified via exact rank = L on E/F_131 and E/F_1039!) — explaining algebraically why naive
-      F_{2L} branching stays linear unless a genuinely non-linear/compressed evaluation compresses
-      the translated point-evaluation tree.
+      disjoint order-2L poles at -[r]G and therefore span a FULL L-dimensional subspace over the
+      constant field F_p (verified via exact rank = L on > 2*L^2 common nonpole points of E/F_131
+      and E/F_1039!) — explaining algebraically why naive F_{2L} branching stays linear unless a
+      genuinely non-linear/compressed evaluation compresses the translated point-evaluation tree.
   Part 3 (Kohel-Shparlinski Character-Sum Bound Verification & Strict Corrections to exp24 Scope):
     - Verifies Kohel-Shparlinski's exact finite-field interval-threshold bound
         |Bhat(j)| <= D/n + 2*D*sqrt(p)*(1 + log p)/n
@@ -268,25 +270,31 @@ def velu_biquadratic_box_eval(t: int, U_poly: List[int], V_poly: List[int],
         rems = nxt
 
     # Now for each leaf b, r_b(u) = U_A(u) mod q_b(u) has degree <= 1, so Res(r_b, q_b) takes O(1) ops!
+    # Exact resultant identity (for even deg(q_b) = 2):
+    #   Res_u(U_A, q_b) = lc(q_b)^(deg(U_A) - deg(r_b)) * Res_u(r_b, q_b)
+    deg_U = len(U_poly) - 1
     acc = (ut * vt) % p
     if ctr is not None:
         ctr.muls += 1
     for qb, rb in zip(quads, rems):
         if len(rb) == 1 and rb[0] == 0:
             return 0
-        # Exact resultant Res_u(U_A, q_b) = (-1)^{deg(U)*deg(q)} * lc(q_b)^{deg(U)-deg(rb)} * Res_u(rb, q_b)
+        deg_q = len(qb) - 1
+        deg_r = len(rb) - 1
         val = poly_resultant(rb, qb, p, ctr)
         if val == 0:
             return 0
-        acc = (acc * val) % p
+        sign_fac = -1 if ((deg_q * (deg_U - deg_r)) & 1) else 1
+        lc_fac = pow(qb[-1], deg_U - deg_r, p)
+        acc = (acc * sign_fac * lc_fac * val) % p
         if ctr is not None:
-            ctr.muls += 1
+            ctr.muls += 2
     return acc
 
 
 def run_part1_velu_resultant_box_baseline():
     print("=" * 94)
-    print("PART 1: EXACT NESTED-RESULTANT BOX RECOGNIZER & Otilde(A) PRODUCT-TREE VELU BASELINE")
+    print("PART 1: EXACT NESTED-RESULTANT BOX RECOGNIZER (PRODUCT-TREE PROTOTYPE; Otilde(A) ARCH)")
     print("=" * 94)
 
     for label, p, A_c, B_c, n, G, rad in [
@@ -325,6 +333,7 @@ def run_part1_velu_resultant_box_baseline():
         V_tree = build_product_tree(V_xs, p, prep_ctr)
         U_poly = U_tree[-1][0]
         V_poly = V_tree[-1][0]
+        tree_words = sum(len(node) for lvl in U_tree for node in lvl) + sum(len(node) for lvl in V_tree for node in lvl)
 
         # Verify 100% exact membership on ALL n points of E(F_p) on first 3 cases, and 120 sample pts on A=6
         q_ctr = OpCounter()
@@ -336,19 +345,38 @@ def run_part1_velu_resultant_box_baseline():
         assert len(all_pts) == n
 
         test_pts = all_pts if (n <= 127 or rad <= 3) else (list(box_pts)[:40] + [P for P in all_pts if P not in box_pts][:80])
+        exact_val_matches = 0
         for P in test_pts:
-            pred = True if P is None else (velu_biquadratic_box_eval(P[0], U_poly, V_poly, V_xs, A_c, B_c, p, q_ctr) == 0)
+            if P is None:
+                pred = True
+            else:
+                ev = velu_biquadratic_box_eval(P[0], U_poly, V_poly, V_xs, A_c, B_c, p, q_ctr)
+                pred = (ev == 0)
+                if p == 131 and rad == 3:
+                    # Independently verify EXACT resultant value (not just zero/nonzero!)
+                    ref_v = (poly_eval(U_poly, P[0], p) * poly_eval(V_poly, P[0], p)) % p
+                    for vb in V_xs:
+                        ref_v = (ref_v * poly_resultant(U_poly, s3_poly_in_u(vb, P[0], A_c, B_c, p), p)) % p
+                    assert ev == ref_v, f"Exact resultant value mismatch at {P}: {ev} != {ref_v}"
+                    if P == (108, 80):
+                        assert ev == 104
+                    exact_val_matches += 1
             assert pred == (P in box_pts), f"Resultant recognizer mismatch at {P}!"
 
         avg_q_muls = q_ctr.muls / max(1, len(test_pts) - (1 if None in test_pts else 0))
-        print(f"  [PASS] {label}: {len(test_pts):4d}/{len(test_pts):4d} EXACT membership (deg R_A={2*rad*(rad+1)});")
-        print(f"         prep: {prep_ctr.summary()} (mem={2*rad} field words); avg query: {avg_q_muls:.1f} F_p muls.")
+        extra_v = f"; exact values {exact_val_matches}/126 (P=(108,80)->104)" if (p == 131 and rad == 3) else ""
+        print(f"  [PASS] {label}: {len(test_pts):4d}/{len(test_pts):4d} EXACT membership (deg R_A={2*rad*(rad+1)}{extra_v});")
+        print(f"         prep: {prep_ctr.summary()} (2A={2*rad} pts, tree={tree_words} words); avg query: {avg_q_muls:.1f} schoolbook F_p muls.")
 
     # Plug the point-input resultant recognizer directly into the O(log n)-query monotone-ray decoder
     # on E/F_1039 (n = 1033, generic box s = 33, A = 7 => |S_A| = 225, q = 0.218) — ZERO log table!
+    # Explicit extended-rectangle no-alias guard: 4*A < s and 4*A*s + 2*A < n!
     p, A_c, B_c, n, G = 1039, 0, 6, 1033, (1, 79)
     rad = 7
     s_step = math.isqrt(n) + 1  # 33
+    assert 4 * rad < s_step and 4 * rad * s_step + 2 * rad < n, "Extended-rectangle no-alias guard failed!"
+    # Regression check: confirm n=127, s=12, A=4 fails the extended-rectangle guard despite injective box!
+    assert not (4 * 4 < 12 and 4 * 4 * 12 + 2 * 4 < 127)
     H = e18.ec_mul_affine(s_step, G, A_c, p)
     prep_ctr = OpCounter()
     U_xs, V_xs = [], []
@@ -411,9 +439,9 @@ def run_part1_velu_resultant_box_baseline():
         n_ok += 1
         total_queries += q_calls
 
-    print(f"  [PASS] End-to-end unknown-target scalar recovery via Velu-resultant point oracle (n=1033, A=7):")
+    print(f"  [PASS] End-to-end unknown-target scalar recovery via Velu-resultant point oracle (n=1033, A=7, extended-rect guard OK):")
     print(f"         {n_ok}/5 EXACT recoveries (avg {total_queries/n_ok:.1f} box queries, ZERO log table);")
-    print(f"         prep: {prep_ctr.summary()}; total online decoder work: {dec_ctr.summary()} (~Theta(A) baseline!).")
+    print(f"         prep: {prep_ctr.summary()}; schoolbook prototype online work: {dec_ctr.summary()} (true Otilde(A) FLINT backend in exp28!).")
 
 
 # =============================================================================
@@ -481,7 +509,8 @@ def run_part2_f2l_recurrence_and_compression_diagnosis():
         # so the translated rational function F_L(P + [r]G) has a pole of order 2L ONLY at [-r]G!
         # Because the points {-[r]G : r = 0..L-1} are pairwise distinct (ord(G) = n > L), the L
         # translated rational functions have DISJOINT pole supports and are therefore STRICTLY LINEARLY
-        # INDEPENDENT over F_p(E) (full rank = L, ZERO linear state compression across shifts!).
+        # INDEPENDENT over the constant field F_p (full rank = L over F_p, with > 2L^2 common nonpole
+        # rational points guaranteeing injectivity of evaluation; note: NOT over F_p(E) where dim = 1!).
         L_test = 8
         xs_L = [pts[a][0] for a in range(1, L_test + 1)]
         # Sample 20 non-pole evaluation points P_m (k in [20, 39]) and compute exact F_p matrix rank!
