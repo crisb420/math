@@ -468,13 +468,21 @@ def run_part1_sl2_nested_closure():
             raise RuntimeError(f"Tampered cert accepted: {bad_tag}")
         except AssertionError:
             pass
+    def _fmt_lb(q_val: Q, digits: int = 8) -> str:
+        sc = 10 ** digits
+        return f"{math.floor(q_val * sc) / sc:.{digits}f}"
+
+    def _fmt_ub(q_val: Q, digits: int = 8) -> str:
+        sc = 10 ** digits
+        return f"{math.ceil(q_val * sc) / sc:.{digits}f}"
+
     print(
         f"  [PASS 1B] Frozen N_0=14 PURE-INTEGER Gibbs certificate (ZERO SciPy, ZERO mpmath, ZERO float!):\n"
-        f"            exact Fraction = {v14.numerator}/{v14.denominator} = {float(v14):.8f} > 1/sqrt(2) (tamper checks 3/3 rejected!)"
+        f"            exact Fraction = {v14.numerator}/{v14.denominator} >= {_fmt_lb(v14)} > 1/sqrt(2) (tamper checks 3/3 rejected!)"
     )
 
     # N_0 = 14 ablation:
-    print("\n  [ABLATION AT N_0 = 14 (d = 196, elementary H_elem ONLY)]:")
+    print("\n  [ABLATION AT N_0 = 14 (d = 196, elementary H_elem ONLY, OUTWARD ENDPOINTS)]:")
     for label, ext, nst in [
         ("Single-cut only (W2.11A)", False, False),
         ("Top-level mixed minors only", True, False),
@@ -482,14 +490,14 @@ def run_part1_sl2_nested_closure():
     ]:
         _, nrows, lb_i, lb_iv, ub = solve_and_certify_nested(14, nested=nst, extend=ext, iterations=180)
         closed = (2 * lb_i * lb_i > 1)
-        print(f"    {label:<36s}: rows={nrows:3d} | int4096={float(lb_i):.8f} | 120d-IV={float(lb_iv):.8f} | UB={float(ub):.8f} | closed={closed}")
+        print(f"    {label:<36s}: rows={nrows:3d} | int4096>={_fmt_lb(lb_i)} | 120d-IV>={_fmt_lb(lb_iv)} | UB<={_fmt_ub(ub)} | closed={closed}")
         if ext:
             assert closed
         else:
             assert 2 * ub * ub < 1
 
     # Full range N_0 = 14..24:
-    print("\n  [THEOREM W2.12A — ELEMENTARY H_elem + NESTED MIXED MINORS (ALL N_0 = 14..23 PROVED CLOSED, N_0 = 24 OPEN)]:")
+    print("\n  [THEOREM W2.12A — ELEMENTARY H_elem + NESTED MIXED MINORS (ALL N_0 = 14..23 PROVED CLOSED, N_0 = 24 OPEN, OUTWARD)]:")
     print(f"    {'N_0':>3} | {'d':>3} | {'|P|':>3} | {'caps':>4} | {'PURE-INT LB (4096)':>18} | {'120d-IV LB':>12} | {'120d-IV UB':>12} | {'Verdict'}")
     print("    " + "-" * 90)
     for n in range(14, 25):
@@ -502,7 +510,7 @@ def run_part1_sl2_nested_closure():
             assert 2 * ub * ub < 1
             verdict = "OPEN RELAXED (NOT claimed attainable!)"
         print(
-            f"    {n:3d} | {n*n:3d} | {m:3d} | {nrows:4d} | {float(lb_i):18.8f} | {float(lb_iv):12.8f} | {float(ub):12.8f} | {verdict}"
+            f"    {n:3d} | {n*n:3d} | {m:3d} | {nrows:4d} | {_fmt_lb(lb_i):>18s} | {_fmt_lb(lb_iv):>12s} | {_fmt_ub(ub):>12s} | {verdict}"
         )
 
 

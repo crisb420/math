@@ -1137,6 +1137,16 @@ def run_part4_miller_cocycle_and_genus2_collapse():
     assert raw_p4 == 0 and red_p4 == 1893 and legendre(red_p4, p) == 1
     print(f"  [PASS] Removable 0/0 audit at P=[4]G={P4}, m=1044: raw miller_f={raw_p4}, true reduced g_{{Q,Q}}(G)={red_p4} (chi=+1)!")
 
+    # Explicit local-jet check of the removable 0/0 tangent/vertical cancellation at k=1044, q=1 (Q=[1044]G, -2Q=G):
+    Q1044 = pts[1044]
+    lv_rem, vv_rem, _ = ec_line_eval(Q1044, Q1044, G, A, p)
+    assert lv_rem == 0 and vv_rem == 0  # raw simultaneous vanishing!
+    slope_q = (3 * Q1044[0] ** 2 + A) * pow(2 * Q1044[1], -1, p) % p
+    y1_g = (3 * G[0] ** 2 + A) * pow(2 * G[1], -1, p) % p
+    jet_c = (y1_g - slope_q) % p  # leading coefficient of (l_{Q,Q}(x,y)) / (x - x(G)) in u = x - x(G)!
+    assert jet_c == 1172 and legendre(jet_c, p) == -1
+    print(f"  [PASS] Local-jet removable 0/0 check at k=1044, q=1 (Q={Q1044}, -2Q=G): raw=(0,0), true local unit=(v=0, c={jet_c}, chi=-1)!")
+
     # Even swapped-base reduced chord score b(Q) = chi(g_{Q,Q}(G)): exact Fourier magnitude permutation |a_q_hat(j)| == |b_hat(j*q^-1 mod n)|!
     def reduced_chord_even(q_i: int, k_i: int) -> int:
         Q_pt = pts[(q_i * k_i) % n]

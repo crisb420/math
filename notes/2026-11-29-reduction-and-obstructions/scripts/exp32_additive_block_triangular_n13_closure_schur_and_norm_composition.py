@@ -26,15 +26,15 @@ Experiment 32 (Dual-Front Breakthroughs — Workstream 2 & Workstream 3):
           matrices, arbitrary overshoot!) using ONLY elementary H_elem + Shared Determinant-Hessian (jet=2),
           passing every single certificate through an independent ZERO-SciPy verifier asserting
           2 * rho_lb_q^2 > 1 in exact Python Fraction arithmetic!
-        - Also certifies the tighter H_add bounds at N_0 in {8, 11, 12, 13} (N_0 = 13: >= 0.7077+) and
-          records N_0 = 14 as the NEW first relaxed-envelope open base ([0.7052, 0.7061], NOT claimed attainable).
+        - Also certifies the tighter H_add bounds at N_0 in {8, 11, 12, 13} (N_0 = 13: >= 0.70774846) and
+          records N_0 = 14 as the first single-cut relaxed-envelope open base ([0.705509, 0.705903], NOT claimed attainable).
         - Tensor-Power Corollary: ANY regrouped lift with N_0' <= 13 — including t <= 3 for N_0 = 2
           (N_0' <= 8) and t <= 2 for N_0 = 3 (N_0' = 9) — is now unconditionally closed in the minor-support dual!
-    1C. Theorem W2.11C (Asymptotic Limitation of ALL Single-Cut Rank-Product Hyperbolas):
-        - Proves analytically and verifies numerically (N = 8..50) that NO single-cut hyperbola
-          r * s >= alpha * N^2 (even alpha = 1.0!) closes all N_0 -> inf in the single-cut Pareto-Hessian
-          relaxation (continuous log profile T(theta) = theta * log2 N gives rho -> 1/2; alpha = 1.0 crosses
-          below 1/sqrt(2) by N = 30), and exhibits explicit 0/1 rational matrices achieving r * s == N^2:
+    1C. Theorem W2.11C (Asymptotic Limitation of Tested Single-Cut Rank-Product Hyperbola Relaxations):
+        - Proves analytically and verifies numerically (N = 8..100) that the tested single-cut hyperbola
+          relaxations r * s >= alpha * N^2 (including alpha = 1.0) fail to close large N_0 in the single-cut
+          Pareto-Hessian relaxation (limiting envelope 1/2; alpha = 1.0 gives UB <= 0.694001 at N = 50 and
+          <= 0.676418 at N = 100), and exhibits explicit 0/1 rational matrices achieving r * s == N^2:
           (4, 4) at N = 4 via K_2 kron I_4 and (3, 12) at N = 6 via (I_9 - F_3) kron K_2!
 
   PART 2 (Workstream 2 — Exact Schur-Weyl t = 3 Actual-Rank Engine at N_0 = 2 & Finite-t Methodology):
@@ -136,9 +136,9 @@ def H_elem(a: int, b: int, r: int) -> int:
 @lru_cache(maxsize=None)
 def has_kronecker_subrep(a: int, b: int, m: int, j: int, r: int) -> bool:
     """
-    Schofield (1992) Theorem 3.3 / Crawley-Boevey (1996) Theorem 7.1 criterion for universal existence
-    of an (m, j)-subrepresentation of the r-Kronecker quiver K_r of dimension vector (a, b), upgraded
-    from general to ALL representations by properness of Gr(m, a) x Gr(j, b).
+    Schofield (1992) Theorem 3.3 / Crawley-Boevey (Dec 1993, Geometry of Representations of Algebras, §7, pp. 34-35)
+    criterion for universal existence of an (m, j)-subrepresentation of the r-Kronecker quiver K_r of dimension
+    vector (a, b), upgraded from general to ALL representations by properness of Gr(m, a) x Gr(j, b).
     """
     if m < 0 or j < 0 or m > a or j > b:
         return False
@@ -563,10 +563,18 @@ def run_part1_additive_block_triangular_and_n13_closure():
                         Cs = [rng.standard_normal((b, a)) + 1j * rng.standard_normal((b, a)) for _ in range(r)]
                     assert op_rank(a, b, As, Cs) >= lb
                     mat_checks += 1
-    print(f"  [PASS] Matrix stress verification: {mat_checks}/{mat_checks} rectangular & square tests satisfy rank(T) >= H_add >= H_elem!")
+    print(f"  [PASS] Numerical complex-matrix stress verification (NumPy SVD tol=1e-8; not part of exact certs): {mat_checks}/{mat_checks} tests satisfy rank(T) >= H_add >= H_elem!")
+
+    def _fmt_lb(q_val: Q, digits: int = 8) -> str:
+        sc = 10 ** digits
+        return f"{math.floor(q_val * sc) / sc:.{digits}f}"
+
+    def _fmt_ub(q_val: Q, digits: int = 8) -> str:
+        sc = 10 ** digits
+        return f"{math.ceil(q_val * sc) / sc:.{digits}f}"
 
     # 1B. 120-DIGIT mpmath.iv EXACT RATIONAL WEAK-DUALITY + ZERO-SCIPY VERIFICATION THROUGH N_0 = 13!
-    print("\n  [THEOREM W2.11A — UNCONDITIONAL ALL-k CLOSURE THROUGH N_0 = 13 (ELEMENTARY H_elem + HESSIAN, 120d-IV ZERO-SCIPY)]:")
+    print("\n  [THEOREM W2.11A — UNCONDITIONAL ALL-k CLOSURE THROUGH N_0 = 13 (ELEMENTARY H_elem + HESSIAN, 120d-IV ZERO-SCIPY, OUTWARD ENDPOINTS)]:")
     for N0 in range(2, 14):
         ch = pareto_frontier_from_H(N0, H_elem)
         res = certify_fused_120d(N0, ch, jet_r=2, tol=2e-4 if N0 >= 10 else 1e-4, max_iters=260, stop_above_inv_sqrt2=(N0 >= 11))
@@ -574,11 +582,11 @@ def run_part1_additive_block_triangular_and_n13_closure():
         assert above, f"Zero-SciPy verifier did not certify N_0={N0} > 1/sqrt(2): {float(rho_ver)}"
         if N0 in (2, 5, 7, 8, 9, 10, 11, 12, 13):
             print(
-                f"    N_0={N0:2d} (d={N0*N0:3d}, |P|={len(ch):2d}): ZERO-SCIPY EXACT-Q LB = {float(rho_ver):.8f} "
-                f"(UB={res['ub']:.8f}, {len(res['cert']['active_cuts']):2d} active cuts) -> 2*rho^2 > 1 PROVED!!"
+                f"    N_0={N0:2d} (d={N0*N0:3d}, |P|={len(ch):2d}): ZERO-SCIPY EXACT-Q LB >= {_fmt_lb(rho_ver)} "
+                f"(UB <= {_fmt_ub(res['ub_q'])}, {len(res['cert']['active_cuts']):2d} active cuts) -> 2*rho^2 > 1 PROVED!!"
             )
 
-    print("\n  [THEOREM W2.11B — FULL SCHOFIELD H_add + HESSIAN REFINEMENT (N_0 = 8, 11, 12, 13 CLOSED; N_0 = 14 OPEN)]:")
+    print("\n  [THEOREM W2.11B — FULL SCHOFIELD H_add + HESSIAN REFINEMENT (N_0 = 8, 11, 12, 13 CLOSED; N_0 = 14 OPEN, OUTWARD ENDPOINTS)]:")
     for N0 in [8, 11, 12, 13, 14]:
         ch = pareto_frontier_from_H(N0, H_add)
         res = certify_fused_120d(N0, ch, jet_r=2, tol=4e-4 if N0 >= 12 else 1e-4, max_iters=260, stop_above_inv_sqrt2=(N0 in (11, 12, 13)))
@@ -588,8 +596,8 @@ def run_part1_additive_block_triangular_and_n13_closure():
             tag = "2*rho^2 > 1 PROVED (ZERO-SCIPY)!!"
         else:
             assert not above
-            tag = "NEW FIRST RELAXED-ENVELOPE OPEN BASE (NOT claimed attainable!)"
-        print(f"    N_0={N0:2d} (d={N0*N0:3d}, |P|={len(ch):2d}): LB = {float(rho_ver):.8f}, UB = {res['ub']:.8f} -> {tag}")
+            tag = "FIRST SINGLE-CUT RELAXED-ENVELOPE OPEN BASE (NOT claimed attainable!)"
+        print(f"    N_0={N0:2d} (d={N0*N0:3d}, |P|={len(ch):2d}): LB >= {_fmt_lb(rho_ver)}, UB <= {_fmt_ub(res['ub_q'])} -> {tag}")
 
     print("  [TENSOR-POWER COROLLARY] ALL regrouped lifts with N_0' <= 13 (incl. t <= 3 for N_0=2 [N_0'<=8] and")
     print("    t <= 2 for N_0=3 [N_0'=9]) are unconditionally closed in the minor-support dual!")
@@ -645,11 +653,11 @@ def run_part1_additive_block_triangular_and_n13_closure():
     ub_10_50 = explicit_log_profile_ub_120d(50, hyperbola_frontier(50, 1.0))
     ub_10_100 = explicit_log_profile_ub_120d(100, hyperbola_frontier(100, 1.0))
     assert 2 * ub_05_16 * ub_05_16 < 1 and 2 * ub_10_50 * ub_10_50 < 1 and 2 * ub_10_100 * ub_10_100 < 1
-    print(f"    Explicit log-profile T_j=log2(r_j), W=T_m (120d-IV zero-LP UB on single-cut hyperbola + Hessian):")
-    print(f"      alpha=0.5 (r*s >= 0.5*N^2): N= 16 -> UB <= {float(ub_05_16):.6f} (2*UB^2 < 1 PROVED!)")
-    print(f"      alpha=1.0 (r*s >= 1.0*N^2): N= 50 -> UB <= {float(ub_10_50):.6f}, N=100 -> UB <= {float(ub_10_100):.6f} (2*UB^2 < 1 PROVED!)")
-    print("    => Even the idealized hyperbola r*s >= N^2 fails to close large N_0 (converges to 1/2 as N -> inf)!")
-    print("       Closing ALL N_0 -> inf requires a genuinely multi-cut / global tensor invariant beyond pairwise (r, s) curves.")
+    print(f"    Explicit log-profile T_j=log2(r_j), W=T_m (120d-IV zero-LP outward UB on single-cut hyperbola + Hessian):")
+    print(f"      alpha=0.5 (r*s >= 0.5*N^2): N= 16 -> UB <= {_fmt_ub(ub_05_16, 6)} (2*UB^2 < 1 PROVED!)")
+    print(f"      alpha=1.0 (r*s >= 1.0*N^2): N= 50 -> UB <= {_fmt_ub(ub_10_50, 6)}, N=100 -> UB <= {_fmt_ub(ub_10_100, 6)} (2*UB^2 < 1 PROVED!)")
+    print("    => These tested single-cut hyperbola relaxations r*s >= alpha*N^2 converge to 1/2 as N -> inf;")
+    print("       see exp34 Theorem W2.13A for the complete universal one-sided filtration limit log(4 G H_d^2)/(4 log N).")
 
 
 # =============================================================================
@@ -929,9 +937,11 @@ def run_part3_workstream3_norm_composition_and_obstructions():
                 f"      {tag}: U(Hrk={hr_u:2d}/{hm_u:2d}) | R2=VT%U(deg={len(R2)-1:2d},nnz={sum(c!=0 for c in R2):2d},Hrk={hr_2:2d}/{hm_2:2d}) "
                 f"| R3(Hrk={hr_3:2d}/{hm_3:2d}) | R4(Hrk={hr_4:2d}/{hm_4:2d}){extra}"
             )
-    print("  [FINDING 3A] Even the VERY FIRST univariate remainder R_2 = V_T mod U immediately destroys O(r+s)")
-    print("    progression compression: maximal degree D-1, ~100% dense support, 100% full Hankel & Bezout rank")
-    print("    for BOTH generic and j=0 CM progressions! Sub-r^2 zero-testing must bypass dense univariate remainders.")
+    print("  [FINDING 3A] On these sampled misses, the first univariate remainder R_2 = V_T mod U has maximal")
+    print("    degree D-1, dense support, and full leading square Hankel rank (and full Bezout rank on r=2,3")
+    print("    misses; at r=5 the subgroup is completely covered, with Bezout nullity = deg gcd(V_T, U) > 0).")
+    print("    SCOPE NOTE: dense coefficients and full Hankel rank rule out sparse/constant-coeff-recurrence")
+    print("    representations ONLY — they do NOT rule out compact nonlinear evaluation circuits (see exp34!).")
 
     # 3B. Independent Verification of Two Workstream 3 Obstructions:
     # (i) Prime-order proper-zero-set isogeny-pullback obstruction:
@@ -968,7 +978,8 @@ def run_part3_workstream3_norm_composition_and_obstructions():
     print("\n  [PASS 3B(i) — PRIME-ORDER PROPER-ZERO-SET ISOGENY-PULLBACK OBSTRUCTION]:")
     print("    Verified on smooth E/F_101: y^2=x^3-x with Velu deg-2 isogeny phi(x,y)=(x-1/x, y(1+1/x^2))")
     print("    and prime order-13 subgroup <G13>: for every P in <G13>\\{O}, P+(0,0) lies OUTSIDE <G13> with")
-    print("    phi(P+(0,0)) == phi(P) => no function with proper nonempty zero-set inside <G13> factors through phi!")
+    print("    phi(P+(0,0)) == phi(P) => no function whose ENTIRE geometric zero-set is a proper nonempty subset of <G13>")
+    print("    factors through phi (subgroup-only recognizers tolerating extra outside zeros are NOT excluded; see exp34!).")
 
     # (ii) Multiplicative-only Miller support obstruction:
     #      Each Miller function f_{m, P_j}(P) has div = m(P_j) - ([m]P_j) - (m-1)(O), so at most 2 finite

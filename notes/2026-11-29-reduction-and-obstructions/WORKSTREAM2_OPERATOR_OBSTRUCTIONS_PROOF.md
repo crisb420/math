@@ -1,6 +1,6 @@
 # Workstream 2: Exact Operator-Algebra Rank Obstructions & 2D Plane-Partition Audit
 
-**Epistemic Tag:** Conventional mathematical proofs (`Theorems W2.1`–`W2.12B`, `Proposition W2.3`) + exact rational, exact multivariate $\mathbb{Q}[z]$ Bareiss, pure-Python integer-log Gibbs entropy certificates, and certified 80–120-digit `mpmath.iv` outward-rounded exact-rational weak-duality Kelley LP (`exp13`, `exp14`, `exp20`, `exp23`, `exp25`, `exp29`, `exp30`, `exp31`, `exp32`, `exp33`).
+**Epistemic Tag:** Conventional mathematical proofs (`Theorems W2.1`–`W2.13B`, `Proposition W2.3`) + exact rational, exact multivariate $\mathbb{Q}[z]$ Bareiss, pure-Python integer-log Gibbs entropy certificates, and certified 80–120-digit `mpmath.iv` outward-rounded exact-rational weak-duality Kelley LP (`exp13`, `exp14`, `exp20`, `exp23`, `exp25`, `exp29`, `exp30`, `exp31`, `exp32`, `exp33`, `exp34`).
 **Prior Art:** Carlos Stein Brito (`hexagon:2610.00692v1`, Oct 30, 2026) proved the graded-piece $\alpha \ge 1/2$ / $\rho \ge 1/\sqrt{2}$ barrier for $E = h$ (Proposition 3.1), proved sparse Heisenberg failure for infinite-complement mode sets (Proposition 4.1), and identified the $h < E$ "algebra much larger than the module" escape door in Remark 3.2.
 
 ---
@@ -418,32 +418,32 @@ Thus $(X_{22}, X_{12}, X_{11}) \mapsto (T(X)_{22}, T(X)_{21}, T(X)_{11})$ is **b
 
 ### 5F.2 Theorem W2.11B — Full Schofield / Exact Chern Refinement (`H_add`) & Tensor-Power Corollary (`exp32` Part 1B)
 
-Applying Schofield's (1992) Kronecker-quiver subrepresentation criterion (upgraded from generic to ALL representations by properness of $\operatorname{Gr}(m, a) \times \operatorname{Gr}(j, b)$, and independently cross-checked via exact Atiyah–Bott Grassmannian Chern localization in pure Python `Fraction` arithmetic on `6/6` benchmarks with TWO independent equivariant weight sets, reproducing `(11, 11, 3, 5, 3) -> 13,222` and jumping `rank_bound(11, 3)` from `25` to **`34`**!) inside the Additive Block-Triangular recursion yields $H_{\mathrm{add}} \ge H_{\mathrm{elem}}$ (stress-tested on `504/504` rectangular/square matrices):
+Applying Schofield's (1992) Kronecker-quiver subrepresentation criterion (see Crawley-Boevey, *Geometry of Representations of Algebras*, Dec 1993, §7, pp. 34–35; upgraded from generic to ALL representations by properness of $\operatorname{Gr}(m, a) \times \operatorname{Gr}(j, b)$, and independently cross-checked via exact Atiyah–Bott Grassmannian Chern localization in pure Python `Fraction` arithmetic on `6/6` benchmarks with TWO independent equivariant weight sets, reproducing `(11, 11, 3, 5, 3) -> 13,222` and jumping `rank_bound(11, 3)` from `25` to **`34`**!) inside the Additive Block-Triangular recursion yields $H_{\mathrm{add}} \ge H_{\mathrm{elem}}$ (plus `504/504` numerical NumPy complex-SVD tolerance checks, separate from the exact rational certificates):
 
-| Local Base $N_0$ | $d = N_0^2$ | $|\mathcal{P}_{N_0}|$ | **Elementary `H_elem` ZERO-SciPy Exact-$\mathbb{Q}$ LB** | **Full `H_add` ZERO-SciPy Exact-$\mathbb{Q}$ LB** | `H_add` UB | Verdict (ALL $k \ge 1$, ZERO Symmetry!) |
+| Local Base $N_0$ | $d = N_0^2$ | $|\mathcal{P}_{N_0}|$ | **Elementary `H_elem` Outward Exact-$\mathbb{Q}$ LB** | **Full `H_add` Outward Exact-$\mathbb{Q}$ LB** | `H_add` Outward UB | Verdict (ALL $k \ge 1$, ZERO Symmetry!) |
 |---:|---:|---:|---:|---:|---:|---|
 | 7 | 49 | 7 | **`0.73434754`** (`9` cuts) | — | — | **PROVED CLOSED ($2\rho^2 > 1$)** |
-| 8 | 64 | 9 | **`0.72723708`** (`11` cuts) | **`0.72791104`** | `0.72798951` | **PROVED CLOSED ($2\rho^2 > 1$)** |
-| 9 | 81 | 10 | **`0.72215346`** (`11` cuts) | — | — | **PROVED CLOSED ($2\rho^2 > 1$)** |
+| 8 | 64 | 9 | **`0.72723707`** (`11` cuts) | **`0.72791104`** | `0.72798952` | **PROVED CLOSED ($2\rho^2 > 1$)** |
+| 9 | 81 | 10 | **`0.72215345`** (`11` cuts) | — | — | **PROVED CLOSED ($2\rho^2 > 1$)** |
 | 10 | 100 | 11 | **`0.71776889`** (`12` cuts) | — | — | **PROVED CLOSED ($2\rho^2 > 1$)** |
-| 11 | 121 | 13 | **`0.71368928`** (`15` cuts) | **`0.71390425`** | `0.71434273` | **PROVED CLOSED ($2\rho^2 > 1$)** |
-| 12 | 144 | 14 | **`0.71054780`** (`16` cuts) | **`0.71069482`** | `0.71118081` | **PROVED CLOSED ($2\rho^2 > 1$)** |
-| **13** | **169** | **16** | **`0.70757990`** (`17` cuts) | **`0.70774846`** | `0.70824478` | **PROVED CLOSED ($2\rho^2 > 1$!!)** |
-| **14** | **196** | **17** | — | `0.70550903` | `0.70590211` | **NEW FIRST RELAXED-ENVELOPE OPEN BASE (NOT claimed attainable!)** |
+| 11 | 121 | 13 | **`0.71368928`** (`15` cuts) | **`0.71390424`** | `0.71434273` | **PROVED CLOSED ($2\rho^2 > 1$)** |
+| 12 | 144 | 14 | **`0.71054779`** (`16` cuts) | **`0.71069482`** | `0.71118081` | **PROVED CLOSED ($2\rho^2 > 1$)** |
+| **13** | **169** | **16** | **`0.70757989`** (`17` cuts) | **`0.70774846`** | `0.70824479` | **PROVED CLOSED ($2\rho^2 > 1$!!)** |
+| **14** | **196** | **17** | — | `0.70550903` | `0.70590211` | **FIRST SINGLE-CUT RELAXED-ENVELOPE OPEN BASE (NOT claimed attainable!)** |
 
-- **Tensor-Power Corollary:** ANY regrouped tensor lift whose lifted base satisfies $N_0' \le 13$ — in particular **$t \le 3$ for $N_0 = 2$ ($N_0' \le 8$)** and **$t \le 2$ for $N_0 = 3$ ($N_0' = 9$)** — is now unconditionally closed in the minor-support dual!
+- **Tensor-Power Corollary:** ANY regrouped tensor lift whose lifted base satisfies $N_0' \le 13$ — in particular **$t \le 3$ for $N_0 = 2$ ($N_0' \le 8$)** and **$t \le 2$ for $N_0 = 3$ ($N_0' = 9$)** — is unconditionally closed in the minor-support dual (upgraded to $N_0' \le 23$ in §5G and **$N_0' \le 31$** in §5H!).
+- **Explicit Dimension-Uniform Consequence (`exp34` Part 1A):** For any $r \ge 2$ and $N = q r + s$ ($0 \le s < r$), alternating the elementary line split $(m, j) = (1, r - 1)$ with transpose symmetry yields $H_{\mathrm{elem}}(N, N, r) \ge r q^2 + q(2s - r + 1)$ (`r = 2`: $\binom{N}{2}$; `r = 3`: $\lfloor(N-1)^2/3\rfloor$, giving `33` at $N = 11$).
 
-### 5F.3 Theorem W2.11C — Asymptotic Limitation of ALL Single-Cut Rank-Product Hyperbolas (`exp32` Part 1C)
+### 5F.3 Theorem W2.11C — Asymptotic Limitation of Tested Single-Cut Rank-Product Hyperbola Relaxations (`exp32` Part 1C)
 
-Can ANY refinement of the single-cut pairwise $(r, s)$ rank frontier close ALL $N_0 \to \infty$ inside the single-cut Pareto-Hessian relaxation? **NO!**
 1. **Explicit 0/1 Rational Matrices Achieving $r \cdot s = N^2$ (`exp32` Part 1C):**
    - At $N = 4$: $M = P_4 (K_2 \otimes I_4) P_4^\top$ achieves exact $(\operatorname{rank}(M), \operatorname{rank}(I_{16} - \Gamma M)) = \mathbf{(4, 4)}$ ($r \cdot s = 16 = N^2$);
    - At $N = 6$: $M = P_6 ((I_9 - F_3) \otimes K_2) P_6^\top$ achieves exact $(\operatorname{rank}(M), \operatorname{rank}(I_{36} - \Gamma M)) = \mathbf{(3, 12)}$ ($r \cdot s = 36 = N^2$);
-   - For all $N$, $r = 1, 2$ satisfy $r \cdot s \le N(N - 1) < N^2$.
-2. **Rigorous 120d-IV Zero-LP Upper Bounds on Idealized Single-Cut Hyperbolas $r \cdot s \ge \alpha N^2$:** Evaluating the single explicit feasible log-profile $T_j = \log_2(r_j)$, $W = T_m$ directly in 120-digit `mpmath.iv` proves $2 \cdot \mathrm{UB}^2 < 1$:
+   - At $r = 1, 2$, the universal *minimum* feasible frontier satisfies $s_{\min}(r) = \binom{N}{2}$, giving $r \cdot s_{\min}(r) \le N(N - 1) < N^2$ (note that an arbitrary matrix of rank 1 can of course have $s = N^2$, e.g., $M = 2 K_N$).
+2. **Rigorous 120d-IV Outward Zero-LP Upper Bounds on Single-Cut Hyperbola Relaxations $r \cdot s \ge \alpha N^2$:** Evaluating the single explicit feasible log-profile $T_j = \log_2(r_j)$, $W = T_m$ directly in 120-digit `mpmath.iv` proves $2 \cdot \mathrm{UB}^2 < 1$:
    - $\alpha = 0.5$ ($r \cdot s \ge \frac{1}{2} N^2$): $N = 16 \implies \mathrm{UB} \le \mathbf{0.697576 < 1/\sqrt{2}}$;
-   - $\alpha = 1.0$ ($r \cdot s \ge N^2$): $N = 50 \implies \mathrm{UB} \le \mathbf{0.694000}$, $N = 100 \implies \mathrm{UB} \le \mathbf{0.676417 < 1/\sqrt{2}}$ (converging to $1/2$ as $N \to \infty$!).
-   - **Structural Conclusion:** Closing ALL $N_0 \to \infty$ in the minor-support dual mathematically requires a **genuinely multi-cut / global tensor invariant** beyond single-cut $(r, s)$ rank coupling!
+   - $\alpha = 1.0$ ($r \cdot s \ge N^2$): $N = 50 \implies \mathrm{UB} \le \mathbf{0.694001}$, $N = 100 \implies \mathrm{UB} \le \mathbf{0.676418 < 1/\sqrt{2}}$ (analytic harmonic-profile envelope $\le \frac{1}{2} + \frac{1 + \log_2 H_d}{2 \log_2 N} \to 1/2$).
+   - **Precise Scope:** This excludes the tested hyperbola relaxations $r \cdot s \ge \alpha N^2$, not every conceivable one-cut frontier; Theorem W2.13A (§5H.1) upgrades this to the **complete** sandwich $\frac{\log_2 G}{4\log_2 N} \le \rho_{\mathrm{relax}} \le \frac{\log_2(4 G H_d^2)}{4\log_2 N}$ for EVERY one-sided rank-filtration relaxation!
 
 ### 5F.4 Exact Schur-Weyl $t = 3$ Actual-Rank Engine ($N_0 = 2$) & Finite-$t$ Methodology Rule (`exp32` Part 2)
 
@@ -477,22 +477,22 @@ $$\sum_{t=1}^{s - k^*} \nu_t \;\le\; k^* u + (s - 2k^*) v,$$
 **Pure-Integer Gibbs Entropy Dual Verifier (`verify_gibbs_entropy_cert`, ZERO SciPy / ZERO `mpmath` / ZERO float):**
 For any nonnegative integer multipliers $v_i > 0$ on minor-cap rows $(r_i, c_i(x))$ ($\sum_{t=1}^{r_i} \alpha_t \le c_i(x)$) with normalization $Z = \sum_i r_i v_i$ and cumulative counts $N_t = \sum_{i : r_i \ge t} v_i$ ($p_t = N_t / Z$), Gibbs' inequality $\log_2(\sum_{t=1}^d 2^{-\alpha_t}) \ge H(p) - \sum_{t=1}^d p_t \alpha_t \ge H(p) - \frac{1}{Z}\sum_i v_i c_i(x)$ reduces the full two-sided dual bound to minimizing an exact rational linear form $\langle \mathrm{res}, x \rangle$ over the vertices of the compact order polytope $\{0 \le T_1 \le \dots \le T_m \le B,\; 0 \le W \le 2 T_m\}$ (where $2^B > N_0^4$ enforces $\rho > 1 > 1/\sqrt{2}$ outside the box since $S_A \ge 1$ and $S_B \ge 2^{T_m}$). Lower-bounding every $\log_2(Z/N_t)$ and upper-bounding $\log_2(N_0)$ by exact integer comparisons $\lfloor \mathrm{scale}\cdot \log_2(a/b) \rfloor$ (`scale = 4096`) certifies $2\rho_{\mathrm{int}}^2 > 1$ in pure exact Python `Fraction` arithmetic!
 
-- **Standalone Frozen $N_0 = 14$ Pure-Integer Witness (`FROZEN_14`, `exp33` Part 1B):** exact rational `45173755642269480489603 / 62380012850280551751100 = 0.72417035 > 1/sqrt(2)` (ablation at $N_0 = 14$: single-cut W2.11A `0.7052` [open] $\to$ top-level mixed minors `0.7082` [closed] $\to$ full nested mixed minors **`0.7242`** [closed]!).
-- **Certified All-$k$ Minor-Support Closure Through $N_0 = 23$ ($d = 529$, elementary `H_elem` ONLY, `exp33` Part 1B):**
+- **Standalone Frozen $N_0 = 14$ Pure-Integer Witness (`FROZEN_14`, `exp33` Part 1B):** exact rational `45173755642269480489603 / 62380012850280551751100 >= 0.72417034 > 1/sqrt(2)` (ablation at $N_0 = 14$: single-cut W2.11A `0.7052` [open] $\to$ top-level mixed minors `0.7082` [closed] $\to$ full nested mixed minors **`0.7241`** [closed]!).
+- **Certified All-$k$ Minor-Support Closure Through $N_0 = 23$ ($d = 529$, elementary `H_elem` ONLY, strictly outward-rounded endpoints, `exp33` Part 1B):**
 
-| Local Base $N_0$ | $d = N_0^2$ | $|\mathcal{P}_{N_0}|$ | Nested Caps | **Pure-Integer LB (`scale=4096`)** | **120d-IV LB** | 120d-IV UB | Verdict (ALL $k \ge 1$, ZERO Symmetry!) |
+| Local Base $N_0$ | $d = N_0^2$ | $|\mathcal{P}_{N_0}|$ | Nested Caps | **Pure-Integer Outward LB (`4096`)** | **120d-IV Outward LB** | 120d-IV Outward UB | Verdict (ALL $k \ge 1$, ZERO Symmetry!) |
 |---:|---:|---:|---:|---:|---:|---:|---|
-| 14 | 196 | 17 | 167 | **`0.72417035`** | `0.72419198` | `0.72440407` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
-| 15 | 225 | 19 | 206 | **`0.72159304`** | `0.72162327` | `0.72205570` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
-| **16** | **256** | **20** | **226** | **`0.71920292`** | `0.71926063` | `0.71976775` | **PROVED CLOSED ($t \le 4$ for $N_0=2$; $t \le 2$ for $N_0=4$!)** |
-| 17 | 289 | 21 | 249 | **`0.71703741`** | `0.71708588` | `0.71753575` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
-| 18 | 324 | 23 | 293 | **`0.71487297`** | `0.71492884` | `0.71561941` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
-| 19 | 361 | 24 | 320 | **`0.71342581`** | `0.71346076` | `0.71453375` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
-| 20 | 400 | 25 | 345 | **`0.71160704`** | `0.71163711` | `0.71280607` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
-| 21 | 441 | 27 | 400 | **`0.71003579`** | `0.71004965` | `0.71112595` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
-| 22 | 484 | 28 | 430 | **`0.70856530`** | `0.70858651` | `0.70993204` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
-| **23** | **529** | **29** | **456** | **`0.70737949`** | **`0.70741092`** | `0.70756502` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$!!)** |
-| **24** | **576** | **31** | **521** | `0.70606399` | `0.70611688` | `0.70639286` | **NEW FIRST RELAXED-ENVELOPE OPEN BASE (NOT claimed attainable!)** |
+| 14 | 196 | 17 | 167 | **`0.72417034`** | `0.72419198` | `0.72440407` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
+| 15 | 225 | 19 | 206 | **`0.72159303`** | `0.72162326` | `0.72205570` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
+| **16** | **256** | **20** | **226** | **`0.71920292`** | `0.71926063` | `0.71976776` | **PROVED CLOSED ($t \le 4$ for $N_0=2$; $t \le 2$ for $N_0=4$!)** |
+| 17 | 289 | 21 | 249 | **`0.71703740`** | `0.71708587` | `0.71753576` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
+| 18 | 324 | 23 | 293 | **`0.71487297`** | `0.71492884` | `0.71561942` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
+| 19 | 361 | 24 | 320 | **`0.71342580`** | `0.71346075` | `0.71453375` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
+| 20 | 400 | 25 | 345 | **`0.71160704`** | `0.71163710` | `0.71280607` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
+| 21 | 441 | 27 | 400 | **`0.71003579`** | `0.71004965` | `0.71112596` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
+| 22 | 484 | 28 | 430 | **`0.70856529`** | `0.70858650` | `0.70993204` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$)** |
+| **23** | **529** | **29** | **456** | **`0.70737948`** | **`0.70741092`** | `0.70756502` | **PROVED CLOSED ($2\rho_{\mathrm{int}}^2 > 1$!!)** |
+| **24** | **576** | **31** | **521** | `0.70606399` | `0.70611688` | `0.70639286` | **FIRST 2-CUT `H_elem` OPEN BASE (CLOSED in §5H!)** |
 
 - **Upgraded Tensor-Power Corollary:** ANY regrouped tensor lift whose lifted base satisfies $N_0' \le 23$ — in particular **$t \le 4$ for $N_0 = 2$ ($N_0' \le 16$)**, **$t \le 2$ for $N_0 = 3$ ($N_0' = 9$)**, and **$t \le 2$ for $N_0 = 4$ ($N_0' = 16$)** — is now unconditionally closed in the minor-support dual!
 
@@ -506,15 +506,47 @@ Writing $F$ for the swap operator on $\mathbb{C}^{N_0} \otimes \mathbb{C}^{N_0}$
 
 ---
 
+## 5H. Landmark Iterated Multi-Cut Closure Through $N_0 = 31$ (Theorem W2.13A) & Complete Fixed-Pencil Actual-Rank = Minor-Support Equivalence (Theorem W2.13B) (`exp34`)
+
+### 5H.1 Theorem W2.13A — Iterated $\mathfrak{sl}_2$ Filtration Closure Through $N_0 = 31$ ($d = 961$!) & Exact $1/2$ Universal One-Sided Filtration Limit
+
+**Lemma (Iterated Multi-Cut Exterior-Power Cap).** *Let $A_j = \sum_{i \in S_j} P_i$ for nested index sets $S_1 \subseteq \dots \subseteq S_q$ of weights $\le u_j$ ($u_1 \le \dots \le u_q$) and ranks $\operatorname{rank}(A_j) \ge r_j$. For any nonnegative integers $c_1, \dots, c_q$ with partial sums $h_0 = 0, h_j = h_{j-1} + c_j$ satisfying $h_{j-1} + h_j \le r_j$ whenever $c_j > 0$, the generic Smith valuations satisfy*
+$$\sum_{i=1}^{h_q} \nu_i \;\le\; \sum_{j=1}^q c_j u_j.$$
+**Proof.** Induct on $j$: at stage $j$, the prior bivector product has bidegree $(h_{j-1}, h_{j-1})$ (active exterior degree $\le 2 h_{j-1}$ in coordinates adapted to $A_j$). Theorem W2.12A's $\mathfrak{sl}_2$ Hard-Lefschetz injection guarantees nonvanishing multiplication by $A_j^{\wedge c_j}$ whenever $c_j \le \operatorname{rank}(A_j) - 2 h_{j-1} \iff h_{j-1} + h_j \le \operatorname{rank}(A_j)$. Substituting $z_i = \sum_{j : i \in S_j} x_j$ into a surviving $h_q$-minor yields a nonzero original monomial of weight $\le \sum c_j u_j$ (strict 3-cut separation over 2-cut verified on ranks $(1, 3, 7)$, weights $(0, 1, 2)$: order-5 cap `7 < 15/2`, checked on 3 exact $7 \times 7$ integer triples in `exp34` Part 1A). $\square$
+
+- **Certified Unconditional All-$k$ Closure Through $N_0 = 31$ ($d = 961$, Schofield `H_add` + Shared Det-Hessian `jet = 2`, outward 120d-IV Gibbs entropy on the reflection-symmetric slice, `exp34` Part 1B):**
+  - **3-cut closes ALL $N_0 \in \{24, 25, 26, 27, 28\}$:** `N_0=24 >= 0.711530039`, `N_0=25 >= 0.710350460`, `N_0=26 >= 0.709252779`, `N_0=27 >= 0.708096044`, **`N_0=28 >= 0.707208208`** (first 3-cut relaxation failure: `N_0=29 <= 0.706232050`);
+  - **Unrestricted iteration closes ALL $N_0 \in \{29, 30, 31\}$:** `N_0=29 >= 0.709272736`, `N_0=30 >= 0.708329411`, **`N_0=31 (d=961) >= 0.707890629 > 1/sqrt(2)`!!**
+  - **First undecided base under unrestricted one-sided filtration:** **$N_0 = 32$ ($d = 1,024$)**, feasible relaxation upper bound **`[0.707037721, 0.707037722]`** (NOT claimed attainable!).
+  - **Upgraded Tensor-Power Corollary:** ALL regrouped lifts with $N_0' \le 31$ — including **$t \le 4$ for $N_0 = 2$ ($N_0' \le 16$)**, **$t \le 3$ for $N_0 = 3$ ($N_0' = 27$!)**, and **$t \le 2$ for $N_0 = 4, 5$ ($N_0' = 16, 25$!)** — are unconditionally closed!
+
+**Exact Universal One-Sided Filtration Limit Theorem.** *For ANY symmetric upward-closed rank relation $(r_i, s_i)_{i=1}^m$ with extreme guards $r_1 = s_m = 1$ (and $r_{m+1} = s_0 = d = N^2$), let $G := \max_{0 \le j \le m} r_{j+1} s_j$ and $H_d = \sum_{i=1}^d 1/i$. Then single-cut, 2-cut, 3-cut, unrestricted iterated $\mathfrak{sl}_2$, and indeed **every** one-sided cap derived solely from the ranks of a nested chain and its thresholds satisfy*
+$$\frac{\log_2 G}{4 \log_2 N} \;\le\; \rho_{\mathrm{relax}} \;\le\; \frac{\log_2(4 G H_d^2)}{4 \log_2 N}.$$
+*Because every Schofield cut obeys $r m(b - j) \le m(a - m) + j(b - j)$ (telescoping $\Phi(a, b) = (a^2 + b^2)/(2r)$ to $H_{\mathrm{elem}} \le H_{\mathrm{add}} \le d/r$), we have $G \le 4 d = 4 N^2$ and hence **$\lim_{N \to \infty} \rho_{\mathrm{relax}} = 1/2$** identically! Closing ALL $N_0 \to \infty$ therefore requires EITHER (a) proving the true physical rank frontier has adjacent product $G = \Omega(N^{2\sqrt{2}})$, OR (b) a **genuinely joint two-sided condition** coupling both filtrations through the same physical partial transpose $\Gamma$.*
+
+### 5H.2 Theorem W2.13B — Complete Fixed-Pencil Actual-Rank = Minor-Support Equivalence, Unsplit Brauer $N \ge 5$ Gate & Balanced-Rank $3/4$ Floor (`exp34` Part 2)
+
+**Theorem (Fixed-Pencil Saturation & Common-Composition Equivalence).** *Fix $d = N_0^2$, $k$, and ANY finite pencil $P(z) = \sum_{i=1}^k z_i P_i$ ($P(\mathbf{1}) = I_d$, char $0$). Let $R_t(\tau) = \sum_\alpha r_{t,\alpha} 2^{-\alpha\cdot\tau}$, $A_t = \inf_\tau \frac{\log_2(R_t(\tau) \widetilde{R}_t(-\tau))}{4t \log_2 N_0}$, $M_t = \frac{\log_2 \max_\alpha (r_{t,\alpha} s_{t,\alpha})}{4t \log_2 N_0}$, and $\rho_* = \inf_\tau \frac{\log_2(S_P(\tau) S_Q(-\tau))}{4 \log_2 N_0}$ (minor-support dual). Then:*
+1. *(Weighted-Sum Saturation):* $S_P(\tau)^t \le R_t(\tau) \le L_{d,k}(t)\, S_P(\tau)^t$ uniformly in $\tau$ ($L_{d,k}(t) = \binom{t+k-1}{k-1}\max_\lambda \dim S_\lambda(\mathbb{C}^d)$, polynomial in $t$ at fixed $d, k$). Hence **$A_t \ge \rho_*$ for EVERY finite $t$** and **$\lim_{t \to \infty} A_t = \rho_*$**!
+2. *(Common-Composition Maximum Equivalence):* Expressing $4\log_2 N_0\, \rho_* = \max_{x \in K_P(p) \cap K_Q(q)} (H_2(p) + H_2(q))$ via minimax duality and constructing generic flag-minor highest-weight products $f(z) \in S_\lambda(P)$, $g(z) \in S_\mu(Q)$ with $0 \in \operatorname{Newt}(f(z) g(z^{-1}))$, the Duistermaat–van der Kallen constant-term theorem gives infinitely many depths $m$ with $\operatorname{CT}((f g^{-1})^m) \ne 0$, whence Schur–Weyl Specht multiplicities $f^{m\lambda} f^{m\mu}$ prove **$\limsup_{t \to \infty} M_t = \rho_*$**! By Lipshitz's D-finite diagonal theorem (bounded gaps in nonzero constant terms) and coordinate projection for linearly independent pieces, **$\lim_{t \to \infty} M_t = \rho_*$** holds as a full limit whenever the nonzero pieces are linearly independent!
+
+*Immediate Consequences (`exp34` Part 2):*
+- **No fixed-pencil beyond-minor separation exists under commutative monomial grouping:** ANY fixed base pencil at $N_0 \le 31$ — regardless of noncommuting algebra, nilpotent radical, Schur-block cancellation, or free composition weights — has $\lim_t A_t = \limsup_t M_t = \rho_* > 1/\sqrt{2}$!
+- **Exact Limiting Actual-Rank Exponents (outward 120d-IV, verified via exact $\mathbb{Z}$ Pieri-rule $U_{p,q,c}$ ranks through $t = 6$ in `exp34` and $t = 9$ in probe):** `Indep-GL2 Brauer` (`tangent`, $N=2$): `[0.926142997, 0.926142998]`; `four` ($N=2$): `[0.911090320, 0.911090321]`; `skew` ($N=2$): `[0.896240625, 0.896240626]`; `skew` ($N=4$): `[0.875345624, 0.875345625]`; `opposite` ($N=3$): `[0.915327871, 0.915327872]` (showing finite $t=2$ advantage `364 < 385` coexists with a higher asymptotic rate than `tangent` $N=3$'s `0.900001`!).
+- **Universal Unsplit Brauer $N \ge 5$ Pure-Remainder Gate:** For EVERY unsplit independently locally-conjugated 3-piece Brauer pencil $(F', K', I - F' - K')$ at $N \ge 3$, $\operatorname{rank}(R), \operatorname{rank}(\Gamma R) \ge b = \binom{N}{2}$, forcing $\rho \ge \frac{\log_2 b}{2 \log_2 N} \ge 0.715338279 > 1/\sqrt{2}$ for ALL $N \ge 5$!
+- **4-Line Universal Balanced-Rank $3/4$ Floor:** For ANY pencil with $\min_{P_i \ne 0} \operatorname{rank}(P_i) = R$ and $\min_{P_i \ne 0} \operatorname{rank}(\Gamma P_i) = U$, taking the geometric mean of $S_P S_Q \ge R U\, 2^D$ and $S_P S_Q \ge d^2\, 2^{-D}$ gives **$\rho_{\mathrm{minor}} \ge \frac{\log_2(d \sqrt{RU})}{4 \log_2 N}$** — forcing an asymptotic floor **$\ge 3/4 > 1/\sqrt{2}$** whenever all nonzero pieces have ranks $\ge c N$ on both sides (signed-permutation & tiled balanced constructions verified at $N = 4, 6, 9, 16$, best tiled `0.937672812`).
+
+---
+
 ## 6. Surviving Mechanisms Beyond the Weight-Count Barrier (Non-Exhaustive Map)
 
-Combining Brito (`2610.00692v1`) with Theorems W2.1–W2.12B leaves **four** open routes to beat $\rho = 1/\sqrt{2}$ (not claimed exhaustive):
+Combining Brito (`2610.00692v1`) with Theorems W2.1–W2.13B leaves **four** open routes to beat $\rho = 1/\sqrt{2}$ (not claimed exhaustive):
 1. **Actual matrix rank compression ($\operatorname{rank}(A_s) \ll \dim V_{\le W}$):** A graded or vacuum-valid construction whose pieces factor through weight spaces of dimension $D$, yet whose actual matrices have exponentially smaller rank than $D$ (explicitly excluded from Brito's weight-count model and from Theorem W2.1's weight-count conclusion).
 2. **Weight-localized graded operators** ($\alpha > 1/2$, $\gamma < 2^{1/(2\alpha)} - 1$) where at least one of exchange symmetry (a), support (b), or nondegenerate pairing (c) fails on every weight space $V_W$ with $W < E_{\min} - h$ (requiring $\delta + \gamma > (1 + \gamma) 2^{-1/(2\alpha)}$ in general, or $\delta + \gamma \ge 1$ under capacity saturation $r = \lambda / f(E) \to 1$).
 3. **Non-regularly-varying dimension profiles** along a sparse sequence of weights (Brito Remark 3.2).
-4. **Genuinely ungraded swap-tensor decompositions** with polynomial piece count — inside the fixed-base grouped-power architecture, Theorems W2.4–W2.12B now narrow the open frontier decisively to:
-   - **(i) Minor-support frontier:** **$k \ge 3$ (all $k = 2$ CLOSED for ALL $N_0 \ge 2$ to $\infty$ by W2.9B!) at local base $N_0 \ge 24$ ($d \ge 576$; ALL $N_0 \le 23$ unconditionally CLOSED for ALL $k \ge 1$, zero symmetry, by elementary Theorem W2.12A with pure-integer Gibbs entropy certificates — also closing ALL regrouped lifts with $N_0' \le 23$, including $t \le 4$ for $N_0 = 2$, $t \le 2$ for $N_0 = 3$, and $t \le 2$ for $N_0 = 4$!)**, escaping EVERY full block-orthogonal commutant and $(GL_{N_0} \times GL_{N_0})$-conjugate thereof (W2.10C), escaping $\Gamma$-fixed Brauer refinements (W2.10C), and passing the pure-corner rank gate ($r_i s_i \le \lfloor N_0^{2\sqrt{2}} \rfloor$);
-   - **OR (ii) Beyond-minor actual-rank Schur-block cancellation:** essential signed cancellation achieving the **submultiplicative** grouped upper bound $\rho_{\mathrm{actual}, t} < 1/\sqrt{2}$ (or a proved all-$t$ asymptotic rate $< 1/\sqrt{2}$) while escaping both the pure-corner rank gate and the analytic coefficient-face obstruction!
+4. **Genuinely ungraded swap-tensor decompositions** with polynomial piece count — Theorems W2.4–W2.13B now collapse the fixed-base grouped-power frontier to JUST TWO sharp surviving doors:
+   - **(i) Fixed-base pencils at $N_0 \ge 32$ ($d \ge 1,024$) with $\rho_{\mathrm{MS}}^* < 1/\sqrt{2}$:** By Theorems W2.13A and W2.13B, EVERY fixed base pencil at $N_0 \le 31$ ($d \le 961$) is **unconditionally closed for BOTH minor-support AND asymptotic actual rank ($\lim A_t = \limsup M_t = \rho_* > 1/\sqrt{2}$!)** — also closing ALL regrouped lifts with $N_0' \le 31$ (including $t \le 4$ for $N_0 = 2$, $t \le 3$ for $N_0 = 3$, and $t \le 2$ for $N_0 = 4, 5$), ALL $k = 2$ pencils for ALL $N_0 \ge 2 \to \infty$ (W2.9B), ALL full block-orthogonal commutants ($N_0 \ge 5$, W2.10C), ALL unsplit locally-conjugated 3-piece Brauer pencils ($N_0 \ge 5$, W2.13B), and ALL uniform $\ge c N_0$ balanced-rank families ($\ge 3/4$, W2.13B)!
+   - **OR (ii) Non-fixed-base / growing-dimension / non-commutative-monomial regrouping architectures:** Allowing the base dimension $d(t)$ or grouping partition to grow genuinely with depth $t$ (escaping the fixed-$(d, k)$ polynomial Schur dimension $L_{d,k}(t)$ of Theorem W2.13B).
 
 **Reproducible Commands (from snapshot directory):**
 ```bash
@@ -528,4 +560,5 @@ python3 scripts/exp30_rank_coupling_hyperbola_and_all_k_n6_closure.py
 python3 scripts/exp31_structured_s5_zerotest_and_n8_tensor_frontier.py
 python3 scripts/exp32_additive_block_triangular_n13_closure_schur_and_norm_composition.py
 python3 scripts/exp33_sl2_nested_minor_n23_closure_and_c5_surface_obstructions.py
+python3 scripts/exp34_iterated_n31_actual_rank_equiv_3factor_velu_and_cm_net.py
 ```
