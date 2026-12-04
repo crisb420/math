@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "All-Integer Closed-Cube Radical Covers of Elliptic Curves, Sharp Adaptive Character-Tree Constants, Subgroup-Filter Elliptic Obstructions, and General Two-Orbit CM Lattice Bounds"
+authors:
+  - family-names: "Bulgaru"
+    given-names: "Cristian"
+date-released: 2026-12-04
+version: "5.0"
+url: "https://github.com/crisb420/math/tree/main/papers/2026-12-elliptic-radical-covers-character-trees"
+license: MIT

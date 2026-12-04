@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Exact Swap-Cut Cost in Every Characteristic, All-Characteristic D_K(5) > 19 via Corner Obstruction, Subquadratic-Excess Coupling, and Codimension-Eleven Symmetric Secant Border Rank"
+authors:
+  - family-names: "Bulgaru"
+    given-names: "Cristian"
+date-released: 2026-12-04
+version: "6.0"
+url: "https://github.com/crisb420/math/tree/main/papers/2026-12-swap-cuts-secant-schubert"
+license: MIT
