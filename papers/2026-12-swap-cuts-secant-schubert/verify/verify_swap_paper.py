@@ -1,7 +1,7 @@
-"""Standalone exact zero-float verification suite for Paper B (Version 5):
-Exact Swap-Cut Cost in Every Characteristic, All-Characteristic D_K(5) > 19
-via Corner Obstruction, Subquadratic-Excess Coupling, and Codimension-Ten
-Symmetric Secant Border Rank.
+"""Standalone exact zero-float verification suite for Paper B (Version 7):
+Exact Swap-Cut Cost in Every Characteristic, All-Characteristic f_5^(K)(4) >= 6
+and D_K(5) > 19.5, Char-2 Swap-Nilpotency, Subquadratic-Excess Coupling,
+and Codimension-Twelve Bilateral / Codimension-Ten Right Symmetric Secant Border Rank.
 
 Run with:
   SYMPY_GROUND_TYPES=python python -B -W error verify_swap_paper.py
@@ -10,6 +10,7 @@ import ast
 import hashlib
 import math
 import os
+import sys
 import time
 from time import perf_counter_ns
 from collections import Counter, defaultdict
@@ -22,6 +23,7 @@ from pathlib import Path
 from random import Random
 
 os.environ.setdefault("SYMPY_GROUND_TYPES", "python")
+os.environ["MPMATH_NOGMPY"] = "1"
 
 import sympy as sp
 from sympy.matrices.normalforms import smith_normal_form
@@ -2827,6 +2829,634 @@ def verify_part7_round47_v6(w_spaces, prim_chart, res_primes, aug_det_v4, newton
     return r_rk, r_sc
 
 
+R48_NEW_FLAGS = (
+    ((11, 0, 0), (0, 1, 2, 3, 4), (0, 1, 2, 3, 4), (3, 6, 0, 15, 1, 2, 4, 5, 7, 8, 10, 11, 13, 14), True, True),
+    ((10, 1, 0), (0, 1, 2, 3, 4), (0, 1, 2, 3, 4), (6, 7, 3, 8, 4, 10, 11, 0, 15, 1, 2, 13, 14), True, True),
+    ((9, 2, 0),  (0, 1, 2, 3, 4), (0, 1, 2, 3, 4), (5, 6, 3, 7, 4, 8, 0, 11, 1, 2, 9, 10), True, False),
+    ((9, 1, 1),  (0, 1, 2, 3, 4), (0, 1, 2, 3, 4), (5, 3, 7, 6, 4, 8, 0, 11, 1, 2, 9, 10), True, False),
+    ((8, 3, 0),  (0, 1, 2, 3, 4), (0, 1, 2, 3, 4), (6, 7, 3, 10, 0, 8, 4, 11, 15, 13, 14), True, True),
+    ((8, 2, 1),  (0, 1, 2, 3, 4), (0, 1, 2, 3, 5), (3, 9, 6, 1, 4, 7, 10, 0, 14, 12, 13), True, True),
+    ((7, 2, 2),  (0, 1, 2, 3, 4), (0, 1, 2, 3, 5), (3, 5, 7, 1, 4, 6, 8, 11, 9, 10), True, False),
+    ((6, 5, 0),  (0, 1, 2, 3, 4), (0, 1, 2, 4, 5), (6, 7, 4, 5, 2, 8, 0, 12, 10), True, False),
+    ((6, 4, 1),  (0, 1, 2, 3, 5), (0, 1, 2, 4, 5), (6, 8, 7, 4, 0, 2, 9, 11, 10), True, False),
+    ((5, 3, 3),  (0, 1, 2, 4, 5), (0, 2, 3, 4, 6), (2, 4, 6, 8, 10, 3, 0, 1), True, False),
+    ((9, 0, 0),  (0, 1, 2, 3, 4), (0, 1, 2, 4, 5), (4, 6, 0, 1, 5, 7, 12, 2, 3, 8, 9, 10), False, False),
+    ((8, 1, 0),  (0, 1, 2, 3, 5), (0, 1, 2, 3, 4), (7, 3, 5, 0, 1, 2, 4, 6, 8, 9, 10), False, False),
+    ((7, 2, 0),  (0, 1, 2, 3, 4), (0, 2, 3, 4, 5), (3, 5, 7, 9, 0, 1, 2, 4, 8, 11), False, False),
+    ((7, 1, 1),  (0, 1, 2, 3, 4), (0, 3, 4, 5, 6), (3, 5, 9, 0, 1, 2, 4, 6, 7, 11), False, False),
+    ((6, 3, 0),  (0, 1, 2, 3, 4), (0, 1, 2, 3, 4), (5, 0, 3, 6, 7, 8, 9, 10, 11), False, False),
+    ((6, 2, 1),  (0, 1, 2, 3, 4), (0, 2, 3, 4, 5), (3, 7, 5, 9, 0, 1, 2, 4, 8), False, False),
+    ((5, 3, 1),  (0, 1, 2, 3, 4), (0, 2, 3, 4, 6), (3, 7, 1, 5, 9, 0, 4, 8), False, False),
+)
+
+R48_LINE_WITNESSES = (
+    ((2, 1, 3), (3, 1, 3)),
+    ((0, 1, 3), (0, 2, 3), (1, 0, 3), (1, 1, 3)),
+    ((0, 0, 2), (0, 1, 2), (1, 0, 1), (1, 0, 2), (1, 1, 2)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((2, 0, 1), (2, 1, 2), (2, 0, 3), (2, 2, 3)),
+    ((0, 0, 1), (0, 1, 2), (0, 0, 3)),
+    ((1, 0, 3), (1, 2, 3), (2, 0, 1)),
+    ((0, 1, 2), (1, 0, 1)),
+    ((0, 1, 2), (1, 0, 1)),
+    ((0, 0, 2), (0, 2, 3), (1, 0, 1)),
+    ((0, 2, 3), (1, 0, 1)),
+    ((2, 0, 1), (2, 0, 2), (2, 1, 2)),
+    ((0, 0, 2), (0, 2, 3), (1, 0, 1)),
+    ((0, 0, 2), (0, 2, 3), (7, 0, 1)),
+    ((0, 2, 3), (1, 0, 1)),
+    ((0, 2, 3), (1, 0, 1)),
+    ((0, 2, 3), (1, 0, 1)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 0, 1), (0, 0, 2)),
+    ((1, 0, 1), (1, 1, 2), (4, 0, 1)),
+    ((1, 0, 1), (1, 1, 2), (2, 0, 1)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 0, 1), (0, 0, 2)),
+    ((1, 0, 1), (1, 0, 2)),
+    ((1, 0, 1), (1, 0, 2), (1, 1, 2)),
+    ((0, 0, 2), (0, 0, 3)),
+    ((0, 2, 3), (1, 0, 3)),
+    ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 0, 3), (1, 1, 3), (1, 2, 3)),
+    ((0, 1, 2), (0, 1, 3), (0, 2, 3)),
+    ((1, 0, 1), (1, 1, 2), (1, 0, 3)),
+    ((0, 0, 1), (0, 1, 2), (0, 1, 3), (1, 0, 1)),
+    ((1, 0, 3), (1, 2, 3), (2, 0, 1)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((1, 0, 1), (1, 1, 2), (2, 0, 1)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 0, 2), (0, 1, 2), (0, 0, 3), (0, 2, 3)),
+    ((0, 0, 3), (0, 1, 3), (1, 0, 1)),
+    ((1, 0, 3), (1, 2, 3), (2, 0, 1)),
+    ((1, 0, 1), (1, 1, 2), (1, 0, 3), (1, 2, 3)),
+    ((1, 0, 1), (1, 1, 2), (1, 0, 3), (1, 2, 3)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((1, 0, 1), (1, 0, 2)),
+    ((1, 0, 1), (1, 0, 2), (1, 1, 2)),
+    ((1, 0, 1), (1, 0, 2)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((1, 0, 1), (1, 0, 2)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 0, 1), (0, 0, 2), (0, 0, 3)),
+    ((1, 0, 1), (1, 0, 2), (1, 1, 2)),
+    ((2, 0, 1), (2, 0, 3), (4, 0, 1)),
+    ((2, 0, 1), (2, 1, 2), (2, 0, 3), (2, 2, 3)),
+    ((0, 2, 3), (1, 0, 1)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 1, 2), (1, 0, 1)),
+    ((0, 1, 2), (0, 1, 3)),
+    ((0, 1, 2), (1, 0, 1)),
+    ((0, 1, 2), (0, 1, 3), (0, 2, 3)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 1, 2), (0, 1, 3), (0, 2, 3)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((1, 0, 1), (1, 0, 2)),
+    ((0, 0, 1), (0, 0, 2)),
+    ((0, 1, 2), (1, 0, 1)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((1, 0, 1), (1, 0, 2)),
+    ((0, 0, 1), (0, 1, 2), (0, 1, 3), (1, 0, 1)),
+    ((0, 0, 1), (0, 0, 2), (1, 0, 1)),
+    ((0, 0, 1), (0, 0, 2), (1, 0, 1)),
+    ((1, 0, 1), (1, 1, 2), (2, 0, 1)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 0, 2), (0, 1, 2), (0, 2, 3), (1, 0, 1)),
+    ((1, 0, 1), (1, 0, 2)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 0, 1), (0, 0, 2), (0, 1, 2)),
+    ((0, 0, 3), (0, 2, 3), (1, 0, 1)),
+    ((0, 0, 1), (0, 1, 2), (0, 0, 3)),
+    ((0, 0, 1), (0, 0, 3), (1, 0, 1)),
+)
+
+
+def verify_part8_round48_v7(prim_chart, res_primes, newton_zz_poly):
+    """Round 48 V7 Upgrade:
+    (1) All-characteristic f_5^(K)(4) >= 6 (Chow-ring Chern-class identities on P^4 & P^3 + exact Z-minor
+        -t^4 e_i b_j a_12 a_23), char-2 Swap-Nilpotency Theorem ((I_25 + F_5)^2 = 0, rk_F2 = 10),
+        e_1 trace repair at er = es = 0, excess-e trace orthogonality (# <= e^2) & excess-2 corner-arm recovery,
+        exact all-characteristic D_K(5) profile census across char 0 and ALL primes (5+2*sqrt(51) / 12+sqrt(54)
+        self-contained with f_5(3)>=8, AND 2+4*sqrt(19) / 2+sqrt(10)+sqrt(32)+sqrt(76) > 19.5 in char 0, 2,
+        and every prime p >= 7 with all-field f_5^(K)(3) = 10), and sharp Laurent partner b-jet theorem (1..8);
+    (2) All 17 brand-new all-characteristic Schubert flags (10 new size-11 bilateral => 12/16 closed +
+        7 new size-9 right => 7/12 closed; 324 isolated triples + 84/84 unique moving P^1 lines over Z + F_q)."""
+    t0 = perf_counter_ns()
+    # 1. All-char f_5^(K)(4) >= 6, char-2 swap-nilpotency, e_1 repair, D_K(5) > 19.5 census, & sharp b-jets
+    h, a, b = sp.symbols("h_c48 a_c48 b_c48")
+    q1 = -a
+    q2 = sp.expand(a**2 - b)
+    q3 = sp.expand(-a**3 + 2 * a * b)
+    q4 = sp.expand(a**4 - 3 * a**2 * b + b**2)
+    prod4 = sp.Poly(sp.expand((1 + a * h + b * h**2) * (1 + q1 * h + q2 * h**2 + q3 * h**3 + q4 * h**4)), h)
+    for deg in range(1, 5):
+        assert sp.expand(prod4.nth(deg)) == 0
+    q4_K = sp.expand(q4.subs({a: a + 2, b: b + a + 1}))
+    assert sp.expand(q4.subs(a, 0)) == b**2 and q4_K.subs({a: 0, b: 0}) == 5
+    assert sp.factor(q4_K.subs(a, -2)) == (b - 1) ** 2 and q4.subs({a: -2, b: 1}) == 5
+    p_m1 = sp.Poly(sp.expand(q4.subs(a, -1)), b)
+    assert p_m1.as_expr() == b**2 - 3 * b + 1 and p_m1.discriminant() == 5 and sp.expand(q3.subs(a, -1)) == 1 - 2 * b
+
+    t, a11, a12, a21, a22, a23, a31, a32, a33, ei, bj = sp.symbols(
+        "t_m48 a11 a12 a21 a22 a23 a31 a32 a33 ei bj"
+    )
+    M4 = sp.Matrix([
+        [1 + t * a11, t * a12, 0, 0],
+        [t * a21, 1 + t * a22, t * a23, 0],
+        [t * a31, t * a32, 1 + t * a33, t * bj],
+        [t * ei, 0, 0, 0],
+    ])
+    assert sp.expand(M4.det() + t**4 * ei * bj * a12 * a23) == 0
+
+    I25 = sp.eye(25)
+    F5 = swap_matrix(5)
+    N2 = DomainMatrix.from_Matrix(I25 + F5).convert_to(sp.GF(2))
+    assert N2.rank() == 10 and (N2 * N2).is_zero_matrix
+    for rv in range(1, 26):
+        assert ((rv * (rv - 1) // 2) % 2 == 0) == (rv % 4 in (0, 1))
+
+    def factor_mat(X):
+        pivs = X.rref()[1]
+        U = X[:, list(pivs)]
+        V = U.gauss_jordan_solve(X)[0]
+        assert U * V == X
+        return U, V
+
+    P3 = sp.zeros(9)
+    P3[0, 0] = 1
+    Y3 = sp.zeros(9)
+    for ii, jj in ((1, 1), (6, 6), (4, 4), (1, 3), (6, 2)):
+        Y3[ii, jj] = 1
+    Z3 = sp.eye(9) - P3 - Y3
+    cs3 = [partial_transpose(X, 3) for X in (P3, Y3, Z3)]
+    us3, vs3 = zip(*(factor_mat(X) for X in cs3))
+    U3, V3 = sp.Matrix.hstack(*us3), sp.Matrix.vstack(*vs3)
+    E3 = sp.eye(U3.cols) - V3 * U3
+    assert U3 * V3 == sp.eye(9) and E3 * E3 == E3 and E3.rank() == 2
+    A3, B3 = factor_mat(E3)
+    assert B3 * A3 == sp.eye(2)
+    ds3, off = [], 0
+    for ui in us3:
+        si = ui.cols
+        ds3.append(B3[:, off : off + si] * A3[off : off + si, :])
+        off += si
+    assert sum(ds3, sp.zeros(2)) == sp.eye(2) and ds3[0] != sp.zeros(2) and ds3[0] * ds3[0] == sp.zeros(2)
+    assert all(sp.trace(ds3[i] * ds3[j]) == 0 for i in range(3) for j in range(3) if i != j)
+    assert [a_v * (4 - a_v) if 0 < a_v < 4 else 16 for a_v in range(5)] == [16, 3, 4, 3, 16]
+    assert 6 not in {i * i % 7 for i in range(7)}
+
+    for r in range(1, 26):
+        for s in range(1, 26):
+            for val in (r - s, (r * (r - 1) - s * (s - 1)) // 2, (r - s) * (r - s - 1) // 2):
+                if val:
+                    assert all(p <= 47 for p in sp.factorint(abs(val)))
+
+    pool = search_profiles(5, -1, 19550000, three_floor=8)
+
+    def survives_rect_corner(prof):
+        for oriented in (prof, tuple((b_v, a_v) for a_v, b_v in prof)):
+            er = sum(a_v for a_v, _ in oriented) - 25
+            es = sum(b_v for _, b_v in oriented) - 25
+            if er <= 1:
+                small = [(a_v, b_v) for a_v, b_v in oriented if b_v <= 2]
+                for k_s in (1, 2):
+                    for part in combinations(small, k_s):
+                        if sum(b_v for _, b_v in part) <= 2 and sum(a_v for a_v, _ in part) - er >= 12:
+                            return False
+            if er != 0 or es > 1 or (1, 1) not in oriented:
+                continue
+            rest = list(oriented)
+            rest.remove((1, 1))
+            for k_s in range(1, len(rest)):
+                for choose in combinations(range(len(rest)), k_s):
+                    ry = sum(a_v for i, (a_v, b_v) in enumerate(rest) if i in choose)
+                    sz = sum(b_v for i, (a_v, b_v) in enumerate(rest) if i not in choose)
+                    if ry + sz < 8:
+                        return False
+                    if ry + sz == 8:
+                        zs = [
+                            av * cv if av * cv else (4 * (av + cv) if av + cv else 16)
+                            for av in range(5)
+                            for cv in range(5)
+                            if av + cv == ry
+                        ]
+                        if min(zs) > es:
+                            return False
+        return True
+
+    def indep_ok(prof, f3_floor):
+        if not survives_rect_corner(prof):
+            return False
+        m_p = len(prof)
+        for mask in range(1, (1 << m_p) - 1):
+            rA = sA = rB = sB = 0
+            for idx, (r_v, s_v) in enumerate(prof):
+                if (mask >> idx) & 1:
+                    rA += r_v
+                    sA += s_v
+                else:
+                    rB += r_v
+                    sB += s_v
+            if (sA <= 4 and rB < 6) or (rA <= 4 and sB < 6):
+                return False
+            if (sA <= 3 and rB < f3_floor) or (rA <= 3 and sB < f3_floor):
+                return False
+        return True
+
+    def char_ok(prof, char_p):
+        zero = lambda x: (x == 0 if char_p == 0 else x % char_p == 0)
+        for ar in (prof, tuple((b_v, a_v) for a_v, b_v in prof)):
+            rt = sum(a_v for a_v, _ in ar)
+            st = sum(b_v for _, b_v in ar)
+            dif = [b_v - a_v for a_v, b_v in ar]
+            if rt == 25 and st == 25:
+                if any(not zero(d_v) for d_v in dif):
+                    return False
+                if any(not zero((r_v * (r_v - 1) - s_v * (s_v - 1)) // 2) for r_v, s_v in ar):
+                    return False
+            if rt == 25 and st == 26:
+                if sum(not zero(d_v) for d_v in dif) > 1 or any(not zero(d_v * (d_v - 1) // 2) for d_v in dif):
+                    return False
+            if rt == 26 and st == 26 and sum(not zero(d_v) for d_v in dif) > 2:
+                return False
+            if rt == 25 and st >= 25:
+                exc = st - 25
+                if sum(not zero(d_v) for d_v in dif) > exc * exc:
+                    return False
+            for k_s in range(1, len(ar)):
+                for ss in combinations(ar, k_s):
+                    if rt == 25 and sum(y for _, y in ss) <= 2 and sum(x for x, _ in ss) > (1 if sum(y for _, y in ss) == 1 else 8):
+                        return False
+            if (1, 25) in ar and st - 25 < 15 and rt == 25 and not zero(4):
+                return False
+            if (25, 1) in ar:
+                others = list(ar)
+                others.remove((25, 1))
+                if sum(a_v for a_v, _ in others) == 10:
+                    req_s = 24 if zero(4) else 25
+                    if sum(b_v for _, b_v in others) < req_s:
+                        return False
+                    if any((a_v == 1 and b_v not in (4, 8, 16)) or (a_v >= 2 and b_v < 6) for a_v, b_v in others):
+                        return False
+            if char_p == 2 and rt == 25 and (1, 25) in ar:
+                rem = list(ar)
+                rem.remove((1, 25))
+                if sum(s_v for _, s_v in rem) == 10 and any(r_v % 4 not in (0, 1) for r_v, _ in rem):
+                    return False
+        return True
+
+    assert not char_ok(((2, 2), (4, 19), (19, 4)), 11)
+    assert not char_ok(((1, 25), (7, 7), (17, 3)), 2)
+    assert not char_ok(((1, 25), (6, 6), (18, 4)), 2)
+    primes_all = [0] + list(sp.primerange(2, 50))
+    rad_1928, rad_1934, rad_1943, rad_1953 = [25, 51, 51], [144, 54], [4, 76, 76], [4, 10, 32, 76]
+    assert compare_radicals([4 * x for x in rad_1953], [39 * 39]) > 0
+    floors = {}
+    for f3 in (8, 10):
+        pool_f3 = [prof for prof in pool if indep_ok(prof, f3)]
+        mins = {}
+        for p in primes_all:
+            survs = [prof for prof in pool_f3 if char_ok(prof, p)]
+            assert survs
+            best = survs[0]
+            best_rads = [r_v * s_v for r_v, s_v in best]
+            for prof in survs[1:]:
+                rads = [r_v * s_v for r_v, s_v in prof]
+                if compare_radicals(rads, best_rads) < 0:
+                    best, best_rads = prof, rads
+            mins[p] = best_rads
+        floors[f3] = mins
+    for p in primes_all:
+        assert compare_radicals(floors[8][p], rad_1928) >= 0
+        if p not in (7, 19):
+            assert compare_radicals(floors[8][p], rad_1934) >= 0
+        assert compare_radicals(floors[10][p], rad_1943) >= 0
+        if p not in (3, 5):
+            assert compare_radicals(floors[10][p], rad_1953) >= 0
+    assert compare_radicals(floors[8][7], rad_1928) == 0 and compare_radicals(floors[8][0], rad_1934) == 0
+    assert compare_radicals(floors[10][3], rad_1943) == 0 and compare_radicals(floors[10][5], rad_1943) == 0
+    assert compare_radicals(floors[10][0], rad_1953) == 0 and compare_radicals(floors[10][2], rad_1953) == 0 and compare_radicals(floors[10][7], rad_1953) == 0
+
+    z_jet = sp.Symbol("z_jet_r48")
+    P0 = sp.diag(1, 0, 0, 0, 0)
+    D0 = sp.diag(0, 1, 2, 3, 4)
+    for order in range(1, 9):
+        A_z = P0 + z_jet**order * sp.eye(5)
+        assert sp.expand(sp.kronecker_product(A_z - P0, sp.eye(5)) * F5 * z_jet ** (-order)) == F5
+        assert all(sp.diff(A_z - P0, z_jet, k_j).subs(z_jet, 0) == sp.zeros(5) for k_j in range(order))
+        assert sp.Matrix.hstack(*[sp.Matrix(X.diagonal()).reshape(5, 1) for X in (P0, D0, D0 * D0)]).rank() == 3
+        for idx in combinations(range(1, 5), 3):
+            mat_v = sp.Matrix([[z_jet**order, i, i * i] for i in idx])
+            exp_d = z_jet**order * (idx[1] - idx[0]) * (idx[2] - idx[0]) * (idx[2] - idx[1])
+            assert sp.expand(mat_v.det() - exp_d) == 0
+
+    # 2. All 17 brand-new all-characteristic Schubert flags (324 isolated triples + 84/84 moving P^1 lines!)
+    zv = sp.Symbol("z_sch_r48")
+
+    def w_spaces_safe(rw, cw, allow_fx_reuse=False):
+        slots = defaultdict(list)
+        for i, a_w in enumerate(rw):
+            for j, b_w in enumerate(cw):
+                slots[a_w - b_w].append((i, j))
+        supps, wts = [], []
+        for w, pts in sorted(slots.items()):
+            if len(pts) >= 2:
+                cnt = min(len(pts) - 1, 4) if allow_fx_reuse else (2 if len(pts) >= 3 else 1)
+                for _ in range(cnt):
+                    supps.append(tuple(pts))
+                    wts.append(w)
+        return tuple(supps), tuple(wts)
+
+    bilat_parts, right_parts, tot_iso, unique_lns = set(), set(), 0, {}
+    for lam, rw, cw, fl, both, reuse in R48_NEW_FLAGS:
+        if both:
+            assert sum(lam) == 11
+            bilat_parts.add(lam)
+        else:
+            assert sum(lam) == 9
+            right_parts.add(lam)
+        supps, _ = w_spaces_safe(rw, cw, allow_fx_reuse=reuse)
+        assert len(set(fl)) == len(fl) == lam[0] + 3
+        n_zero = lam.count(0)
+        caps = [i + lam[2 - i] for i in range(3)]
+        by_supp = defaultdict(list)
+        for pos in range(n_zero, len(fl)):
+            by_supp[supps[fl[pos]]].append(pos)
+        pairs = [(u, v) for ps in by_supp.values() if len(ps) >= 2 for u, v in combinations(ps, 2)]
+        iso_set = set()
+        for piv in combinations(range(len(fl)), 3):
+            if any(i > j for i, j in zip(piv, caps)):
+                continue
+            mv = [v for u, v in pairs if v in piv and u not in piv]
+            assert len(mv) <= 1
+            if not mv:
+                iso_set.add(tuple(sorted(supps[fl[i]] for i in piv)))
+            else:
+                v0 = mv[0]
+                fx = tuple(sorted(supps[fl[i]] for i in piv if i != v0))
+                ln_raw = fx + (supps[fl[v0]],)
+                if both:
+                    tr = lambda s_p: tuple(sorted((j, i) for i, j in s_p))
+                    ln_raw = min(ln_raw, tuple(sorted(tr(s_p) for s_p in fx)) + (tr(supps[fl[v0]]),))
+                unique_lns[(ln_raw, both)] = True
+        for key in sorted(iso_set):
+            assert prim_chart(key, (0, 1, 2), both)
+            tot_iso += 1
+    assert len(bilat_parts) == 10 and len(right_parts) == 7 and tot_iso == 324
+    lns = sorted(unique_lns.keys())
+    assert len(lns) == 84 == len(R48_LINE_WITNESSES)
+
+    def draw_m(sup, rng):
+        m = sp.zeros(5)
+        for i, j in sup:
+            m[i, j] = rng.choice((-3, -2, -1, 1, 2, 3))
+        return m
+
+    def mats_indep(mats):
+        rows_v = [[sp.QQ(int(m[i, j])) for i in range(5) for j in range(5)] for m in mats]
+        return DomainMatrix(rows_v, (len(mats), 25), sp.QQ).rank() == len(mats)
+
+    def fast_schur_poly_q(A, B, C, D, maps):
+        rws = []
+        for r in maps:
+            for i in range(5):
+                for j in range(5):
+                    row = [Fraction(0)] * 125
+                    for bi, mt in enumerate((A, B, C, D)):
+                        base = 25 * bi if bi < 2 else (75 if bi == 2 else 100)
+                        for k_i in range(5):
+                            v = int(mt[i, k_i])
+                            if v:
+                                for t_i in range(5):
+                                    rv = int(r[k_i, t_i])
+                                    if rv:
+                                        row[base + 5 * t_i + j] += v * rv
+                    for t_i in range(5):
+                        row[50 + 5 * i + t_i] = Fraction(int(r[j, t_i]))
+                    rws.append(row)
+        det_c = Fraction(1)
+        for col in range(75):
+            piv = next((ri for ri in range(col, 100) if rws[ri][col]), None)
+            if piv is None:
+                return sp.Poly(0, zv, domain=sp.ZZ)
+            if piv != col:
+                rws[col], rws[piv] = rws[piv], rws[col]
+                det_c = -det_c
+            pv = rws[col][col]
+            det_c *= pv
+            inv_pv = Fraction(pv.denominator, pv.numerator)
+            rcol = rws[col]
+            for ri in range(col + 1, 100):
+                cv = rws[ri][col]
+                if cv:
+                    sc = cv * inv_pv
+                    rr = rws[ri]
+                    for t_i in range(col + 1, 125):
+                        if rcol[t_i]:
+                            rr[t_i] -= sc * rcol[t_i]
+        PC_z, PD_z = [], []
+        scale_num, scale_den = det_c.numerator, det_c.denominator
+        for ri in range(75, 100):
+            dl = 1
+            for t_i in range(75, 125):
+                dl = lcm(dl, rws[ri][t_i].denominator)
+            PC_z.append([int(rws[ri][t_i] * dl) for t_i in range(75, 100)])
+            PD_z.append([int(rws[ri][t_i] * dl) for t_i in range(100, 125)])
+            scale_den *= dl
+        ys = []
+        for iv in range(-12, 14):
+            mat_i = [[sp.ZZ(PC_z[r_i][c_i] + iv * PD_z[r_i][c_i]) for c_i in range(25)] for r_i in range(25)]
+            d25 = int(DomainMatrix(mat_i, (25, 25), sp.ZZ).det())
+            num = scale_num * d25
+            assert num % scale_den == 0
+            ys.append(num // scale_den)
+        return newton_zz_poly(-12, ys, zv)
+
+    @lru_cache(None)
+    def field_for_line(p):
+        sz, e = p, 1
+        while sz < 26:
+            sz *= p
+            e += 1
+        xv = sp.Symbol("xf_r48_b")
+        md = next(
+            cf for cf in product(range(p), repeat=e)
+            if cf[0] and sp.Poly(xv**e + sum(a_f * xv**i for i, a_f in enumerate(cf)), xv, modulus=p).is_irreducible
+        )
+        digs = [tuple((v // (p**i)) % p for i in range(e)) for v in range(sz)]
+        val = lambda rw: sum((a_f % p) * (p**i) for i, a_f in enumerate(rw))
+        minus = [[val([a_f - b_f for a_f, b_f in zip(u, v)]) for v in digs] for u in digs]
+        def tms(u, v):
+            rw = [0] * (2 * e - 1)
+            for i, a_f in enumerate(u):
+                for j, b_f in enumerate(v):
+                    rw[i + j] += a_f * b_f
+            for i in range(2 * e - 2, e - 1, -1):
+                for j, a_f in enumerate(md):
+                    rw[i - e + j] -= rw[i] * a_f
+            return val(rw[:e])
+        mult = [[tms(u, v) for v in digs] for u in digs]
+        inv = [0] + [r.index(1) for r in mult[1:]]
+        return minus, mult, inv
+
+    def row_ech(rws, nc, F):
+        sub, mul, inv = F
+        det = 1
+        for i in range(nc):
+            k_i = next((k_r for k_r in range(i, len(rws)) if rws[k_r][i]), None)
+            if k_i is None:
+                return 0
+            if k_i != i:
+                rws[i], rws[k_i] = rws[k_i], rws[i]
+                det = sub[0][det]
+            pv = rws[i][i]
+            det = mul[det][pv]
+            rw = rws[i][i + 1 :]
+            for j in range(i + 1, len(rws)):
+                c_v = rws[j][i]
+                if c_v:
+                    sc = mul[mul[c_v][inv[pv]]]
+                    rws[j][i + 1 :] = [sub[a_f][sc[b_f]] for a_f, b_f in zip(rws[j][i + 1 :], rw)]
+        return det
+
+    def trim_p(a_l):
+        while a_l and not a_l[-1]:
+            a_l.pop()
+        return a_l
+
+    def pgcd_f(a_l, b_l, F):
+        sub, mul, inv = F
+        while b_l:
+            a_l = list(a_l)
+            while len(a_l) >= len(b_l):
+                sh = len(a_l) - len(b_l)
+                sc = mul[mul[a_l[-1]][inv[b_l[-1]]]]
+                a_l[sh:] = [sub[u][sc[v]] for u, v in zip(a_l[sh:], b_l)]
+                trim_p(a_l)
+            a_l, b_l = b_l, a_l
+        return a_l
+
+    def fin_interp(vals, F):
+        sub, mul, inv = F
+        out, vs, bas = [], list(vals), [1]
+        for k_i in range(len(vals)):
+            out += [0]
+            out = [sub[u][sub[0][mul[vs[0]][b_f]]] for u, b_f in zip(out, bas)]
+            bas = [sub[u][mul[k_i][v]] for u, v in zip([0] + bas, bas + [0])]
+            vs = [mul[sub[v][u]][inv[sub[k_i + 1 + j][j]]] for j, (u, v) in enumerate(zip(vs, vs[1:]))]
+        return trim_p(out)
+
+    def fin_sec(mats, maps, F):
+        sub, mul, _ = F
+        rws = []
+        for r in maps:
+            for i, j in product(range(5), repeat=2):
+                rw = [0] * 125
+                for bi, mt in enumerate(mats):
+                    base = 25 * bi if bi < 2 else (75 if bi == 2 else 100)
+                    for k_i in range(5):
+                        v = mt[i][k_i]
+                        if v:
+                            for t_i in range(5):
+                                rv = r[k_i][t_i]
+                                if rv:
+                                    rw[base + 5 * t_i + j] = sub[rw[base + 5 * t_i + j]][sub[0][mul[v][rv]]]
+                for t_i in range(5):
+                    rw[50 + 5 * i + t_i] = r[j][t_i]
+                rws.append(rw)
+        det75 = row_ech(rws, 75, F)
+        if not det75:
+            return []
+        pc = [rw[75:100] for rw in rws[75:]]
+        pd = [rw[100:125] for rw in rws[75:]]
+        vals = []
+        for zv_f in range(26):
+            mat_z = [[sub[pc[r_i][c_i]][sub[0][mul[zv_f][pd[r_i][c_i]]]] for c_i in range(25)] for r_i in range(25)]
+            vals.append(mul[det75][row_ech(mat_z, 25, F)])
+        return fin_interp(vals, F)
+
+    def ok_line_mod_p(ln, both, p):
+        F = field_for_line(p)
+        sz = len(F[0])
+        sub, mul, inv = F
+        for seed in range(6):
+            rng = Random(4321 + 19 * seed + p)
+            mats = []
+            for s_p in (*ln, ln[-1]):
+                m = [[0] * 5 for _ in range(5)]
+                for i, j in s_p:
+                    m[i][j] = rng.randrange(1, sz)
+                mats.append(m)
+            r_chk = [[m[i][j] for i in range(5) for j in range(5)] for m in mats]
+            pivs_ok = True
+            for ri in range(4):
+                col = next((c_i for c_i in range(25) if r_chk[ri][c_i]), None)
+                if col is None:
+                    pivs_ok = False
+                    break
+                iv = inv[r_chk[ri][col]]
+                for rj in range(ri + 1, 4):
+                    cv = r_chk[rj][col]
+                    if cv:
+                        sc = mul[cv][iv]
+                        r_chk[rj] = [sub[a_f][mul[sc][b_f]] for a_f, b_f in zip(r_chk[rj], r_chk[ri])]
+            if not pivs_ok:
+                continue
+            g_p, has_deg25 = None, False
+            for ch in range(4):
+                ori = both and (ch % 2 == 1)
+                ms = tuple([[m[j][i] for j in range(5)] for i in range(5)] for m in mats) if ori else tuple(mats)
+                rmaps = [[[rng.randrange(sz) for _ in range(5)] for _ in range(5)] for _ in range(4)]
+                f_p = fin_sec(ms, rmaps, F)
+                if not f_p:
+                    continue
+                if len(f_p) == 26:
+                    has_deg25 = True
+                g_p = f_p if g_p is None else pgcd_f(g_p, f_p, F)
+                if has_deg25 and len(g_p) == 1:
+                    return True
+        return False
+
+    for idx, ((ln, both), pairs_w) in enumerate(zip(lns, R48_LINE_WITNESSES)):
+        needed = sorted({(sd, ch) for sd, c1, c2 in pairs_w for ch in (c1, c2)})
+        by_seed = defaultdict(list)
+        for sd, ch in needed:
+            by_seed[sd].append(ch)
+        polys = {}
+        for sd, chs in by_seed.items():
+            rng = Random(1709 + sd)
+            A, B, C, D = tuple(draw_m(s_p, rng) for s_p in (*ln, ln[-1]))
+            assert mats_indep((A, B, C, D))
+            for ch in chs:
+                ori = both and (ch % 2 == 1)
+                a_m, b_m, c_m, d_m = tuple(m.T if ori else m for m in (A, B, C, D))
+                polys[(sd, ch)] = fast_schur_poly_q(a_m, b_m, c_m, d_m, right_maps(101 * sd + ch + 11))
+        mg = 0
+        for sd, c1, c2 in pairs_w:
+            f1, f2 = polys[(sd, c1)], polys[(sd, c2)]
+            assert not f1.is_zero and not f2.is_zero and max(f1.degree(), f2.degree()) == 25
+            val = int(f1.resultant(f2))
+            if f1.degree() < 25:
+                val *= int(f2.LC()) ** (25 - f1.degree())
+            if f2.degree() < 25:
+                val *= int(f1.LC()) ** (25 - f2.degree())
+            mg = gcd(mg, val)
+        pr = res_primes(mg)
+        assert pr is not None, f"line {idx} failed Z resultant"
+        for p in pr:
+            assert ok_line_mod_p(ln, both, p), f"line {idx} failed mod {p}"
+
+    assert sum(1 for k_m in sys.modules if k_m.split(".")[0] in ("flint", "gmpy2")) == 0
+    ms_v7 = (perf_counter_ns() - t0) // 1_000_000
+    print(f"[Part 8 V7] All-char f_5^(K)(4)>=6, char-2 Swap-Nilpotency, D_K(5)>19.5 (char 0,2,p>=7), sharp b-jets (1..8), & 17 new Schubert flags ({tot_iso} iso, {len(lns)} P^1) PASS in {ms_v7} ms.")
+
+
 def main():
     t0 = time.perf_counter_ns()
     sha = check_hygiene()
@@ -2838,8 +3468,9 @@ def main():
     ws, pc, rp, ad, npoly = verify_part5_round45_v4()
     verify_part6_round46_v5(ws, pc, rp, ad, npoly)
     verify_part7_round47_v6(ws, pc, rp, ad, npoly)
+    verify_part8_round48_v7(pc, rp, npoly)
     elapsed_ms = (time.perf_counter_ns() - t0) // 10**6
-    print(f"PAPER B V6 FULL CERTIFICATES PASSED in {elapsed_ms} ms")
+    print(f"PAPER B V7 FULL CERTIFICATES PASSED in {elapsed_ms} ms")
 
 
 if __name__ == "__main__":

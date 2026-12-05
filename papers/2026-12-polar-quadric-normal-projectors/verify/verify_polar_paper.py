@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Standalone exact verification script for:
+"""Standalone exact verification script for Paper A1 (Version 11):
   "Exact Complex Orthogonal Ranks, Vertex-Star Rigidity, Deletion Robustness,
    and Fano Degeneracy of Binary Polar Quadrics"
 
 Python 3.10+; stdlib + pure-Python SymPy only.
-Enforces SYMPY_GROUND_TYPES=python, zero floats, zero complex literals,
+Enforces SYMPY_GROUND_TYPES=python, MPMATH_NOGMPY=1, zero floats, zero complex literals,
 zero ast.Div nodes (including timing via perf_counter_ns // 1_000_000).
 """
 
 import os
 
 os.environ["SYMPY_GROUND_TYPES"] = "python"
+os.environ["MPMATH_NOGMPY"] = "1"
 
 import ast
 import hashlib
+import sys
 from collections import Counter, defaultdict, deque
 from fractions import Fraction
 from functools import lru_cache, reduce
@@ -4129,6 +4131,222 @@ def verify_round47_polar_v10():
     return r7, r6
 
 
+def verify_round48_polar_v11():
+    r"""Round 48 V11 Upgrade: shared-auxiliary-line knockout of ALL u >= 5 (5,376 5-star sets)
+    and ALL u = 4 [4] (3,584 4-star sets) non-36-zero 8-color branches, exact Three-Foreign-Star
+    histogram {30: 3584}, complete-mask K_6 (32,767) ambient constant-K_5-core rational exclusion
+    (132 systems, 120 contradicting generators), five-equal-spokes impossibility => <= 9 distinct
+    edge increments, isolated 3/5/7/9/11-projector latitude realizations, 8-projector 2-rectangle
+    countermodel in C^3, anticommutator T^2 - T, and normal tangent rigidity (nullity 4 in C^3, 8 in C^4)."""
+    t0 = perf_counter_ns()
+    points = tuple(v for v in range(512) if v.bit_count() in (4, 8))
+    spaces = {frozenset({0})}
+    for expected in (135, 1575, 2025, 270):
+        nxt = set()
+        for space in spaces:
+            for v in points:
+                if v not in space and all((v & x).bit_count() % 2 == 0 for x in space):
+                    nxt.add(space | frozenset(x ^ v for x in space))
+        spaces = nxt
+        assert len(spaces) == expected
+    generators = tuple(sorted(tuple(sorted(space - {0})) for space in spaces))
+    star = {x: frozenset(i for i, g in enumerate(generators) if x in g) for x in points}
+    point_bit = {x: 1 << i for i, x in enumerate(points)}
+    gen_bits = [sum(point_bit[x] for x in g) for g in generators]
+    avoid = {x: sum(point_bit[y] for y in points if (x & y).bit_count() % 2) for x in points}
+
+    center = points[0]
+    foreign = [x for x in points if (x & center).bit_count() % 2]
+    four_count = 0
+    triple_stats = Counter()
+    for tail in combinations(foreign, 3):
+        if any((x & y).bit_count() % 2 == 0 for x, y in combinations(tail, 2)):
+            continue
+        four_count += 1
+        centers = (center,) + tail
+        cmask = sum(point_bit[x] for x in centers)
+        apex = center
+        common = avoid[center]
+        for x in tail:
+            apex ^= x
+            common &= avoid[x]
+        assert apex in point_bit and common.bit_count() == 6 and (common & point_bit[apex])
+        leaves = [x for x in points if x != apex and (common & point_bit[x])]
+        assert len(leaves) == 5
+        assert all((apex & x).bit_count() % 2 == 0 for x in leaves)
+        assert all((x & y).bit_count() % 2 for x, y in combinations(leaves, 2))
+        dist = Counter()
+        for g, gb in zip(generators, gen_bits):
+            if gb & cmask:
+                continue
+            num = (gb & common).bit_count()
+            assert num == (2 if apex in g else 1)
+            dist[num] += 1
+        assert dist == {1: 120, 2: 30}
+        t_comm = avoid[tail[0]] & avoid[tail[1]] & avoid[tail[2]]
+        good = sum((gen_bits[i] & t_comm).bit_count() == 2 for i in star[center])
+        assert good == 30
+        triple_stats[good] += 1
+    assert four_count == 3584 and triple_stats == {30: 3584}
+
+    five_count = 0
+    five_types = Counter()
+    for tail in combinations(foreign, 4):
+        if any((x & y).bit_count() % 2 == 0 for x, y in combinations(tail, 2)):
+            continue
+        five_count += 1
+        centers = (center,) + tail
+        cmask = sum(point_bit[x] for x in centers)
+        common = avoid[center]
+        tot = center
+        for x in tail:
+            common &= avoid[x]
+            tot ^= x
+        five_types[tot == 0] += 1
+        for gb in gen_bits:
+            if not (gb & cmask):
+                assert (gb & common).bit_count() <= 1
+    assert five_count == 5376 and five_types == {False: 4480, True: 896}
+
+    edges = tuple(combinations(range(6), 2))
+    stars6 = [sum(1 << j for j, e in enumerate(edges) if i in e) for i in range(6)]
+    tris = []
+    for side in combinations(range(6), 3):
+        if 0 not in side:
+            continue
+        ins = sum(1 << j for j, (a, b) in enumerate(edges) if a in side and b in side)
+        outs = sum(1 << j for j, (a, b) in enumerate(edges) if a not in side and b not in side)
+        tris.append((ins, outs))
+
+    def covers_tri(mask):
+        return sum(1 << i for i, (l, r) in enumerate(tris) if (l & mask).bit_count() >= 2 or (r & mask).bit_count() >= 2)
+
+    full_tri = (1 << len(tris)) - 1
+    pair_scores = {((1 << i) | (1 << j)): covers_tri((1 << i) | (1 << j)) for i, j in combinations(range(15), 2)}
+    for sz in (5, 6):
+        for sel in combinations(range(15), sz):
+            mask = sum(1 << i for i in sel)
+            if any((mask & st) == st for st in stars6):
+                continue
+            sc = covers_tri(mask)
+            assert sc != full_tri
+            if sz == 5:
+                assert all((sc | ex) != full_tri for pp, ex in pair_scores.items() if not (pp & mask))
+
+    kept = set(points) - {511 ^ (1 << z) for z in range(7)}
+    ovoid = {511 ^ (1 << z): z for z in range(9)}
+    ambient_counts = Counter()
+    for marked in (False, True):
+        verts = (0, 1, 2, 3, 4, 7 if marked else 5)
+        bits = [(1 << verts[i]) | (1 << verts[j]) for i, j in edges]
+        g_tags = []
+        for gen in generators:
+            z = ovoid[next(iter(set(gen) & set(ovoid)))]
+            if z >= 7:
+                g_tags.append(None)
+                continue
+            matching = {128 | (1 << z)} | {v & 127 for v in gen if v.bit_count() == 4 and (v & 384) == 384}
+            g_tags.append(tuple(e for e, bm in zip(edges, bits) if bm in matching))
+        assert len(set(g_tags) - {None}) == 60
+        for star_v in range(6):
+            js = [i for i in range(6) if i != star_v]
+            for merge in [()] + list(combinations(js, 2)):
+                def col_id(tg):
+                    if tg is None:
+                        return -2
+                    for a, b in tg:
+                        if star_v in (a, b):
+                            iv = a + b - star_v
+                            if iv in merge:
+                                iv = merge[0]
+                            return iv + 6 * int(len(tg) == 3)
+                    return -1
+                cols = [col_id(tg) for tg in g_tags]
+                seen = defaultdict(set)
+                for cid, gen in zip(cols, generators):
+                    if cid >= 0:
+                        for y in gen:
+                            seen[y].add(cid)
+                allowed = sorted(y for y in kept if len(seen[y]) <= 1)
+                aug = [[int(y in gen) for y in allowed] + [int(cid == -1), 2 - int(cid >= 0)] for cid, gen in zip(cols, generators)]
+                dm = DomainMatrix.from_list_sympy(len(aug), len(aug[0]), aug)
+                _, piv = dm.to_field().rref()
+                assert piv[-1] == len(aug[0]) - 1
+                ambient_counts[(marked, len(merge), len(allowed))] += 1
+                if star_v == 5 and not merge:
+                    allowed_set = set(allowed)
+                    imp = [gen for cid, gen in zip(cols, generators) if cid >= 0 and not (set(gen) & allowed_set)]
+                    assert len(imp) == 120
+    assert sum(ambient_counts.values()) == 132 and sorted(ambient_counts.values()) == [1, 5, 6, 10, 50, 60]
+
+    tags60 = [p for p in combinations(edges, 2) if set(p[0]).isdisjoint(p[1])] + [
+        p for p in combinations(edges, 3) if len(set(p[0]) | set(p[1]) | set(p[2])) == 6
+    ]
+    assert len(tags60) == 60
+    r_q = sp.Rational
+    phases = [r_q(1 - t * t, 1 + t * t) + sp.I * r_q(2 * t, 1 + t * t) for t in (0, 1, -1, 2, -2)]
+    ext_p = sp.diag(0, 0, 1)
+    base_p = sp.diag(r_q(-6, 5), r_q(6, 5), 1)
+    inc_p = sp.diag(r_q(3, 5), r_q(-3, 5), 0)
+    fam = [sp.Matrix([[r_q(4, 5), r_q(2, 5) * sp.conjugate(z), 0], [r_q(2, 5) * z, r_q(1, 5), 0], [0, 0, 0]]) for z in phases]
+    lat_counts = []
+    for num_p in range(1, 6):
+        rep = [fam[j % num_p] for j in range(5)]
+        ch = {e: rep[e[0]] - ext_p if 5 in e else inc_p for e in edges}
+        projs = set()
+        for tg in tags60:
+            mat = sp.expand(base_p + sum((ch[e] for e in tg), sp.zeros(3)))
+            assert mat.H == mat and sp.expand(mat * mat - mat) == sp.zeros(3) and mat.trace() == 1
+            projs.add(tuple(mat))
+        assert len(projs) == 2 * num_p + 1
+        lat_counts.append(len(projs))
+    assert lat_counts == [3, 5, 7, 9, 11]
+
+    rects = []
+    for sec in (1, 2):
+        qt = []
+        for ds in (-1, 1):
+            for os_s in (-1, 1):
+                m3 = sp.zeros(3)
+                m3[0, 0] = r_q(1, 2) + ds * r_q(3, 10)
+                m3[sec, sec] = r_q(1, 2) - ds * r_q(3, 10)
+                m3[0, sec] = m3[sec, 0] = os_s * r_q(2, 5)
+                assert m3 * m3 == m3 and m3.trace() == 1 and m3.T == m3
+                qt.append(m3)
+        assert qt[0] + qt[3] == qt[1] + qt[2]
+        rects.extend(qt)
+    assert len({tuple(p) for p in rects}) == 8 and sp.Matrix.hstack(*rects).rank() == 3
+
+    Tm = sp.Matrix(3, 3, sp.symbols("tm0:9"))
+    Sm = sp.eye(3) - Tm
+    assert sp.expand(Sm * Sm - Sm - (Tm * Tm - Tm)) == sp.zeros(3, 3)
+    u2d = [(1, 0), (0, 1), (1, 1), (1, -1), (1, sp.I)]
+    for d_sp, exp_null in ((3, 4), (4, 8)):
+        n_nrm = d_sp - 2
+        n_vars = 10 * n_nrm
+        rows_t = []
+        for m in range(n_nrm):
+            for i, j, k in combinations(range(5), 3):
+                d_jk = sp.expand(u2d[j][0] * u2d[k][1] - u2d[j][1] * u2d[k][0])
+                d_ki = sp.expand(u2d[k][0] * u2d[i][1] - u2d[k][1] * u2d[i][0])
+                d_ij = sp.expand(u2d[i][0] * u2d[j][1] - u2d[i][1] * u2d[j][0])
+                r_re, r_im = [0] * n_vars, [0] * n_vars
+                for ir, cof in ((i, d_jk), (j, d_ki), (k, d_ij)):
+                    rc, ic = int(sp.re(cof)), int(sp.im(cof))
+                    bs = 2 * (ir * n_nrm + m)
+                    r_re[bs] += rc
+                    r_re[bs + 1] -= ic
+                    r_im[bs] += ic
+                    r_im[bs + 1] += rc
+                rows_t.extend((r_re, r_im))
+        rk = DomainMatrix([[sp.QQ(v) for v in rw] for rw in rows_t], (len(rows_t), n_vars), sp.QQ).rank()
+        assert n_vars - rk == exp_null
+
+    assert sum(1 for k in sys.modules if k.split(".")[0] in ("flint", "gmpy2")) == 0
+    ms11 = (perf_counter_ns() - t0) // 1_000_000
+    print(f"[Round 48 V11 Upgrade] u>=5 ({five_count}) & u=4[4] ({four_count}) knockouts, {{30:3584}}, 132 ambient K_6 systems (120 gens), <=9 increments, 3/5/7/9/11-proj + 8-proj C^3 countermodel, & rigidity (4/8) PASS in {ms11} ms.")
+
+
 def main():
     t0 = perf_counter_ns()
     sha = check_source_hygiene()
@@ -4147,8 +4365,9 @@ def main():
     p_pts, p_kept, p_rows, p_lines, p_adj = verify_round45_polar_v8()
     verify_round46_polar_v9(p_pts, p_kept, p_rows, p_lines, p_adj)
     verify_round47_polar_v10()
+    verify_round48_polar_v11()
     ms = (perf_counter_ns() - t0) // 1_000_000
-    print(f"PAPER A1 V10 FULL CERTIFICATES PASSED in {ms} ms")
+    print(f"PAPER A1 V11 FULL CERTIFICATES PASSED in {ms} ms")
 
 
 if __name__ == "__main__":

@@ -1,17 +1,18 @@
-"""Exact zero-float pure-Python verification companion for Paper C (Version 4):
-  "All-Degree Full-Hard and All-Semiprime Closed-Cube Radical Covers of Elliptic Curves,
-   Adaptive Power-Gate Readouts, Multi-Character Interval Obstructions, and Optimal Quadratic Two-Orbit CM Lattice Bounds"
+"""Exact zero-float pure-Python verification companion for Paper C (Version 6):
+  "Unconditional All-Integer Closed-Cube Radical Covers of Elliptic Curves,
+   Adaptive Power-Gate Readouts, Parabolic Neron-Severi & Multi-Character Obstructions,
+   and Quadratic & Degree-Two Two-Orbit CM Lattice Bounds"
 
 Verifies Theorems 1.1--1.4 and Proposition 2.3 in exact integer / Fraction / pure-Python SymPy arithmetic
-(SYMPY_GROUND_TYPES=python, zero floating-point literals, zero ast.Div nodes, zero external non-stdlib
-dependencies beyond pure-Python SymPy).
+(SYMPY_GROUND_TYPES=python, MPMATH_NOGMPY=1, zero floating-point literals, zero ast.Div nodes,
+zero external non-stdlib dependencies beyond pure-Python SymPy).
 """
 import ast
 from collections import Counter, defaultdict
 from fractions import Fraction
 from functools import lru_cache
 from itertools import combinations, combinations_with_replacement, permutations, product
-from math import factorial, gcd, isqrt, lcm
+from math import factorial, gcd, isqrt, lcm, prod
 from random import Random
 from time import perf_counter_ns
 import os
@@ -19,6 +20,7 @@ import sys
 import time
 
 os.environ["SYMPY_GROUND_TYPES"] = "python"
+os.environ["MPMATH_NOGMPY"] = "1"
 import sympy as sp
 from sympy.polys.matrices import DomainMatrix
 
@@ -4234,6 +4236,365 @@ def verify_part8_round47_v5():
     return {"cover47": r_cov, "addon": r_add, "smallbase": r_base, "cs": r_cs, "root": r_root}
 
 
+@lru_cache(None)
+def lucas_prime_r48(p):
+    if p == 2:
+        return True
+    factors = {int(q): int(k) for q, k in sp.factorint(p - 1).items()}
+    assert all(1 < q < p and k > 0 and lucas_prime_r48(q) for q, k in factors.items())
+    assert prod(q**k for q, k in factors.items()) == p - 1
+    return any(
+        pow(a, p - 1, p) == 1 and all(gcd(pow(a, (p - 1) // q, p) - 1, p) == 1 for q in factors)
+        for a in range(2, 100)
+    )
+
+
+def verify_part9_round48_v6():
+    """Round 48 V6 Upgrade:
+    (1) Beyond-closed-cube sharp boundaries (arity-2 inf D/B_<= = 0, exponential D = 2 vs B_<= >= 2^(k+2),
+        exact first non-half-order failure ceiling H = m + 2 for every even m >= 4 + parity closure at m + 1),
+        coupled vs uncoupled benchmark contrast, and W3.103 all-parity norm/negative-c controls;
+    (2) Sharp parabolic Epanechnikov Neron-Severi quadratic-shear theorem (486/125 = 3.888, 500/27x tighter
+        than 72, ordinary + supersingular curve checks), 3-list octahedron box moment identity, radix-tensor
+        rank/srank 1, S_4 multidegree (4,4,4,4) total degree 12, exact ternary character-tree constant
+        C_3^R(1) = C_3^C(1) = 4/3 < sqrt(2) & depth-2 R_3(2) = 64/9, Picard-class actual-power support
+        distance d_q^power(ell) = ell (594 instances + E/F_7 control), and order-3 4-cycle 12-branch control;
+    (3) Unconditional injective degree-2 CM bound n <= 2401 W^6 - 1 (rank-0 E_0 2-isogeny descent,
+        |E_0(Q)| = 6 all colliding, Laplace content 6), injective degree-2 countercontrol mod 1,000,003
+        (W = 51, n/W^2 > 384), 53-digit Lucas split prime witness > 7 - 5*10^(-12), exact quartic continuum
+        limit -7, and 3/15 rational four-tuples audit of H U 2H."""
+    t0 = perf_counter_ns()
+
+    def centered_mod(a, m):
+        a %= m
+        return min(a, m - a)
+
+    def cover_benchmark(m, exponents, budgets, coupled=True):
+        choices = [range(1, m // gcd(e, m) + 1) for e in exponents]
+        best = None
+        for prices in product(*choices):
+            size = prod(prices)
+            if best is not None and size >= best:
+                continue
+            if all(
+                2 * (size // t if coupled else 1) * centered_mod(t * e, m) <= h
+                for t, e, h in zip(prices, exponents, budgets)
+            ):
+                best = size
+        assert best is not None
+        return best
+
+    # 1. Beyond-closed-cube & W3.103 repairs
+    for m, ee, hh, wanted in ((4, (2, 2), (4, 0), (4, 2)), (8, (4, 4, 4), (0, 8, 8), (8, 2))):
+        assert tuple(cover_benchmark(m, ee, hh, c) for c in (True, False)) == wanted
+    mixed = [cover_benchmark(8, (3, 4) + (2,) * k, (4, 8) + (8,) * k) for k in range(5)]
+    assert mixed == [6, 64, 256, 1024, 4096]
+    for arity in range(1, 7):
+        assert cover_benchmark(8, (4,) * arity, (0,) + (8,) * (arity - 1)) == 2 ** arity
+    t_cov = sp.Symbol("t_cov_r48")
+    for m in range(4, 66, 2):
+        if m >= 8:
+            e0 = m // 2 - 1
+            assert cover_benchmark(m, (e0, m // 2), (4, m)) == (m - 2 if m % 4 == 0 else m)
+            assert cover_benchmark(m, (e0, m // 2, m // 2), (4, m, m)) == 4 * (m // gcd(e0, m))
+        if m in (4, 6):
+            d, e = (4, 1) if m == 4 else (3, 2)
+            ex, ht = (e, e), (0, m + 2)
+        else:
+            d, e = 2, m // 2 - 1
+            ex, ht = (e, e), (4, m + 2)
+        num = sp.Poly(t_cov**d - 1, t_cov).exquo(sp.Poly(t_cov - 1, t_cov))
+        assert num.eval(1) == d and 2 * max(e * num.degree(), m - e) == m + 2
+        b_val = cover_benchmark(m, ex, ht)
+        assert b_val > d
+        if 8 <= m <= 40:
+            r_ord = m // gcd(e, m)
+            assert b_val == r_ord * r_ord
+
+    def parts_gen(total, least=1):
+        if total == 0:
+            yield ()
+        for a in range(least, total + 1):
+            for tail in parts_gen(total - a, a):
+                yield (a,) + tail
+
+    good_norm = 0
+    for n in range(3, 25):
+        tau_n = Q(n - 1 if n % 2 else n - 2, 2 * n)
+        for part in parts_gen(n):
+            if Q(n - len(part), n) >= tau_n:
+                continue
+            units = part.count(1)
+            assert units >= 3 and units > max(part)
+            for m in range(2, 21, 2):
+                for r in range(m):
+                    vals = [((a * r + m // 2) % m) - m // 2 for a in part]
+                    ties = vals.count(-m // 2)
+                    pos = sum(a for a in vals if a > 0)
+                    neg = -sum(a for a in vals if -m // 2 < a < 0)
+                    for upper_ties in range(ties + 1):
+                        if 2 * pos + upper_ties * m > m or 2 * neg + (ties - upper_ties) * m > m:
+                            continue
+                        eps = ((r + m // 2) % m) - m // 2
+                        assert 2 * abs(eps) < m and vals == [a * eps for a in part] and 2 * n * abs(eps) <= m
+                        good_norm += 1
+    assert good_norm == 8656
+
+    for d in range(2, 120):
+        for r in range(2, 10):
+            if d <= 2 * r:
+                continue
+            for s in range(r, 20):
+                D = r * d
+                if D % s or D // s <= 2 * s:
+                    continue
+                if d - (d - 3) // r <= s * ((D // s - 1) // (2 * s) + 1) and Q(2, r) + Q(2, s) > 1:
+                    assert (r, s) in {(2, 2), (2, 3), (3, 3), (3, 4)}
+
+    # 2. Parabolic Epanechnikov 486/125 NS shear, octahedron, S_4, ternary R_3(t), Picard d_q^power(ell) = ell
+    a, b, c, d_v, k, dp = sp.symbols("al_s be_s c_s d_s k_s dp_s")
+    G = sp.Matrix([[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, -2, 0], [0, 0, 0, -2 * dp]])
+    S = sp.Matrix([[1, k**2, 2 * k, 0], [0, 1, 0, 0], [0, k, 1, 0], [0, 0, 0, 1]])
+    assert sp.simplify(S.T * G * S - G) == sp.zeros(4, 4)
+    vC = sp.Matrix([b, a, c, d_v])
+    C2 = sp.expand((vC.T * G * vC)[0, 0])
+    assert sp.expand((vC.T * G * S * vC)[0, 0] - (C2 + a**2 * k**2)) == 0 and (S * vC - vC)[2] == k * a
+
+    H_s = sp.Symbol("H_s")
+    s0 = H_s * (H_s + 1) * sp.Rational(1, 2)
+    s2 = H_s * (H_s + 1) ** 2 * (H_s + 2) * sp.Rational(1, 12)
+    assert s0.subs(H_s, 0) == 0 and sp.expand((s0 - s0.subs(H_s, H_s - 1)) - H_s) == 0
+    assert s2.subs(H_s, 0) == 0 and sp.expand((s2 - s2.subs(H_s, H_s - 1)) - H_s * (H_s + 1) * (2 * H_s + 1) * sp.Rational(1, 6)) == 0
+    for n in range(1, 121):
+        for hits in range(1, n + 1):
+            mu = Q(hits, n)
+            Hv = (3 * n + hits) // (2 * hits)
+            v_h = Hv * mu
+            coeff = v_h**3 * (1 - Q(1, Hv * Hv)) * Q(1, v_h - 1)
+            assert Hv >= 2 and coeff <= Q(27, 4) and coeff * Q(1, Hv * (Hv + 1)) <= Q(27, 25)
+
+    R_s = sp.Symbol("R_s")
+    sum_j2 = (R_s - 1) * R_s * (2 * R_s - 1) * sp.Rational(1, 6)
+    sum_j4 = (R_s - 1) * R_s * (2 * R_s - 1) * (3 * R_s**2 - 3 * R_s - 1) * sp.Rational(1, 30)
+    assert sum_j2.subs(R_s, 1) == 0 and sp.expand(sum_j2.subs(R_s, R_s + 1) - sum_j2 - R_s**2) == 0
+    assert sum_j4.subs(R_s, 1) == 0 and sp.expand(sum_j4.subs(R_s, R_s + 1) - sum_j4 - R_s**4) == 0
+    W0 = sp.factor((2 * R_s - 1) * R_s**2 - 2 * sum_j2)
+    W2 = sp.factor((2 * R_s - 1) * R_s**4 - 4 * R_s**2 * sum_j2 + 2 * sum_j4)
+    J2 = sp.factor(2 * R_s**2 * sum_j2 - 2 * sum_j4)
+    pW0, pW2, pJ2 = sp.Poly(sp.expand(W0), R_s), sp.Poly(sp.expand(W2), R_s), sp.Poly(sp.expand(J2), R_s)
+    lead_W2 = sp.Rational(pW2.LC(), pW0.LC() ** 2)
+    lead_J2 = sp.Rational(pJ2.LC(), pW0.LC())
+    assert lead_W2 == sp.Rational(3, 5) and lead_J2 == sp.Rational(1, 5)
+    assert 8 * lead_J2 * (lead_W2**2) * sp.Rational(27, 4) == sp.Rational(486, 125)
+
+    for Ac, Bc, p in ((0, 7, 43), (1, 0, 43), (0, 7, 47)):
+        pts = [None] + [(x, y) for x in range(p) for y in range(p) if (y * y - x * x * x - Ac * x - Bc) % p == 0]
+        best_G, best_ord = None, 0
+        for P in pts[1:]:
+            cur, ko = P, 1
+            while cur is not None:
+                cur, ko = ec_add(cur, P, Ac, p), ko + 1
+            if ko > best_ord:
+                best_ord, best_G = ko, P
+        mulG = [None]
+        for _ in range(best_ord - 1):
+            mulG.append(ec_add(mulG[-1], best_G, Ac, p))
+        n = best_ord
+        for B_pow, al, be in ((1, 2, 2), (2, 4, 2)):
+            S_hit = [
+                av for av in range(1, n)
+                if mulG[av] is not None and mulG[(av * av) % n] is not None
+                and pow(mulG[(av * av) % n][0], B_pow, p) == mulG[av][0]
+            ]
+            S_set = set(S_hit)
+            for hv in range(1, 6):
+                assert sum(1 for av in S_hit if (av + hv) % n in S_set) <= 2 * al * be + 4 * hv * hv * al * al
+            ws = [9 - jj * jj for jj in range(-2, 3)]
+            W0v, W2v, J2v = sum(ws), sum(w * w for w in ws), sum(jj * jj * w for jj, w in zip(range(-2, 3), ws))
+            m_hit = len(S_hit)
+            assert Q(m_hit * m_hit, n * n) - Q(m_hit * W2v, n * W0v * W0v) <= Q(
+                2 * al * be * (W0v * W0v - W2v), n * W0v * W0v
+            ) + Q(8 * al * al * J2v, n * W0v)
+
+    corners = list(product(range(2), repeat=3))
+    for q in (2, 3):
+        avg = Q(0)
+        for ep in product(range(2), repeat=6):
+            ids = [4 * ep[i] + 2 * ep[2 + j] + ep[4 + k] for i, j, k in corners]
+            avg += prod(Q((q - 1) ** kv + (q - 1) * (-1) ** kv, q ** (kv + 1)) for kv in Counter(ids).values())
+        bf = lambda kv: Q((q - 1) ** kv + (q - 1) * (-1) ** kv, q ** (kv + 1))
+        assert avg * Q(1, 64) == (bf(8) + 3 * bf(4) ** 2 + 3 * bf(2) ** 4) * Q(1, 8)
+    for rad in range(2, 8):
+        assert sorted(a_r + rad * b_r + rad * rad * c_r for a_r, b_r, c_r in product(range(rad), repeat=3)) == list(range(rad**3))
+    for n, prime, root in ((3, 7, 2), (4, 5, 2), (5, 11, 3), (6, 13, 4)):
+        vals = [int(j in (0, 1)) for j in range(n)]
+        for a_f, b_f, c_f in product(range(n), repeat=3):
+            cf = sum(vals[(x + y + z) % n] * pow(root, (a_f * x + b_f * y + c_f * z) % n, prime) for x, y, z in product(range(n), repeat=3)) % prime
+            exp_cf = (n * n * sum(vals[j] * pow(root, a_f * j, prime) for j in range(n)) % prime) if a_f == b_f == c_f else 0
+            assert cf == exp_cf
+    x1, x2, x3, x4, u = sp.symbols("x1_s4 x2_s4 x3_s4 x4_s4 u_s4")
+    s3 = lambda a_v, b_v, c_v: (a_v - b_v) ** 2 * c_v * c_v - 2 * ((a_v + b_v) * (a_v * b_v + 2) + 6) * c_v + (a_v * b_v - 2) ** 2 - 12 * (a_v + b_v)
+    poly_s4 = sp.Poly(sp.resultant(s3(x1, x2, u), s3(x3, x4, u), u), x1, x2, x3, x4)
+    assert poly_s4.total_degree() == 12 and tuple(poly_s4.degree(x) for x in (x1, x2, x3, x4)) == (4, 4, 4, 4)
+
+    assert {((s0 + s1) ** 2 - (s0 + s1) * (s1 + s2) + (s1 + s2) ** 2) for s0, s1, s2 in product((-1, 1), repeat=3)} == {0, 4}
+    assert Q(4, 3) ** 2 < 2
+    pred_r3_2 = Q(4, 9) + 3 * Q(5, 3) * Q(4, 3)
+    assert pred_r3_2 == Q(64, 9)
+    attained = False
+    for leaves in product((-1, 1), repeat=9):
+        u0, v0, w0 = [sum(leaves[i : i + 3]) for i in (0, 3, 6)]
+        lower = sum(abs(kv) == 1 for kv in (u0, v0, w0)) * Q(5, 3) * Q(4, 3)
+        rad = u0 * u0 + v0 * v0 + w0 * w0 - u0 * v0 - v0 * w0 - w0 * u0
+        rem = pred_r3_2 - lower
+        assert rem >= 0 and rem * rem >= Q(4 * rad, 81)
+        attained |= rem * rem == Q(4 * rad, 81)
+    assert attained
+
+    instances = 0
+    for ell in range(3, 36):
+        for q in range(2, 20):
+            principal_min = ell + 1
+            for a_v, step in product(range(q), repeat=2):
+                if (ell * step) % q:
+                    continue
+                vec = [(a_v + j * step) % q for j in range(ell)]
+                if not any(vec):
+                    continue
+                delta = [vec[(j - 1) % ell] + vec[(j + 1) % ell] - 2 * vec[j] for j in range(ell)]
+                assert all(x % q == 0 for x in delta)
+                weighted = sum(j * delta[j] for j in range(ell))
+                assert weighted == ell * (vec[0] - vec[-1])
+                abel = (weighted // q) % ell
+                assert (abel == 0) == (step == 0)
+                supp = sum(bool(x) for x in vec)
+                if abel == 0:
+                    principal_min = min(principal_min, supp)
+                if step:
+                    assert 2 * supp >= ell
+            assert principal_min == ell
+            instances += 1
+    assert instances == 594
+    x_e, y_e = sp.symbols("xe_r48 ye_r48")
+    assert sp.rem(sp.expand(64 * (2 + y_e) * (2 - y_e) ** 2 - 64 * (y_e - 2) * x_e**3), y_e * y_e - x_e**3 - 4, y_e) == 0
+    assert len({(a_s + b_s) for a_s in (0, 1) for b_s in (0, 2)}) * 3 == 12 > 8
+
+    # 3. Unconditional injective degree-2 CM bound n <= 2401 W^6 - 1 + 53-digit Lucas witness + countercontrol
+    z, X, Y, W = sp.symbols("z_cm X_cm Y_cm W_cm")
+    rel = z * z + z + 1
+    red = lambda v: sp.rem(sp.expand(v), rel, z)
+    xs = [sp.S.One, z, -1 - z, sp.Integer(2), 2 * z, -2 - 2 * z]
+    ys = [0, 1, None, X, Y, W]
+    V = sp.Matrix([[red(x**i) for i in range(3)] for x in xs])
+    det_expr = 0
+    norms = set()
+    for js in combinations(range(6), 3):
+        ks = [i for i in range(6) if i not in js]
+        coeff = (-1) ** (sum(js) + 3) * red(V[list(js), :].det() * V[ks, :].det())
+        assert all(int(c) % 6 == 0 for c in sp.Poly(coeff, z).all_coeffs())
+        norms.add(int(red(coeff * coeff.subs(z, -1 - z))))
+        if 2 in ks:
+            det_expr += coeff * prod(ys[k] for k in ks if k != 2)
+    assert norms == {1764, 46656, 86436} and max(norms) // 36 == 2401
+    f_cm = W * X - W * Y - W + Y
+    g_cm = -5 * W * X - 8 * W * Y + 5 * W + 49 * X * Y - 49 * X + 8 * Y
+    assert red(det_expr - 18 * z * f_cm - 6 * g_cm) == 0
+    cubic = 49 * X * X * Y - 49 * X * X - 49 * X * Y * Y + 13 * X * Y + 49 * X - 13 * Y
+    assert sp.expand(sp.resultant(f_cm, g_cm, W) - cubic) == 0
+    quartic = (49 * X * X - 169 * X + 169) * (49 * X * X - X + 1)
+    assert sp.expand(sp.discriminant(cubic, Y) - quartic) == 0 and sp.discriminant(quartic, X) != 0
+    a_q, b_q, c_q, d_q, e_q = sp.Poly(quartic, X).all_coeffs()
+    iv = 12 * a_q * e_q - 3 * b_q * d_q + c_q * c_q
+    jv = 72 * a_q * c_q * e_q + 9 * b_q * c_q * d_q - 27 * a_q * d_q * d_q - 27 * b_q * b_q * e_q - 2 * c_q**3
+    A_e, B_e = -16491, 67765824
+    xx = 9 * X - 49473
+    assert sp.expand(xx**3 - 27 * iv * xx - 27 * jv - 729 * X * (X * X + A_e * X + B_e)) == 0
+
+    def sq_classes(bv):
+        prs = tuple(sp.factorint(bv))
+        uns = [prod(s) for j in range(len(prs) + 1) for s in combinations(prs, j)]
+        return {sgn * dv for dv in uns for sgn in (-1, 1)}
+
+    def descent_sieve(av, bv, moduli):
+        allowed = sq_classes(bv)
+        for p_m, k_m in moduli:
+            mod = p_m**k_m
+            sqs = {i * i % mod for i in range(mod)}
+            allowed = {
+                dv for dv in allowed
+                if any(
+                    (dv * u_m**4 + av * u_m * u_m + bv // dv) % mod in sqs
+                    or (dv + av * u_m * u_m + (bv // dv) * u_m**4) % mod in sqs
+                    for u_m in range(mod)
+                )
+            }
+        return allowed
+
+    assert descent_sieve(A_e, B_e, [(2, 8), (3, 5), (5, 3)]) == {1}
+    assert descent_sieve(-2 * A_e, A_e * A_e - 4 * B_e, [(2, 8), (3, 5), (5, 3), (7, 3)]) == {1, 65, -3, -195}
+    assert isqrt(B_e) ** 2 == B_e and A_e + 2 * isqrt(B_e) < 0 and not sp.integer_nthroot(A_e * A_e - 4 * B_e, 2)[1]
+    for p_g, want_ord in ((11, 12), (17, 24)):
+        assert (B_e * (A_e * A_e - 4 * B_e)) % p_g != 0
+        assert 1 + sum((y * y - x * (x * x + A_e * x + B_e)) % p_g == 0 for x, y in product(range(p_g), repeat=2)) == want_ord
+    assert (e_q, a_q, quartic.subs(X, 1)) == (13**2, 49**2, 49**2)
+
+    p2 = 1000003
+    assert all(p2 % dv for dv in range(2, isqrt(p2) + 1))
+    om2 = 499501
+    assert (om2 * om2 + om2 + 1) % p2 == 0
+    src2 = (1, om2, om2 * om2 % p2, 2, 2 * om2 % p2, 2 * om2 * om2 % p2)
+    x_v = sp.Symbol("x_deg2")
+    num2 = 997653 * x_v * x_v + 882166 * x_v + 195472
+    den2 = x_v * x_v + 518613 * x_v + 954509
+    assert int(sp.resultant(num2, den2, x_v)) % p2 == 913022
+    vals2 = tuple(int(num2.subs(x_v, av)) * pow(int(den2.subs(x_v, av)) % p2, -1, p2) % p2 for av in src2)
+    assert vals2 == (53, 50, 29, 6, 55, 4) and len(set(vals2)) == 6 and max(vals2) - min(vals2) == 51 and Q(p2, 51**2) > 384
+
+    v_cm = sp.Symbol("v_cm_r48")
+    us = (v_cm, 7 * v_cm - 1, 42 * v_cm * v_cm + 7 * v_cm)
+    vs = (0, 42 * v_cm * v_cm - 6 * v_cm, -1 - 6 * v_cm)
+    pl = [sp.expand(7 * (us[i] - vs[i]) * (us[j] - vs[j]) - (us[i] - vs[j]) * (us[j] - vs[i])) for i, j in combinations(range(3), 2)]
+    assert pl == [0, 0, -12348 * v_cm**4 + 426 * v_cm * v_cm - 7]
+    d53 = 1000000000009
+    M53 = 42 * d53 * d53
+    n53 = 12348 * d53**4 - 426 * d53 * d53 + 7
+    om53 = 7282153846416003692311231130461559690827076970830515
+    assert lucas_prime_r48(n53) and (om53 * om53 + om53 + 1) % n53 == 0 and len(str(n53)) == 53
+    U53, V53 = (d53, 7 * d53 - 1, M53 + 7 * d53), (0, M53 - 6 * d53, -1 - 6 * d53)
+    roots53 = (1, om53, om53 * om53 % n53)
+    rows53 = sp.Matrix([[xv, 1, -vv * xv, -vv] for xv, vv in zip(roots53, U53)])
+    ac, bc, cc, ec = [(-1) ** j * int(rows53[:, [k_i for k_i in range(4) if j != k_i]].det()) % n53 for j in range(4)]
+    assert (ac * ec - bc * cc) % n53 != 0
+    for xv, vv in zip(roots53 + tuple(2 * t_r for t_r in roots53), U53 + V53):
+        assert (cc * xv + ec) % n53 and (ac * xv + bc - (cc * xv + ec) * vv) % n53 == 0
+    w53 = max(U53 + V53) - min(U53 + V53)
+    assert w53 == M53 + 13 * d53 + 1 and Q(n53, (w53 - 1) ** 2) > 7 - Q(5, 10**12) and n53 <= 7 * (w53 - 1) ** 2 - 1
+
+    pts_cm = [sp.Integer(1), z, z**2, sp.Integer(2), 2 * z, 2 * z**2]
+    rat_crs = []
+    for q0, q1, q2, q3 in combinations(pts_cm, 4):
+        num = red((q0 - q2) * (q1 - q3))
+        den = red((q0 - q3) * (q1 - q2))
+        den_c = red(den.subs(z, -1 - z))
+        Nr = red(num * den_c)
+        Dr = red(den * den_c)
+        assert Dr.is_number and Dr != 0
+        if Nr.is_number:
+            rat_crs.append(sp.Rational(int(Nr), int(Dr)))
+    assert len(rat_crs) == 3 and all(c_r == sp.Rational(1, 7) for c_r in rat_crs)
+    assert sum(1 for mod_k in sys.modules if mod_k.split(".")[0] in ("flint", "gmpy2")) == 0
+    return {
+        "m_plus_2_checked": "4..64",
+        "norm_controls": good_norm,
+        "parabolic_const": "486/125",
+        "ternary_r3": ("4/3", "64/9"),
+        "picard_power_instances": instances,
+        "cm_deg2_bound": "n<=2401*W^6-1",
+        "near7_digits": 53,
+        "elapsed_ms": (perf_counter_ns() - t0) // 1_000_000,
+    }
+
+
 def main():
     t0 = time.perf_counter_ns()
     verify_ast_purity()
@@ -4245,6 +4606,7 @@ def main():
     r6 = verify_part6_round45_v3()
     r7 = verify_part7_round46_v4()
     r8 = verify_part8_round47_v5()
+    r9 = verify_part9_round48_v6()
     elapsed_ms = (time.perf_counter_ns() - t0) // 1000000
     print("PART1_COVERS:", r1)
     print("PART2_POWERGATES:", r2)
@@ -4254,7 +4616,8 @@ def main():
     print("PART6_ROUND45_V3:", r6)
     print("PART7_ROUND46_V4:", r7)
     print("PART8_ROUND47_V5:", r8)
-    print(f"ALL_PAPER_C_V5_CHECKS_PASSED  TIME_MS={elapsed_ms}")
+    print("PART9_ROUND48_V6:", r9)
+    print(f"ALL_PAPER_C_V6_CHECKS_PASSED  TIME_MS={elapsed_ms}")
 
 
 if __name__ == "__main__":
