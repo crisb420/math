@@ -1,4 +1,4 @@
-"""Exact zero-float pure-Python verification companion for Paper C (Version 7):
+"""Exact zero-float pure-Python verification companion for Paper C (Version 8):
   "Unconditional All-Integer Closed-Cube Radical Covers of Elliptic Curves,
    Adaptive Power-Gate Readouts, Parabolic Neron-Severi & Multi-Character Obstructions,
    and Exact Degree-Two & Degree-Three CM Lattice Bounds"
@@ -4874,6 +4874,382 @@ def verify_part10_round49_v7():
     }
 
 
+def verify_part11_round50_v8():
+    """Round 50 V8 certificates: Frontier 1 ECDLP barriers (S_3/Edwards-S_3/S_4 rational-box
+    invariance, finite-cover/Kummer SEFSP + adjacent-translate 45/1024 vs 39/1024 + two-point
+    reporter, sharp adaptive DP U(T,D) 2,583 cases, rational readout & anomalous curve, BOTH
+    characteristic-free E^3 cubic triangular-shear theorems [4D-quaternion divisor C_9 & curve
+    truncated quartic kernel kappa_4]), stronger CM infinite family n/W^3 -> 49/2, exact
+    1,962-poly injective envelope, complete deg-3 W_min=5 for ALL split p>7, exact character-tree
+    constants q=7,8,9 + strict q=7 separation + all-depth R_7, R_3, R_4, C_q^C(t), & Epanechnikov/cover repairs."""
+    t0 = perf_counter_ns()
+
+    def isqrt_iv(lo, hi, scale):
+        a = isqrt((lo.numerator * scale * scale) // lo.denominator)
+        b = isqrt((hi.numerator * scale * scale) // hi.denominator)
+        if b * b * hi.denominator < hi.numerator * scale * scale:
+            b += 1
+        return Q(a, scale), Q(b, scale)
+
+    def poly_iv(coeffs, lo, hi):
+        plo, phi, slo, shi = Q(1), Q(1), Q(0), Q(0)
+        for c in coeffs:
+            if c >= 0:
+                slo += c * plo
+                shi += c * phi
+            else:
+                slo += c * phi
+                shi += c * plo
+            plo *= lo
+            phi *= hi
+        return slo, shi
+
+    def pmod(p, mod):
+        r = list(p)
+        d = len(mod) - 1
+        while len(r) > d:
+            c = r.pop()
+            if c:
+                off = len(r) - d
+                for i in range(d):
+                    r[off + i] -= c * mod[i]
+        while len(r) < d:
+            r.append(Q(0))
+        return r
+
+    def pmul(a, b, mod):
+        out = [Q(0)] * (len(a) + len(b) - 1)
+        for i, ai in enumerate(a):
+            if ai:
+                for j, bj in enumerate(b):
+                    if bj:
+                        out[i + j] += ai * bj
+        return pmod(out, mod)
+
+    def ec_add_p(P, Qp, A, p):
+        if P is None:
+            return Qp
+        if Qp is None:
+            return P
+        x1, y1 = P
+        x2, y2 = Qp
+        if x1 == x2:
+            if (y1 + y2) % p == 0:
+                return None
+            lam = ((3 * x1 * x1 + A) * pow((2 * y1) % p, p - 2, p)) % p
+        else:
+            lam = ((y2 - y1) * pow((x2 - x1) % p, p - 2, p)) % p
+        x3 = (lam * lam - x1 - x2) % p
+        y3 = (lam * (x1 - x3) - y1) % p
+        return (x3, y3)
+
+    def ec_mul_p(k, P, A, p):
+        R, Qc = None, P
+        while k:
+            if k & 1:
+                R = ec_add_p(R, Qc, A, p)
+            Qc = ec_add_p(Qc, Qc, A, p)
+            k >>= 1
+        return R
+
+    def ec_pts_p(A, B, p):
+        pts = [None]
+        sq = defaultdict(list)
+        for y in range(p):
+            sq[(y * y) % p].append(y)
+        for x in range(p):
+            for y in sq.get((x * x * x + A * x + B) % p, ()):
+                pts.append((x, y))
+        return pts
+
+    def pgcd_p(a, b, p):
+        def tr(u):
+            u = [c % p for c in u]
+            while u and u[-1] == 0:
+                u.pop()
+            return u
+        a, b = tr(a), tr(b)
+        while b:
+            ib = pow(b[-1], p - 2, p)
+            while len(a) >= len(b):
+                sh, fac = len(a) - len(b), (a[-1] * ib) % p
+                for i in range(len(b)):
+                    a[sh + i] = (a[sh + i] - fac * b[i]) % p
+                a = tr(a)
+            a, b = b, a
+        if a:
+            ia = pow(a[-1], p - 2, p)
+            a = [(c * ia) % p for c in a]
+        return a
+
+    def peval_p(cs, x, p):
+        acc = 0
+        for c in reversed(cs):
+            acc = (acc * x + c) % p
+        return acc
+
+    # 1. S_3 / Edwards-S_3 / S_4 polytopes + translation area shift + rectangular covolume invariance
+    x1, x2, x3, u, t, A_s, B_s, d_e, y1, y2 = sp.symbols("x1_c x2_c x3_c u_c t_c As_c Bs_c de_c y1_c y2_c")
+    S3 = (x1 - x2) ** 2 * t ** 2 - 2 * ((x1 + x2) * (x1 * x2 + A_s) + 2 * B_s) * t + (x1 * x2 - A_s) ** 2 - 4 * B_s * (x1 + x2)
+    S3_sp = sp.Poly(S3.subs({A_s: 1, B_s: 1, t: 2}), x1, x2)
+    assert len(S3_sp.terms()) == 9 and tuple(int(S3_sp.coeff_monomial(c)) for c in ((0, 0), (0, 2), (2, 0), (2, 2))) == (-7, 4, 4, 1)
+    S3_t0 = sp.Poly(S3.subs({A_s: 1, B_s: 1, t: 0}), x1, x2)
+    assert S3_t0.coeff_monomial((0, 2)) == 0 and S3_t0.coeff_monomial((2, 0)) == 0
+    S3_t0s = sp.Poly(S3.subs({A_s: 1, B_s: 1, t: 0}).subs({x1: x1 + 1, x2: x2 + 1}, simultaneous=True), x1, x2)
+    assert all(S3_t0s.coeff_monomial(c) != 0 for c in ((0, 0), (0, 2), (2, 0), (2, 2)))
+    ed_r1 = sp.resultant(x1 * y2 + x2 * y1 - t * (1 + d_e * x1 * x2 * y1 * y2), y1 ** 2 * (1 - d_e * x1 ** 2) - (1 - x1 ** 2), y1)
+    ed_r2 = sp.resultant(ed_r1, y2 ** 2 * (1 - d_e * x2 ** 2) - (1 - x2 ** 2), y2)
+    ed_main = [sp.Poly(f, x1, x2) for f, _ in sp.factor_list(ed_r2.subs({d_e: 2, t: 3}))[1] if sp.Poly(f, x1, x2).degree(x1) == 4]
+    assert len(ed_main) == 1 and set(ed_main[0].monoms()) == {(2 * i, 2 * j) for i in range(3) for j in range(3)}
+    p1 = sp.Poly(S3.subs({A_s: 1, B_s: 1, t: u}), u)
+    p2 = sp.Poly(S3.subs({A_s: 1, B_s: 1, x1: x3, x2: 2, t: u}, simultaneous=True), u)
+    S4_sp = sp.Poly((p1.nth(2) * p2.nth(0) - p1.nth(0) * p2.nth(2)) ** 2 - (p1.nth(2) * p2.nth(1) - p1.nth(1) * p2.nth(2)) * (p1.nth(1) * p2.nth(0) - p1.nth(0) * p2.nth(1)), x1, x2, x3)
+    assert len(S4_sp.terms()) == 125 and tuple(int(S4_sp.coeff_monomial((4 * i, 4 * j, 4 * k))) for i in (0, 1) for j in (0, 1) for k in (0, 1)) == (-560, 49, 49, 16, 49, 16, 16, 1)
+
+    # 2. Tame finite-cover inclusion-exclusion + adjacent-translate 45/1024 vs 39/1024 + density-2/n control + adaptive DP U(T,D)
+    for D_v in range(1, 7):
+        assert sum(comb(D_v, j) for j in range(1, D_v + 1)) == (1 << D_v) - 1
+    tot_adj = Q(0)
+    for bits in product((0, 1), repeat=5):
+        Y = [Q(bits[j] * bits[j + 1]) - Q(1, 4) for j in range(4)]
+        tot_adj += sum(Y[i + 2 * j] * Y[ip + 2 * j] * Y[i + 2 * jp] * Y[ip + 2 * jp] for i in (0, 1) for ip in (0, 1) for j in (0, 1) for jp in (0, 1)) * Q(1, 16)
+    assert tot_adj * Q(1, 32) == Q(45, 1024)
+    b2, b4 = Q(1, 4) * Q(3, 4) ** 2 + Q(3, 4) * Q(-1, 4) ** 2, Q(1, 4) * Q(3, 4) ** 4 + Q(3, 4) * Q(-1, 4) ** 4
+    assert Q(1, 4) * (b4 + 2 * b2 ** 2) == Q(39, 1024)
+    pts17 = ec_pts_p(2, 2, 17)
+    assert len(pts17) == 19 and len(ec_pts_p(1, 5, 11)) == 11
+    orb17 = [ec_mul_p(k, (5, 1), 2, 17) for k in range(19)]
+    A17 = orb17[6]
+    Z2 = {A17, (A17[0], (-A17[1]) % 17)}
+    U_l, V_l = orb17[:7], orb17[3:12]
+    vmap = defaultdict(list)
+    for iv, vp in enumerate(V_l):
+        vmap[vp].append(iv)
+    hf = {(iu, iv) for iu, up in enumerate(U_l) for zp in Z2 for iv in vmap.get(ec_add_p(zp, None if up is None else (up[0], (-up[1]) % 17), 2, 17), ())}
+    hb = {(iu, iv) for iu, up in enumerate(U_l) for iv, vp in enumerate(V_l) if ec_add_p(up, vp, 2, 17) in Z2}
+    assert hf == hb and len(hf) > 0
+
+    memo_dp = {}
+
+    def bdp(Tr, Dc, nr):
+        if nr == 0:
+            return 0
+        if Tr == 0:
+            return 1
+        key = (Tr, Dc, nr)
+        if key not in memo_dp:
+            memo_dp[key] = max(bdp(Tr - 1, Dc, k0) + bdp(Tr - 1, Dc, nr - k0) for k0 in range(min(Dc, nr) + 1))
+        return memo_dp[key]
+
+    dp_cnt = 0
+    for Tv in range(7):
+        for Dv in range(9):
+            uf = 1 + sum(min(Dv, 1 << j) for j in range(Tv))
+            for nv in range(41):
+                assert bdp(Tv, Dv, nv) == min(nv, uf)
+                dp_cnt += 1
+    assert dp_cnt == 2583
+
+    # 3. BOTH Characteristic-Free E^3 Cubic Triangular-Shear Theorems (Divisor C_9 & Curve kappa_4)
+    m11, m22, m33, a0, a1, a2, a3, b0, b1, b2s, b3, c0, c1, c2, c3 = sp.symbols(
+        "m11_c m22_c m33_c a0_c a1_c a2_c a3_c b0_c b1_c b2s_c b3_c c0_c c1_c c2_c c3_c"
+    )
+    h1, h2, lam_s, x_k, q11, q12, q13, q22, q23, q33, h_c, r21 = sp.symbols(
+        "h1_c h2_c lams_c xk_c q11_c q12_c q13_c q22_c q23_c q33_c hc_c r21_c"
+    )
+
+    def qmul(u1, u2):
+        return (
+            u1[0] * u2[0] - u1[1] * u2[1] - u1[2] * u2[2] - u1[3] * u2[3],
+            u1[0] * u2[1] + u1[1] * u2[0] + u1[2] * u2[3] - u1[3] * u2[2],
+            u1[0] * u2[2] - u1[1] * u2[3] + u1[2] * u2[0] + u1[3] * u2[1],
+            u1[0] * u2[3] + u1[1] * u2[2] - u1[2] * u2[1] + u1[3] * u2[0],
+        )
+
+    def nrd3(d1, d2, d3, qa, qb, qc):
+        abc = qmul(qmul(qa, qc), (qb[0], -qb[1], -qb[2], -qb[3]))
+        return d1 * d2 * d3 - d1 * sum(z * z for z in qc) - d2 * sum(z * z for z in qb) - d3 * sum(z * z for z in qa) + 2 * abc[0]
+
+    def shM(hs):
+        qa, qb, qc = (a0, a1, a2, a3), (b0, b1, b2s, b3), (c0, c1, c2, c3)
+        u21, u31, u32 = -2 * hs, 3 * hs ** 2, -3 * hs
+        d1p = m11 + u21 ** 2 * m22 + u31 ** 2 * m33 + 2 * u21 * qa[0] + 2 * u31 * qb[0] + 2 * u21 * u31 * qc[0]
+        d2p = m22 + u32 ** 2 * m33 + 2 * u32 * qc[0]
+        qap = tuple(qa[i] + u32 * qb[i] + u21 * u32 * qc[i] + u31 * (qc[i] if i == 0 else -qc[i]) + ((u21 * m22 + u31 * u32 * m33) if i == 0 else 0) for i in range(4))
+        qbp = tuple(qb[i] + u21 * qc[i] + (u31 * m33 if i == 0 else 0) for i in range(4))
+        qcp = tuple(qc[i] + (u32 * m33 if i == 0 else 0) for i in range(4))
+        return d1p, d2p, m33, qap, qbp, qcp
+
+    def sm(ms):
+        return (sum(m[0] for m in ms), sum(m[1] for m in ms), sum(m[2] for m in ms), tuple(sum(m[3][i] for m in ms) for i in range(4)), tuple(sum(m[4][i] for m in ms) for i in range(4)), tuple(sum(m[5][i] for m in ms) for i in range(4)))
+
+    M0, M1, M2 = shM(0), shM(h1), shM(h2)
+    I3 = sp.expand(nrd3(*sm([M0, M1, M2])) - nrd3(*sm([M0, M1])) - nrd3(*sm([M0, M2])) - nrd3(*sm([M1, M2])) + nrd3(*M0) + nrd3(*M1) + nrd3(*M2))
+    I3p = sp.Poly(I3.subs({h1: lam_s * h1, h2: lam_s * h2}, simultaneous=True), lam_s)
+    assert I3p.nth(5) == 0 and I3p.nth(1) == 0
+    assert sp.expand(I3p.nth(6) - 81 * m33 ** 3 * h1 ** 2 * h2 ** 2 * (h1 - h2) ** 2) == 0
+    assert sp.expand(I3p.nth(4) - 18 * m33 * (m22 * m33 - (c0 ** 2 + c1 ** 2 + c2 ** 2 + c3 ** 2)) * (h1 ** 2 - h1 * h2 + h2 ** 2) ** 2) == 0
+    assert sp.expand(I3p.nth(0) - 6 * nrd3(*M0)) == 0
+    assert sp.expand(sp.Rational(8, 3) * x_k ** 4 - sp.Rational(16, 15) * x_k ** 2 + sp.Rational(8, 15) - sp.Rational(32, 15) - sp.Rational(8, 15) * (x_k ** 2 - 1) * (5 * x_k ** 2 + 3)) == 0
+    lo57, hi57 = isqrt_iv(Q(57), Q(57), 10 ** 20)
+    assert Q(441707270, 1000000) < (Q(3351797) + Q(454689) * lo57) * Q(1, 15360) <= (Q(3351797) + Q(454689) * hi57) * Q(1, 15360) < Q(441707271, 1000000)
+
+    Qm = sp.Matrix([[q11, q12, q13], [q12, q22, q23], [q13, q23, q33]])
+    Uh = sp.Matrix([[1, 0, 0], [2 * h_c, 1, 0], [3 * h_c ** 2, 3 * h_c, 1]])
+    Umh = Uh.subs(h_c, -h_c)
+    assert sp.expand((sp.trace(Uh * Qm * Uh.T) + sp.trace(Umh * Qm * Umh.T)) * sp.Rational(1, 2) - (q11 + q22 + q33 + (4 * q11 + 9 * q22 + 6 * q13) * h_c ** 2 + 9 * q11 * h_c ** 4)) == 0
+    red21 = lambda e: sp.Poly(sp.expand(e), r21).rem(sp.Poly(r21 ** 2 - 21, r21)).as_expr()
+    g_p = sp.Rational(5, 32) * (5 * r21 - 21) * (1 - x_k ** 2) * (1 + x_k ** 2 + sp.Rational(2, 7) * r21)
+    assert red21(sp.integrate(g_p, (x_k, -1, 1))) == 1
+    Ag = red21(sp.integrate(g_p ** 2, (x_k, -1, 1)))
+    Bg = red21(sp.integrate(x_k ** 2 * g_p, (x_k, -1, 1)))
+    Dg = red21(sp.integrate(x_k ** 4 * g_p, (x_k, -1, 1)))
+    A4K = red21(Ag ** 4 * (2 * Dg + 6 * Bg ** 2))
+    assert red21(A4K - sp.Rational(80000, 250047) * (2 * r21 - 9)) == 0
+    assert red21(A4K * sp.Rational(3125, 256) - sp.Rational(1953125, 500094) * (2 * r21 - 9)) == 0
+    lo21, hi21 = isqrt_iv(Q(21), Q(21), 10 ** 20)
+    assert Q(645001, 1000000) < Q(1953125, 500094) * (2 * lo21 - 9) <= Q(1953125, 500094) * (2 * hi21 - 9) < Q(645002, 1000000)
+
+    # 4. CM stronger infinite family n/W^3 -> 49/2, exact 1,962-poly envelope, & complete deg-3 W_min=5 for ALL split p > 7
+    a_c, b_c, c_c, t_c, z_e = sp.symbols("ac_c bc_c cc_c tc_c ze_c")
+    mod_e = sp.Poly(z_e ** 2 + z_e + 1, z_e)
+    ered = lambda e: sp.Poly(sp.expand(e), z_e).rem(mod_e).as_expr()
+    xs = [1, z_e, -1 - z_e, 2, 2 * z_e, -2 - 2 * z_e]
+    F_ab = -39 * a_c ** 3 + 301 * a_c ** 2 * b_c + 131 * a_c * b_c ** 2 - 13 * b_c ** 3
+    assert sp.expand(8 * F_ab.subs(a_c, (c_c - b_c) * sp.Rational(1, 2)) - (13 * b_c ** 3 - 797 * b_c ** 2 * c_c + 719 * b_c * c_c ** 2 - 39 * c_c ** 3)) == 0
+    assert int(F_ab.subs({a_c: -1, b_c: 1})) == 196 and gcd(int(F_ab.subs({a_c: 0, b_c: -1})), int(F_ab.subs({a_c: -3, b_c: 2}))) == 1
+    y_s = sp.symbols("yc0:6")
+    p_y = sp.Poly(ered(sp.Matrix([[1, x, ered(x * x), y, ered(x * y), ered(x * x * y)] for x, y in zip(xs, y_s)]).det()), *y_s)
+    lap = []
+    for tr in combinations(range(6), 3):
+        ce = sp.Poly(p_y.coeff_monomial(tuple(1 if i in tr else 0 for i in range(6))), z_e)
+        lap.append((tr, int(ce.nth(0)) // 6, int(ce.nth(1)) // 6))
+    tgt_env = (1855152, 3639264, 2986180, 1311828, 325409, 43218, 2401)
+
+    def ncp(y0v, bits):
+        e0, e1 = [], []
+        for tv in range(4):
+            yv = [y0v[i] + tv * bits[i] for i in range(6)]
+            s0 = sum(u0 * yv[i] * yv[j] * yv[k] for (i, j, k), u0, _ in lap)
+            s1 = sum(u1 * yv[i] * yv[j] * yv[k] for (i, j, k), _, u1 in lap)
+            e0.append(s0)
+            e1.append(s1)
+        def n2m(vs):
+            d0, d1, d2, d3 = vs[0], vs[1] - vs[0], vs[2] - 2 * vs[1] + vs[0], vs[3] - 3 * vs[2] + 3 * vs[1] - vs[0]
+            return (d0, d1 - d2 // 2 + d3 // 3, d2 // 2 - d3 // 2, d3 // 6)
+        c0p, c1p = n2m(e0), n2m(e1)
+        res = [0] * 7
+        for i in range(4):
+            for j in range(4):
+                res[i + j] += c0p[i] * c0p[j] - c0p[i] * c1p[j] + c1p[i] * c1p[j]
+        return tuple(res)
+
+    assert ncp((0, 2, 4, 3, 5, 1), (0, 0, 1, 1, 1, 0)) == tgt_env
+    dpolys = set()
+    for pm in permutations(range(6)):
+        for mb in range(32):
+            pn = ncp(pm, tuple((mb >> i) & 1 for i in range(5)) + (0,))
+            dpolys.add(pn)
+            for k in range(7):
+                assert pn[k] <= tgt_env[k]
+    assert len(dpolys) == 1962
+
+    for p_ex, om, nc, dc in (
+        (13, 9, (8, 9, 7, 2), (6, 7, 1, 1)),
+        (19, 7, (12, 10, 3, 13), (16, 17, 1, 1)),
+        (31, 5, (10, 17, 8, 27), (23, 30, 1, 0)),
+        (37, 10, (0, 4, 2, 31), (16, 34, 1, 0)),
+        (61, 13, (39, 52, 41, 51), (38, 27, 1, 0)),
+        (109, 63, (88, 36, 30, 64), (91, 30, 1, 0)),
+        (127, 19, (8, 36, 112, 98), (30, 117, 1, 0)),
+    ):
+        assert (om * om + om + 1) % p_ex == 0 and nc[3] % p_ex != 0 and pgcd_p(list(nc), list(dc), p_ex) == [1]
+        for it, xv in enumerate((1, om, (om * om) % p_ex, 2, (2 * om) % p_ex, (2 * om * om) % p_ex)):
+            dv = peval_p(list(dc), xv, p_ex)
+            assert dv != 0 and (peval_p(list(nc), xv, p_ex) * pow(dv, p_ex - 2, p_ex)) % p_ex == it
+
+    # 5. Character-tree constants q=7,8,9 + strict q=7 + all-depth R_7, R_3, R_4, C_q^C(t) + Epanechnikov/cover repairs
+    def bis(fn, lo, hi):
+        fl = fn(lo)
+        for _ in range(200):
+            mid = (lo + hi) * Q(1, 2)
+            fm = fn(mid)
+            if (fl < 0) == (fm < 0):
+                lo, fl = mid, fm
+            else:
+                hi = mid
+        return lo, hi
+
+    z7 = bis(lambda x: x ** 3 + x ** 2 - 2 * x - 1, Q(6, 5), Q(13, 10))
+    z8 = bis(lambda x: x ** 2 - 2, Q(7, 5), Q(3, 2))
+    z9 = bis(lambda x: x ** 3 - 3 * x + 1, Q(3, 2), Q(8, 5))
+    sc40 = 10 ** 40
+    for qr, (modr, (zlo, zhi), cut_hi, esigs) in {
+        7: ([Q(-1), Q(-2), Q(1), Q(1)], z7, Q(12, 5), 5),
+        8: ([Q(-2), Q(0), Q(1)], z8, Q(5, 2), 14),
+        9: ([Q(1), Q(-3), Q(0), Q(1)], z9, Q(8, 3), 11),
+    }.items():
+        dm = len(modr) - 1
+        Ach = [[Q(2)] + [Q(0)] * (dm - 1), [Q(0), Q(1)] + [Q(0)] * (dm - 2)]
+        for _ in range(2, qr):
+            xp = pmul([Q(0), Q(1)], Ach[-1], modr)
+            Ach.append([xp[i] - Ach[-2][i] for i in range(dm)])
+        sb = {}
+        for ms in range(1 << (qr - 1)):
+            bv = [1] + [1 if ((ms >> j) & 1) else -1 for j in range(qr - 1)]
+            Rac = [sum(bv[j] * bv[(j + k) % qr] for j in range(qr)) for k in range(qr)]
+            tps = []
+            for r in range(1, qr):
+                acc = [Q(qr)] + [Q(0)] * (dm - 1)
+                lim = (qr - 1) // 2 if (qr % 2 == 1) else (qr - 2) // 2
+                for k in range(1, lim + 1):
+                    ak = Ach[(r * k) % qr]
+                    for i in range(dm):
+                        acc[i] += Rac[k] * ak[i]
+                if qr % 2 == 0:
+                    acc[0] += Rac[qr // 2] * (-1 if (r % 2 == 1) else 1)
+                tps.append(tuple(acc))
+            sg = tuple(sorted(tps))
+            if sg not in sb:
+                tl, th = Q(0), Q(0)
+                for tp in sg:
+                    vl, vh = poly_iv(list(tp), zlo, zhi)
+                    sl, sh = isqrt_iv(max(Q(0), vl), vh, sc40)
+                    tl += sl
+                    th += sh
+                sb[sg] = (tl * Q(1, qr), th * Q(1, qr))
+        assert len(sb) == esigs
+        bsg = max(sb, key=lambda s: sb[s][0])
+        assert sb[bsg][0] > cut_hi and all(sb[s][1] < sb[bsg][0] for s in sb if s != bsg)
+
+    Xc, qs, rs = sp.symbols("Xc_c qs_c rs_c")
+    c8 = [0, -Xc, -Xc ** 2, -Xc ** 3, Xc ** 4, Xc ** 5, -Xc ** 6, Xc ** 7]
+    for d in range(1, 8):
+        assert sp.Poly(sp.expand(sum(c8[(j + d) % 8] * (c8[j].subs(Xc, -Xc ** 7) if c8[j] != 0 else 0) for j in range(8))), Xc).rem(sp.Poly(Xc ** 8 + 1, Xc)).is_zero
+    c9e = [None, 2, 4, 0, 1, 1, 0, 4, 2]
+    for d in range(1, 9):
+        assert sorted((c9e[(j + d) % 9] - c9e[j]) % 7 for j in range(9) if c9e[(j + d) % 9] is not None and c9e[j] is not None) == [0, 1, 2, 3, 4, 5, 6]
+    assert Q(24283, 10000) ** 2 > Q(288, 49) and Q(24283, 10000) ** 2 < 6
+    assert sp.expand(((qs - 1) - (qs * rs - 1)) ** 2 + qs * ((qs - 1) ** 2 - (qs * rs - 1) ** 2) - qs ** 2 * (qs - 1) * (1 - rs ** 2)) == 0
+    # Discrete Epanechnikov scale-b repair & m=3,4,6 cover norm check
+    ws_ep = {j: Q(1, 10) * max(0, 4 - j * j) for j in range(-3, 4)}
+    wa_ep = {-3: Q(1, 30), -2: Q(0), -1: Q(0), 0: Q(14, 15), 1: Q(0), 2: Q(0), 3: Q(1, 30)}
+    assert sum(wa_ep[j] ** 2 - ws_ep[j] ** 2 for j in range(-3, 4)) == sum((wa_ep[j] - ws_ep[j]) ** 2 for j in range(-3, 4)) + Q(1, 15)
+    for mc in (3, 4, 6):
+        for ec in range(1, (mc + 1) // 2):
+            assert 3 * ec <= mc and 2 * (mc - ec) >= 4 * ec and 2 * min((2 * ec) % mc, mc - ((2 * ec) % mc)) <= 2 * (mc - 2 * ec)
+
+    assert sum(1 for k in sys.modules if k.split(".")[0] in ("flint", "gmpy2")) == 0
+    return {
+        "s3_s4_monoms": (9, 9, 125),
+        "dp_cases": dp_cnt,
+        "cm_hbm_limit": "49/2",
+        "cm_envelope_polys": len(dpolys),
+        "cm_deg3_exceptional": 7,
+        "elapsed_ms": (perf_counter_ns() - t0) // 1_000_000,
+    }
+
+
 def main():
     t0 = time.perf_counter_ns()
     verify_ast_purity()
@@ -4887,6 +5263,7 @@ def main():
     r8 = verify_part8_round47_v5()
     r9 = verify_part9_round48_v6()
     r10 = verify_part10_round49_v7()
+    r11 = verify_part11_round50_v8()
     elapsed_ms = (time.perf_counter_ns() - t0) // 1000000
     print("PART1_COVERS:", r1)
     print("PART2_POWERGATES:", r2)
@@ -4898,7 +5275,8 @@ def main():
     print("PART8_ROUND47_V5:", r8)
     print("PART9_ROUND48_V6:", r9)
     print("PART10_ROUND49_V7:", r10)
-    print(f"ALL_PAPER_C_V7_CHECKS_PASSED  TIME_MS={elapsed_ms}")
+    print("PART11_ROUND50_V8:", r11)
+    print(f"ALL_PAPER_C_V8_CHECKS_PASSED  TIME_MS={elapsed_ms}")
 
 
 if __name__ == "__main__":

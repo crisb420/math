@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone exact verification script for Paper A1 (Version 12):
+"""Standalone exact verification script for Paper A1 (Version 13):
   "Exact Complex Orthogonal Ranks, Vertex-Star Rigidity, Deletion Robustness,
    and Fano Degeneracy of Binary Polar Quadrics"
 
@@ -20,7 +20,7 @@ from collections import Counter, defaultdict, deque
 from fractions import Fraction
 from functools import lru_cache, reduce
 from itertools import combinations, combinations_with_replacement, permutations, product
-from math import gcd, lcm
+from math import comb, gcd, lcm
 from operator import xor
 from pathlib import Path
 from random import Random
@@ -5033,6 +5033,423 @@ def verify_round49_polar_v12():
     print(f"[Round 49 V12 Double Knockout] Complete K_6 42,020 orbits -> 0 (27,449/27,449 6-lbl killed; 40/40 Bloch-cube ambient + unit-orth), & u>=3 non-36-zero 8-color eliminated (53,760 u=4 + 896 u=3 + 9 Venn + 11 paired-center trace) PASS in {ms12} ms.")
 
 
+def verify_round50_polar_v13():
+    """Round 50 V13 certificates: full-quadric unrestricted u>=3 repair (135-pt transvections,
+    all-ones fiber, 483,840 star-triple containments), u=2 (h1!=h2) exact 63 minimal 12-supports,
+    mixed 36-zero sector-adapted 48-zero multiplicities, and 863/888 (99.754%) 7-label elimination."""
+    t0 = perf_counter_ns()
+    points = tuple(v for v in range(512) if v.bit_count() in (4, 8))
+    assert len(points) == 135
+    spaces = {frozenset({0})}
+    for expected in (135, 1575, 2025, 270):
+        nxt = set()
+        for space in spaces:
+            for v in points:
+                if v not in space and all((v & x).bit_count() % 2 == 0 for x in space):
+                    nxt.add(space | frozenset(x ^ v for x in space))
+        spaces = nxt
+        assert len(spaces) == expected
+    generators = tuple(sorted(tuple(sorted(space - {0})) for space in spaces))
+    pt_set = set(points)
+    ovoid = {511 ^ (1 << z): z for z in range(9)}
+    kept_set = pt_set - {511 ^ (1 << z) for z in range(7)}
+
+    def adj(u, v):
+        return u != v and ((u & v).bit_count() % 2 == 0)
+
+    def foreign(u, v):
+        return (u & v).bit_count() % 2 == 1
+
+    # 1. Explicit O^+(8, 2) transvection transitivity on all 135 singular points
+    nonsing = {v for v in range(512) if v.bit_count() in (2, 6)}
+    assert len(nonsing) == 120
+    for target in points:
+        if target == 15:
+            continue
+        if foreign(15, target):
+            assert (15 ^ target) in nonsing
+        else:
+            w = next(x for x in points if foreign(15, x) and foreign(target, x))
+            s1, s2 = 15 ^ w, w ^ target
+            assert s1 in nonsing and s2 in nonsing
+            st1 = 15 ^ (s1 if (15 & s1).bit_count() % 2 else 0)
+            st2 = st1 ^ (s2 if (st1 & s2).bit_count() % 2 else 0)
+            assert st2 == target
+
+    # Local countercontrol (weight-8 foreign 510) + all-ones vs zero fiber on (15, 23, 27, 29)
+    assert all(foreign(510, c) for c in (15, 23, 27)) and 510 in ovoid
+    gens_15 = [g for g in generators if 15 in g]
+    for g in gens_15:
+        ones = [z for z in g if all(foreign(z, c) for c in (23, 27, 29))]
+        zeros = [z for z in g if all(not foreign(z, c) for c in (23, 27, 29))]
+        assert len(ones) == 2 and 15 in ones and zeros == [ones[0] ^ ones[1]]
+
+    # 2. Full-quadric anchored 896 triples (483,840 star-triple containments), 3,584 4-sets, 5,376 5-sets
+    for_15 = [p for p in points if foreign(15, p)]
+    gens_by_pt = defaultdict(list)
+    for gi, g in enumerate(generators):
+        for p in g:
+            gens_by_pt[p].append(gi)
+    triples_896 = [(15, a, b) for i, a in enumerate(for_15) for b in for_15[i + 1:] if foreign(a, b)]
+    assert len(triples_896) == 896
+    sp_cnt = 0
+    for c0, c1, c2 in triples_896:
+        cs = (c0, c1, c2)
+        av = [p for p in points if all(foreign(p, c) for c in cs)]
+        av_set = set(av)
+        assert len(av) == 12 and Counter(sum(1 for q in av if adj(p, q)) for p in av) == {5: 12}
+        H_sets = [
+            {p for p in points if adj(p, cs[k]) and foreign(p, cs[(k + 1) % 3]) and foreign(p, cs[(k + 2) % 3])}
+            for k in range(3)
+        ]
+        st_tr = [{frozenset(H_sets[k].intersection(generators[gi])) for gi in gens_by_pt[cs[k]]} for k in range(3)]
+        for gi, g in enumerate(generators):
+            if not (set(g) & set(cs)):
+                gset = set(g)
+                assert len(gset & av_set) == 2
+                for k in range(3):
+                    pr = frozenset(gset & H_sets[k])
+                    assert len(pr) == 2 and any(pr.issubset(st) for st in st_tr[k])
+                    sp_cnt += 1
+    assert sp_cnt == 483840
+
+    # 3. Seven-normal u = 2 (h1 != h2) exact 63 minimal size-12 supports (28 block-free, 35 with 9 blocks)
+    foreign2 = [p for p in points if foreign(p, 15) and foreign(p, 23)]
+    assert len(foreign2) == 28
+    f2_idx = {p: i for i, p in enumerate(foreign2)}
+    blocks = tuple(sorted({
+        sum(1 << f2_idx[p] for p in g if p in f2_idx)
+        for g in generators if 15 not in g and 23 not in g
+    }))
+    assert len(blocks) == 105 and all(b.bit_count() == 4 for b in blocks)
+    min_u2, seen_u2 = set(), set()
+
+    def ext_u2(mask):
+        if mask in seen_u2:
+            return
+        seen_u2.add(mask)
+        singles = next((b for b in blocks if (mask & b).bit_count() == 1), 0)
+        if not singles:
+            min_u2.add(mask)
+            return
+        if mask.bit_count() == 12:
+            return
+        rem = singles & ~mask
+        while rem:
+            bit = rem & -rem
+            ext_u2(mask | bit)
+            rem ^= bit
+
+    for j in range(28):
+        ext_u2(1 << j)
+    assert Counter(m.bit_count() for m in min_u2) == {12: 63}
+    assert all((m & b).bit_count() in (0, 2, 4) for m in min_u2 for b in blocks)
+    assert Counter(sum((b & m) == b for b in blocks) for m in min_u2) == {0: 28, 9: 35}
+
+    # 4. Mixed 36-zero sector-adapted 48-zero exterior bit-triple multiplicities
+    line_pts = (15, 240, 255)
+    cell_pts = [p for p in points if p not in line_pts and all(adj(p, lp) for lp in line_pts)]
+    cells_map = defaultdict(list)
+    for p in cell_pts:
+        cells_map[min(p, p ^ 15, p ^ 240, p ^ 255)].append(p)
+    cells = [sorted(v) for v in cells_map.values()]
+    c_adj = [[any(adj(x, y) for x in cells[i] for y in cells[j]) if i != j else False for j in range(9)] for i in range(9)]
+    transv = [(i, j, k) for i, j, k in combinations(range(9), 3) if not c_adj[i][j] and not c_adj[i][k] and not c_adj[j][k]]
+    assert len(transv) == 6
+    for lp in line_pts:
+        ext_p = [p for p in points if p not in line_pts and adj(p, lp) and not all(adj(p, q) for q in line_pts)]
+        twins = sorted({tuple(sorted((y, y ^ lp))) for y in ext_p})
+        assert len(twins) == 16
+        for trv in transv:
+            ref_h = {}
+            tr_cnt = Counter()
+            for y1, y2 in twins:
+                bt = []
+                for ci in trv:
+                    h1 = frozenset(z for z in cells[ci] if adj(y1, z))
+                    assert h1 == frozenset(z for z in cells[ci] if adj(y2, z)) and len(h1) == 2
+                    ref_h.setdefault(ci, h1)
+                    bt.append(0 if h1 == ref_h[ci] else 1)
+                tr_cnt[tuple(bt)] += 1
+            assert len(tr_cnt) == 8 and set(tr_cnt.values()) == {2}
+
+    # 5. Complete 888 Seven-Label Matching Support Census (863/888 = 99.754% eliminated!)
+    edges7 = list(combinations(range(7), 2))
+    eidx7 = {e: i for i, e in enumerate(edges7)}
+
+    def mmasks(verts):
+        if not verts:
+            yield 0
+            return
+        i0, *rest = verts
+        for j0 in rest:
+            bit = 0 if j0 == 7 else 1 << eidx7[(i0, j0)]
+            for m in mmasks([k0 for k0 in rest if k0 != j0]):
+                yield bit | m
+
+    matchings105 = tuple(mmasks(list(range(8))))
+
+    def build_gm(verts):
+        eb = [(1 << verts[a]) | (1 << verts[b]) for a, b in edges7]
+        out = []
+        for g in generators:
+            z = ovoid[next(iter(set(g) & set(ovoid)))]
+            if z >= 7:
+                out.append(None)
+            else:
+                prs = {128 | (1 << z)} | {v & 127 for v in g if v.bit_count() == 4 and (v & 384) == 384}
+                out.append(sum(1 << i for i, bm in enumerate(eb) if bm in prs))
+        return out
+
+    emb_list = [build_gm((0, 1, 2, 3, 4, 5, 6))]
+    for mk in range(7):
+        vs, nv = [], 0
+        for i in range(7):
+            if i == mk:
+                vs.append(7)
+            else:
+                vs.append(nv)
+                nv += 1
+        emb_list.append(build_gm(tuple(vs)))
+
+    moves = []
+    for j in range(6):
+        sw = list(range(7))
+        sw[j], sw[j + 1] = sw[j + 1], sw[j]
+        img = [1 << eidx7[tuple(sorted((sw[u], sw[v])))] for u, v in edges7]
+        moves.append(tuple(tuple(sum(img[7 * k + i] for i in range(7) if (b >> i) & 1) for b in range(128)) for k in range(3)))
+
+    def rref_f(rows, nc):
+        basis = {}
+        for row in rows:
+            v = list(row)
+            for c, brow in basis.items():
+                if v[c]:
+                    f = v[c]
+                    v = [v[j] - f * brow[j] for j in range(nc)]
+            piv = next((j for j in range(nc) if v[j]), None)
+            if piv is None:
+                continue
+            inv = Fraction(v[piv].denominator, v[piv].numerator)
+            v = [x * inv for x in v]
+            for c in list(basis.keys()):
+                if basis[c][piv]:
+                    f = basis[c][piv]
+                    basis[c] = [basis[c][j] - f * v[j] for j in range(nc)]
+            basis[piv] = v
+        for c, brow in basis.items():
+            if all(brow[j] == 0 for j in range(nc) if j != c):
+                return False, {}
+        return True, basis
+
+    def red_v(vec, basis, nc):
+        v = list(vec)
+        for c, brow in basis.items():
+            if v[c]:
+                f = v[c]
+                v = [v[j] - f * brow[j] for j in range(nc)]
+        return tuple(v)
+
+    def aff_cl(group, all_tags, active, eq_basis):
+        k = len(active)
+        basis = {}
+
+        def ins(vec):
+            v = list(vec)
+            for c, brow in basis.items():
+                if v[c]:
+                    f = v[c]
+                    v = [v[j] - f * brow[j] for j in range(k + 1)]
+            piv = next((j for j in range(k + 1) if v[j]), None)
+            if piv is None:
+                return
+            inv = Fraction(v[piv].denominator, v[piv].numerator)
+            basis[piv] = [x * inv for x in v]
+
+        def in_sp(vec):
+            v = list(vec)
+            for c, brow in basis.items():
+                if v[c]:
+                    f = v[c]
+                    v = [v[j] - f * brow[j] for j in range(k + 1)]
+            return all(x == 0 for x in v)
+
+        def tv(t):
+            return (Fraction(1),) + red_v([Fraction(1 if (t & e) else 0) for e in active], eq_basis, k)
+
+        for g in group:
+            ins(tv(g))
+        return {t for t in all_tags if t in group or in_sp(tv(t))}
+
+    def solve_br(tags, active, init_groups, max_depth=4):
+        k = len(active)
+        t_vecs = {t: tuple(Fraction(1 if (t & e) else 0) for e in active) for t in tags}
+
+        def dfs(groups, eqs, depth):
+            ok, basis = rref_f(eqs, k)
+            if not ok:
+                return True
+            by_rv = defaultdict(set)
+            t_rv = {}
+            for t in tags:
+                rv = red_v(t_vecs[t], basis, k)
+                by_rv[rv].add(t)
+                t_rv[t] = rv
+            if len(by_rv) <= 7:
+                return True
+            rvs = list(by_rv.keys())
+            rv_set = set(rvs)
+            for a, b in combinations(rvs, 2):
+                mid = tuple((a[j] + b[j]) * Fraction(1, 2) for j in range(k))
+                if mid in rv_set:
+                    return dfs(groups, eqs + (tuple(a[j] - b[j] for j in range(k)),), depth)
+            gs = []
+            for g in groups:
+                g2 = set()
+                for t in g:
+                    g2 |= by_rv[t_rv[t]]
+                g2 = aff_cl(g2, tags, active, basis)
+                if len(g2) == len(tags):
+                    return True
+                if g2 not in gs:
+                    gs.append(g2)
+            while True:
+                merged = False
+                bcand = None
+                for i, j in combinations(range(len(gs)), 2):
+                    comm_rvs = list({t_rv[t] for t in (gs[i] & gs[j])})
+                    if len(comm_rvs) < 2:
+                        continue
+                    neq = eqs + tuple(
+                        tuple(comm_rvs[m][c] - comm_rvs[0][c] for c in range(k))
+                        for m in range(1, len(comm_rvs))
+                    )
+                    ok2, _ = rref_f(neq, k)
+                    if not ok2:
+                        gs[i] = aff_cl(gs[i] | gs[j], tags, active, basis)
+                        gs.pop(j)
+                        if len(gs[i]) == len(tags):
+                            return True
+                        merged = True
+                        break
+                    elif bcand is None:
+                        bcand = (i, j, neq)
+                if merged:
+                    continue
+                if bcand is not None and depth < max_depth:
+                    i, j, neq = bcand
+                    gs_m = [set(x) for idx, x in enumerate(gs) if idx != j]
+                    gs_m[i] |= gs[j]
+                    return dfs(gs_m, eqs, depth + 1) and dfs([set(x) for x in gs], neq, depth + 1)
+                return False
+
+        return dfs([set(g) for g in init_groups], (), 0)
+
+    seen_m = bytearray(1 << 21)
+    vstars = [sum(1 << i for i, e in enumerate(edges7) if v in e) for v in range(7)]
+    h7 = Counter()
+    for mask in range(1 << 21):
+        if seen_m[mask] or any((mask & st) == 0 for st in vstars):
+            continue
+        seen_m[mask] = 1
+        q_o = [mask]
+        for x in q_o:
+            for a, b, c in moves:
+                y = a[x & 127] | b[(x >> 7) & 127] | c[x >> 14]
+                if not seen_m[y]:
+                    q_o.append(y)
+                    seen_m[y] = 1
+        sz = len(q_o)
+        tags = {mask & m for m in matchings105}
+        active = [1 << i for i in range(21) if mask & (1 << i)]
+        if len(tags) <= 7:
+            h7[("few", 0)] += 1
+            h7[("few", 1)] += sz
+            continue
+        groups = [p for p in ({t for t in tags if (t ^ e) in tags} for e in active) if p]
+        while True:
+            merged = False
+            for i, j in combinations(range(len(groups)), 2):
+                cm = groups[i] & groups[j]
+                if any((t ^ e) in cm for t in cm for e in active):
+                    groups[i] |= groups[j]
+                    groups.pop(j)
+                    merged = True
+                    break
+            if not merged:
+                break
+        if tags in groups:
+            h7[("toggle", 0)] += 1
+            h7[("toggle", 1)] += sz
+            continue
+        while True:
+            changed = False
+            for i in range(len(groups)):
+                cl = aff_cl(groups[i], tags, active, {})
+                if len(cl) > len(groups[i]):
+                    groups[i] = cl
+                    changed = True
+            if tags in groups:
+                break
+            for i, j in combinations(range(len(groups)), 2):
+                cm = groups[i] & groups[j]
+                if any((t ^ e) in cm for t in cm for e in active):
+                    groups[i] |= groups[j]
+                    groups.pop(j)
+                    changed = True
+                    break
+            if not changed:
+                break
+        if tags in groups:
+            h7[("affine", 0)] += 1
+            h7[("affine", 1)] += sz
+            continue
+        if solve_br(tags, active, groups, max_depth=4):
+            h7[("inter_branch", 0)] += 1
+            h7[("inter_branch", 1)] += sz
+            continue
+        ed = 0
+        for gmasks in emb_list:
+            y_tags = defaultdict(set)
+            for g, mm in zip(generators, gmasks):
+                if mm is None:
+                    continue
+                tg = mask & mm
+                for y in g:
+                    if y in kept_set:
+                        y_tags[y].add(tg)
+            dead_h = False
+            for G0 in groups:
+                if len(G0) < 2:
+                    continue
+                on_n0 = {
+                    y for y, ts in y_tags.items()
+                    if any((t1 in G0 and t2 in G0 and (t1 ^ t2) in active) for t1, t2 in combinations(ts, 2))
+                }
+                outside = kept_set - on_n0
+                if any(not outside.intersection(g) for g in generators):
+                    dead_h = True
+                    break
+            if dead_h:
+                ed += 1
+        if ed == 8:
+            h7[("line1d_proj", 0)] += 1
+            h7[("line1d_proj", 1)] += sz
+            continue
+        h7[("residual", 0)] += 1
+        h7[("residual", 1)] += sz
+
+    assert h7[("few", 0)] == 1 and h7[("toggle", 0)] == 754 and h7[("affine", 0)] == 76
+    assert h7[("inter_branch", 0)] == 8 and h7[("line1d_proj", 0)] == 24 and h7[("residual", 0)] == 25
+    assert sum(v for (k, t), v in h7.items() if t == 1) == 1887284 == sum(
+        ((-1) ** k) * comb(7, k) * (1 << comb(7 - k, 2)) for k in range(8)
+    )
+    assert h7[("residual", 1)] == 4635
+    assert sum(1 for k in sys.modules if k.split(".")[0] in ("flint", "gmpy2")) == 0
+    ms13 = (perf_counter_ns() - t0) // 1_000_000
+    print(f"[Round 50 V13] Full-quadric u>=3 repair (135 transv + 483,840 star-triples), u=2 min-12 (63 supports), mixed sector 48-zero, & 7-label 863/888 (1,882,649/1,887,284 = 99.754%) PASS in {ms13} ms.")
+
+
 def main():
     t0 = perf_counter_ns()
     sha = check_source_hygiene()
@@ -5053,8 +5470,9 @@ def main():
     verify_round47_polar_v10()
     verify_round48_polar_v11()
     verify_round49_polar_v12()
+    verify_round50_polar_v13()
     ms = (perf_counter_ns() - t0) // 1_000_000
-    print(f"PAPER A1 V12 FULL CERTIFICATES PASSED in {ms} ms")
+    print(f"PAPER A1 V13 FULL CERTIFICATES PASSED in {ms} ms")
 
 
 if __name__ == "__main__":

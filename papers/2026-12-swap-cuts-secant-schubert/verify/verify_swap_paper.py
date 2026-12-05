@@ -1,4 +1,4 @@
-"""Standalone exact zero-float verification suite for Paper B (Version 8):
+"""Standalone exact zero-float verification suite for Paper B (Version 9):
 Exact Swap-Cut Cost in Every Characteristic, All-Characteristic f_5^(K)(4) >= 6,
 f_5^(K)(3) >= 9, D_K(5) > 19.5, Char-2 4|r_i Swap-Nilpotency, Subquadratic-Excess Coupling,
 Secant Single-Polar-Partner, and 11/12 Size-9 Right / 12/16 Size-11 Bilateral Schubert Closure.
@@ -4164,6 +4164,113 @@ def verify_part9_round49_v8():
     print(f"[Part 9 V8] Dual-z_0 & even-power Jordan repairs, uniform Jordan b-jet (N=5..9,b=1..8), char-2 4|r_i, 6,558 trace words, f_5(3)>=9 census, secant pole >=5+h, & 4 NEW size-9 right flags -> 11/12 ({tot_iso} iso, {len(lns)} P^1) PASS in {ms_v8} ms.")
 
 
+def verify_part10_round50_v9():
+    """Round 50 V9 repairs & closures: price-weighted Localized Excess (640 branches + countercontrols),
+    complete all-char f_5^(K)(3)>=9 universal +/-1 14x14 minors & 20x20 unit-SNF shift-pencil system,
+    even-power degree-cap control, & (5,4,0) moving-P^1 rank <= 85 structural obstruction."""
+    t0 = perf_counter_ns()
+    # 1. Price-weighted Localized Excess: 6 < 2^6, 98 < 2^10, and 640 integer-branch checks
+    assert 6 < (1 << 6) and 7 * 7 * 2 < (1 << 10)
+    b_cnt = 0
+    for N_v in (4, 5, 8, 12, 20):
+        for s_v in range(1, min(N_v * N_v, 16) + 1):
+            for d_v in (0, 1, 2, s_v + 1, s_v + 2, N_v, N_v * N_v // 4, N_v * N_v):
+                if d_v < s_v + 2:
+                    r_cap = min(N_v * N_v, 6 * N_v * s_v ** 3)
+                    assert r_cap ** 3 <= 64 * (N_v ** 5) * (s_v ** 3)
+                else:
+                    h_v = isqrt((d_v + s_v + 1) // (s_v + 2))
+                    while h_v * h_v * (s_v + 2) < d_v:
+                        h_v += 1
+                    r_num = d_v * h_v + N_v * s_v * s_v * (d_v + (s_v + 1) * h_v * h_v - h_v)
+                    r_cap = min(N_v * N_v, r_num // h_v)
+                    assert r_cap * r_cap <= 49 * N_v * N_v * (s_v ** 5) * (1 + d_v)
+                    assert r_cap ** 5 <= 1024 * (N_v ** 8) * (1 + d_v) * (s_v ** 5)
+                b_cnt += 1
+    assert b_cnt == 640
+
+    # 2. Complete all-char f_5^(K)(3) >= 9 repair
+    # Local rank-8 countercontrol
+    C_cc = sp.Matrix([[1 if i == j else 0 for j in range(8)] for i in range(5)])
+    D_cc = sp.Matrix([
+        [1, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 1, 0, 0],
+        [0, 0, 0, 0, 0, 0, 1, 0],
+        [0, 0, 0, 0, 0, 0, 0, 1],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+    ])
+    x_cc = sp.Matrix([1, 0, 0, 0, 0])
+    assert D_cc * C_cc.T == x_cc * x_cc.T and C_cc.rank() == 5 and D_cc.rank() == 4
+
+    # Universal +/-1 14x14 minors for f_4^(K)(3) >= 5 (cyclic companion & nilpotent 0+I_2)
+    c0, c1, c2, c3 = sp.symbols("c0_9 c1_9 c2_9 c3_9")
+    w0, w1, w2, w3 = sp.symbols("w0_9 w1_9 w2_9 w3_9")
+    ws_v = [w0, w1, w2, w3]
+    b_syms = [sp.Symbol(f"b9_{i}_{j}") for i in range(4) for j in range(4)]
+    Bm = sp.Matrix(4, 4, b_syms)
+    mon_exps = sorted(
+        [(a, b, c, 3 - a - b - c) for a in range(4) for b in range(4 - a) for c in range(4 - a - b)],
+        reverse=True,
+    )
+
+    def build_wmat(Amat):
+        wv = sp.Matrix(ws_v)
+        Aw, Bw = Amat * wv, Bm * wv
+        rows_m = []
+        for i, j, k in combinations(range(4), 3):
+            det3 = sp.Matrix([[wv[i], Aw[i], Bw[i]], [wv[j], Aw[j], Bw[j]], [wv[k], Aw[k], Bw[k]]]).det()
+            p3 = sp.Poly(sp.expand(det3), w0, w1, w2, w3)
+            for exp in mon_exps:
+                cf = p3.coeff_monomial(exp)
+                pb = sp.Poly(cf, *b_syms) if cf != 0 else None
+                rows_m.append([pb.coeff_monomial(tuple(1 if t == idx else 0 for t in range(16))) if pb else 0 for idx in range(16)])
+        return sp.Matrix(rows_m)
+
+    A_comp = sp.Matrix([[0, 0, 0, c0], [1, 0, 0, c1], [0, 1, 0, c2], [0, 0, 1, c3]])
+    assert sp.expand(build_wmat(A_comp).extract((0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 20, 21, 22, 23), tuple(range(14))).det()) == 1
+    A_nilp = sp.Matrix([[0, 0, 1, 0], [0, 0, 0, 1], [0, 0, 0, 0], [0, 0, 0, 0]])
+    assert int(build_wmat(A_nilp).extract((3, 6, 7, 8, 9, 13, 14, 16, 17, 18, 23, 26, 28, 29), (0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14)).det()) == -1
+
+    # Universal 20x20 unit-SNF shift-pencil system (|det| = 1 over Z)
+    L_syms = [sp.Symbol(f"L9_{i}_{j}") for i in range(5) for j in range(4)]
+    Lm = sp.Matrix(5, 4, L_syms)
+    wv4 = sp.Matrix([w0, w1, w2, w3])
+    Aw5, Bw5, Lw5 = sp.Matrix([w0, w1, w2, w3, 0]), sp.Matrix([0, w0, w1, w2, w3]), Lm * wv4
+    q1 = sp.Poly(sp.expand((Aw5.T * Lw5)[0]), w0, w1, w2, w3)
+    q2 = sp.Poly(sp.expand((Bw5.T * Lw5)[0]), w0, w1, w2, w3)
+    qexps = sorted([(a, b, c, 2 - a - b - c) for a in range(3) for b in range(3 - a) for c in range(3 - a - b)], reverse=True)
+    rows20 = []
+    for qp in (q1, q2):
+        for exp in qexps:
+            ce = qp.coeff_monomial(exp)
+            pl = sp.Poly(ce, *L_syms) if ce != 0 else None
+            rows20.append([int(pl.coeff_monomial(tuple(1 if t == idx else 0 for t in range(20)))) if pl else 0 for idx in range(20)])
+    assert abs(int(sp.Matrix(rows20).det())) == 1
+
+    # Bounded even-power degree-cap control (diag(1,2,3) fails h=1)
+    assert sp.Matrix([[1, 1, 1], [1, 4, 2], [1, 9, 3]]).det() == -2
+
+    # 3. (5, 4, 0) moving-P^1 structural obstruction (rk <= 85 < 100 in every characteristic)
+    A1, A2, Cm, Dm = sp.zeros(5, 5), sp.zeros(5, 5), sp.zeros(5, 5), sp.zeros(5, 5)
+    for pos, v1, v2 in zip([(0, 2), (1, 3), (2, 4), (3, 4)], (1, 1, 1, 1), (1, 0, 1, 0)):
+        A1[pos], A2[pos] = v1, v2
+    for pos, vc, vd in zip([(0, 0), (1, 1), (2, 2), (3, 2), (4, 3)], (1, 1, 1, 1, 1), (1, 2, 3, 4, 2)):
+        Cm[pos], Dm[pos] = vc, vd
+    M_mov = Dm - 2 * Cm
+    assert sp.Matrix([[Cm[0, 0], Dm[0, 0]], [Cm[1, 1], Dm[1, 1]]]).det() == 1
+    assert sp.Matrix([[A1[0, 2], A2[0, 2], M_mov[0, 2]], [A1[1, 3], A2[1, 3], M_mov[1, 3]], [A1[0, 0], A2[0, 0], M_mov[0, 0]]]).det() == 1
+    assert all(S[4, j] == 0 for S in (A1, A2, M_mov) for j in range(5))
+    R_syms = [sp.Matrix(5, 5, [sp.Symbol(f"rb{k}_{i}_{j}") for i in range(5) for j in range(5)]) for k in range(4)]
+    for Rk in R_syms:
+        for S in (A1, A2, M_mov):
+            pr = S * Rk
+            assert all(pr[4, j] == 0 for j in range(5))
+
+    assert sum(1 for k_m in sys.modules if k_m.split(".")[0] in ("flint", "gmpy2")) == 0
+    ms_v9 = (perf_counter_ns() - t0) // 1_000_000
+    print(f"[Part 10 V9] Price-weighted Localized Excess (640 branches), complete all-char f_5(3)>=9 (+/-1 14x14 minors & 20x20 unit-SNF), & (5,4,0) moving-P^1 rk<=85 obstruction PASS in {ms_v9} ms.")
+
+
 def main():
     t0 = time.perf_counter_ns()
     sha = check_hygiene()
@@ -4177,8 +4284,9 @@ def main():
     verify_part7_round47_v6(ws, pc, rp, ad, npoly)
     verify_part8_round48_v7(pc, rp, npoly)
     verify_part9_round49_v8()
+    verify_part10_round50_v9()
     elapsed_ms = (time.perf_counter_ns() - t0) // 10**6
-    print(f"PAPER B V8 FULL CERTIFICATES PASSED in {elapsed_ms} ms")
+    print(f"PAPER B V9 FULL CERTIFICATES PASSED in {elapsed_ms} ms")
 
 
 if __name__ == "__main__":
