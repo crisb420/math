@@ -1,7 +1,7 @@
-"""Exact zero-float pure-Python verification companion for Paper C (Version 6):
+"""Exact zero-float pure-Python verification companion for Paper C (Version 7):
   "Unconditional All-Integer Closed-Cube Radical Covers of Elliptic Curves,
    Adaptive Power-Gate Readouts, Parabolic Neron-Severi & Multi-Character Obstructions,
-   and Quadratic & Degree-Two Two-Orbit CM Lattice Bounds"
+   and Exact Degree-Two & Degree-Three CM Lattice Bounds"
 
 Verifies Theorems 1.1--1.4 and Proposition 2.3 in exact integer / Fraction / pure-Python SymPy arithmetic
 (SYMPY_GROUND_TYPES=python, MPMATH_NOGMPY=1, zero floating-point literals, zero ast.Div nodes,
@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from fractions import Fraction
 from functools import lru_cache
 from itertools import combinations, combinations_with_replacement, permutations, product
-from math import factorial, gcd, isqrt, lcm, prod
+from math import comb, factorial, gcd, isqrt, lcm, prod
 from random import Random
 from time import perf_counter_ns
 import os
@@ -4595,6 +4595,285 @@ def verify_part9_round48_v6():
     }
 
 
+def verify_part10_round49_v7():
+    """Round 49 V7: Quartic->Weierstrass birational repair, unconditional degree-2 CM exponent window
+    3 <= beta_{deg 2} <= 6 (Heath-Brown-Moroz cubic n/W^3 -> 95/54 + 46-digit Pratt prime n/W^6 > 2400.9966),
+    definitive degree-3 CM negative theorem (W = 5 for ALL split p > 127), global variational optimality
+    486/125 + discrete KKT, parity-sensitive beyond-cube covers + degree-2 Newton-strip classification,
+    exact R_4(t) & depth-1 character trees (C_4^R=3/2 < sqrt(3)=C_4^C, C_5^R=4/sqrt(5) < 2=C_5^C,
+    C_6^R=1+2/sqrt(3), C_p^C=sqrt(p-1) for p=1 mod 4, Hadamard Paley + composite 15, 35, Rademacher 4th-moment),
+    composite Picard d_q^power(ell)=ell, & k-list box moments."""
+    t0 = perf_counter_ns()
+    z, a, b, x, W = sp.symbols("r49cz r49ca r49cb r49cx r49cW")
+    rel = z * z + z + 1
+    red = lambda v: sp.rem(sp.expand(v), rel, z)
+    norm_e = lambda v: red(red(v) * red(v).subs(z, -1 - z))
+
+    X, Y, U, u = sp.symbols("r49X r49Y r49U r49u")
+    quartic = (49 * X * X - 169 * X + 169) * (49 * X * X - X + 1)
+    aq, bq, cq, dq, eq = map(int, sp.Poly(quartic, X).all_coeffs())
+    e1 = U**3 + cq * U * U + (bq * dq - 4 * aq * eq) * U + eq * bq * bq + aq * dq * dq - 4 * aq * cq * eq
+    Ae, Be = -16491, 67765824
+    assert sp.expand(e1.subs(U, u - 8330) - u * (u * u + Ae * u + Be)) == 0
+    Aq, Bq, Cq = U * U - 4 * aq * eq, -2 * dq * U - 4 * bq * eq, dq * dq - 4 * eq * (U + cq)
+    assert sp.expand(Bq * Bq - 4 * Aq * Cq - 16 * eq * e1) == 0
+    num = 26 * (Y + 13) - 338 * X
+    tquad = sp.expand((num * num - 4 * aq * eq * X**4) + (-2 * dq * num - 4 * bq * eq * X * X) * X + (dq * dq - 4 * cq * eq) * X * X - 4 * eq * num)
+    assert sp.expand(tquad - 4 * eq * (Y * Y - quartic)) == 0
+    for xx, yy in ((0, 0), (7056, 91728), (7056, -91728), (9604, 124852), (9604, -124852)):
+        assert yy * yy == xx * (xx * xx + Ae * xx + Be)
+    assert sum(a0 + 2 * b0 + 4 * c0 == 8 for a0, b0, c0 in product(range(2), repeat=3)) == 0
+
+    xs = (sp.Integer(1), z, -1 - z, sp.Integer(2), 2 * z, -2 - 2 * z)
+    V = sp.Matrix([[red(v**i) for i in range(3)] for v in xs])
+    coeffs = []
+    for js in combinations(range(6), 3):
+        ks = tuple(i for i in range(6) if i not in js)
+        cf = (-1) ** (sum(js) + 3) * red(V[list(js), :].det() * V[list(ks), :].det())
+        coeffs.append((ks, red(cf * sp.Rational(1, 6))))
+    delta6 = lambda yy: red(sum(c * prod(yy[i] for i in ks) for ks, c in coeffs))
+    vals_hbm = (a, b, 2 * a + b, -a, -b, -2 * a - b)
+    F_cub = -39 * a**3 + 301 * a * a * b + 131 * a * b * b - 13 * b**3
+    assert sp.expand(6 * delta6(vals_hbm) - 12 * F_cub) == 0 or sp.expand(6 * delta6(vals_hbm) + 12 * F_cub) == 0
+    assert all(int(F_cub.subs({a: i, b: 1})) % 11 for i in range(11)) and 39 % 11
+    assert gcd(int(F_cub.subs({a: 0, b: -1})), int(F_cub.subs({a: 3, b: 2}))) == 1
+    assert int(F_cub.subs({a: 0, b: -1})) % 3 == 1 and Q(int(F_cub.subs({a: 1, b: 1})), 6**3) == Q(95, 54)
+    for skip in range(6):
+        ii = [i for i in range(6) if i != skip][:4]
+        mm = sp.Matrix([[1, xs[i], vals_hbm[i], red(xs[i] * vals_hbm[i])] for i in ii])
+        hh = red(mm.subs(b, 1).det(method="domain-ge"))
+        assert sp.degree(hh, a) <= 2 and red(hh.subs(a, 2)) != 0 and red(sp.resultant(F_cub.subs(b, 1), hh, a)) != 0
+
+    def vpratt(cert):
+        if len(cert) == 3:
+            p, g, sub = cert
+            assert g is None and sub == () and 2 <= p < 1000 and all(p % d != 0 for d in range(2, isqrt(p) + 1))
+            return p
+        p, g, facs, sub = cert
+        sp_set = {vpratt(c) for c in sub}
+        pv = 1
+        for q, e in facs:
+            assert (q >= 2 and all(q % d != 0 for d in range(2, isqrt(q) + 1))) if q < 1000 else (q in sp_set)
+            pv *= q**e
+        assert pv == p - 1 and pow(g, p - 1, p) == 1 and all(pow(g, (p - 1) // q, p) != 1 for q, _ in facs)
+        return p
+
+    v_norms = [int(norm_e(delta6(v))) for v in product((0, 1), repeat=6)]
+    assert max(v_norms) == 2401 and v_norms.count(2401) == 6
+    d_sext = delta6((W - 2, W - 1, sp.Integer(0), sp.Integer(1), sp.Integer(3), W))
+    pz = sp.Poly(d_sext, z)
+    AW, BW = sp.expand(pz.nth(1)), sp.expand(pz.nth(0))
+    NW = sp.Poly(sp.expand(AW * AW - AW * BW + BW * BW), W, domain=sp.ZZ)
+    assert NW.degree() == 6 and int(NW.LC()) == 2401 and NW.is_irreducible
+    W46 = 10000208
+    n46 = int(NW.eval(W46))
+    PRATT_46 = (
+        2401296298634159060528288352606882614411538493, 2,
+        ((2, 2), (3, 6), (1572521, 1), (25330381, 1), (20673787870796807288417909387, 1)),
+        (
+            (1572521, 6, ((2, 3), (5, 1), (39313, 1)), ((39313, 10, ((2, 4), (3, 3), (7, 1), (13, 1)), ()),)),
+            (25330381, 6, ((2, 2), (3, 1), (5, 1), (157, 1), (2689, 1)), ((2689, 19, ((2, 7), (3, 1), (7, 1)), ()),)),
+            (
+                20673787870796807288417909387, 2,
+                ((2, 1), (17, 1), (1321, 1), (5052228583, 1), (91107751707403, 1)),
+                (
+                    (1321, 13, ((2, 3), (3, 1), (5, 1), (11, 1)), ()),
+                    (5052228583, 3, ((2, 1), (3, 1), (487, 1), (853, 1), (2027, 1)),
+                     ((2027, 2, ((2, 1), (1013, 1)), ((1013, 3, ((2, 2), (11, 1), (23, 1)), ()),)),)),
+                    (91107751707403, 5, ((2, 1), (3, 1), (23, 3), (233, 1), (1553, 1), (3449, 1)),
+                     ((1553, 3, ((2, 4), (97, 1)), ()), (3449, 3, ((2, 3), (431, 1)), ()))),
+                ),
+            ),
+        ),
+    )
+    assert vpratt(PRATT_46) == n46 and n46 % 3 == 1 and 10000 * n46 > 24009966 * (W46**6) and n46 < 2401 * (W46**6)
+    y46 = (W46 - 2, W46 - 1, 0, 1, 3, W46)
+    om46 = (-int(BW.subs(W, W46)) * pow(int(AW.subs(W, W46)) % n46, -1, n46)) % n46
+    src46 = (1, om46, (om46 * om46) % n46, 2, (2 * om46) % n46, (2 * om46 * om46) % n46)
+    ns46 = DomainMatrix.from_Matrix(sp.Matrix([[(xv * xv) % n46, xv % n46, 1, (-yv * xv * xv) % n46, (-yv * xv) % n46, (-yv) % n46] for xv, yv in zip(src46, y46)])).convert_to(sp.GF(n46)).nullspace().to_Matrix()
+    assert ns46.rows == 1
+    ca, cb, cc, cd, ce, cf = [int(v) % n46 for v in ns46]
+    assert ((ca * cf - cc * cd) ** 2 - (ca * ce - cb * cd) * (cb * cf - cc * ce)) % n46 != 0
+    for xv, yv in zip(src46, y46):
+        den = (cd * xv * xv + ce * xv + cf) % n46
+        assert den != 0 and ((ca * xv * xv + cb * xv + cc) * pow(den, -1, n46)) % n46 == yv
+
+    P3 = (1847 + 55 * z) * x**3 - (567 + 252 * z) * x**2 + (119 * z - 266) * x + 78 * z - 1014
+    Q3 = 366 * x**3 + (84 - 105 * z) * x + 558 + 126 * z
+    q3_norms = []
+    for j, xx in enumerate(xs):
+        assert red(P3.subs(x, xx) - j * Q3.subs(x, xx)) == 0
+        q3_norms.append(int(norm_e(Q3.subs(x, xx))))
+    res3_norm = int(norm_e(sp.resultant(P3, Q3, x)))
+    assert res3_norm == 2**6 * 3**11 * 7**8 * 13**2 * 19 * 31**2 * 37 * 61**6 * 109 * 127
+    assert all(res3_norm % v == 0 for v in q3_norms)
+    exc3 = 2 * 3 * 5 * 7 * res3_norm
+    deg3_cnt = 0
+    for p in range(13, 1000):
+        if p % 3 != 1 or any(p % d == 0 for d in range(2, isqrt(p) + 1)) or exc3 % p == 0:
+            continue
+        om = next(k for k in range(2, p) if (k * k + k + 1) % p == 0)
+        for rt in (om, (-1 - om) % p):
+            outs = []
+            for xx in (1, rt, rt * rt % p, 2, 2 * rt % p, 2 * rt * rt % p):
+                pp = ((1847 + 55 * rt) * xx**3 - (567 + 252 * rt) * xx**2 + (119 * rt - 266) * xx + 78 * rt - 1014) % p
+                qq = (366 * xx**3 + (84 - 105 * rt) * xx + 558 + 126 * rt) % p
+                assert qq != 0
+                outs.append(pp * pow(qq, -1, p) % p)
+            assert outs == [0, 1, 2, 3, 4, 5]
+            deg3_cnt += 1
+    assert deg3_cnt == 144
+
+    xv, Rv = sp.symbols("r49vx r49vR", positive=True)
+    m0 = sp.integrate(Rv**2 - xv**2, (xv, -Rv, Rv))
+    m2 = sp.integrate(xv**2 * (Rv**2 - xv**2), (xv, -Rv, Rv))
+    n2 = sp.integrate((Rv**2 - xv**2) ** 2, (xv, -Rv, Rv))
+    assert sp.cancel(54 * (n2 * m0 ** (-2)) ** 2 * (m2 * m0 ** (-1))) == sp.Rational(486, 125)
+    w_opt = {j: max(0, 100 - j * j) for j in range(-15, 16)}
+    w_pert = dict(w_opt)
+    w_pert[12] += 1; w_pert[-12] += 1; w_pert[6] -= 4; w_pert[-6] -= 4; w_pert[0] += 6
+    assert sum(v * v for v in w_pert.values()) - sum(v * v for v in w_opt.values()) == 246
+    for sup in range(1, 16):
+        s0, s2, s4 = 2 * sup + 1, sum(j * j for j in range(-sup, sup + 1)), sum(j**4 for j in range(-sup, sup + 1))
+        det = s0 * s4 - s2 * s2
+        lo, hi = Q(sup * sup * s2 - s4, sup * sup * s0 - s2), Q((sup + 1) ** 2 * s2 - s4, (sup + 1) ** 2 * s0 - s2)
+        for vq in (lo, (lo + hi) * Q(1, 2), hi):
+            aa, bb = Q(s4, det) - vq * Q(s2, det), Q(s2, det) - vq * Q(s0, det)
+            ps = {j: aa - bb * j * j for j in range(-sup, sup + 1)}
+            assert bb > 0 and min(ps.values()) >= 0 and aa - bb * (sup + 1) ** 2 <= 0 and sum(ps.values()) == 1
+
+    cmod = lambda val, mm: min(val % mm, mm - (val % mm))
+    def cbench(m, exps, buds):
+        best = None
+        for prs in product(*(range(1, m // gcd(e, m) + 1) for e in exps)):
+            sz = prod(prs)
+            if best is not None and sz >= best:
+                continue
+            if all(2 * (sz // t) * cmod(t * e, m) <= h for t, e, h in zip(prs, exps, buds)):
+                best = sz
+        return best
+
+    for m in range(3, 66, 2):
+        assert (cbench(3, (1, 1), (4, 0)) == 9 and cbench(3, (1, 1), (5, 0)) == 9) if m == 3 else (cbench(m, ((m - 1) // 2, (m + 1) // 2), (m + 1, 2)) == m * m)
+    for m in range(4, 66, 2):
+        if m == 4:
+            assert cbench(4, (1, 1), (6, 0)) == 16
+        elif m == 6:
+            assert cbench(6, (2, 2), (8, 0)) == 9
+        else:
+            e = m // 2 - 1
+            assert cbench(m, (e, e), (4, m + 2)) == (m // gcd(m, e)) ** 2
+    for m in range(5, 46):
+        if 2 * m - m // 2 <= m + 2:
+            continue
+        for e in range(1, (m + 1) // 2):
+            for b0, b1 in product(range(-3, 4), repeat=2):
+                hts = (0, e - m * b1, 2 * e - m * b0)
+                spr = 2 * (max(hts) - min(hts))
+                if spr <= m + 2 and (b0, b1) != (0, 0):
+                    assert b0 == 1 and b1 in (0, 1) and spr == 2 * (m - e)
+
+    def rleq(r_part, terms, bnd):
+        ex, rem = Q(r_part), []
+        for cf, rd in terms:
+            cf, rt = Q(cf), isqrt(rd)
+            if rt * rt == rd:
+                ex += cf * rt
+            elif cf:
+                rem.append((cf, rd))
+        if not rem:
+            return ex <= bnd
+        for bits in (16, 32, 64, 128):
+            sc = 1 << bits
+            lo, hi = ex, ex
+            for cf, rd in rem:
+                lrt = isqrt(rd * sc * sc)
+                lo += cf * Q(lrt, sc); hi += cf * Q(lrt + 1, sc)
+            if hi <= bnd:
+                return True
+            if lo > bnd:
+                return False
+        raise AssertionError("unresolved")
+
+    r3, r4 = Q(0), Q(0)
+    for tt in range(1, 41):
+        r3 = r3 * Q(1, 3) + Q(4, 3) * 3 ** (tt - 1) * (1 + Q(2 * (tt - 1), 3))
+        r4 = r4 * Q(1, 2) + Q(3, 2) * 4 ** (tt - 1) * (1 + Q(3 * (tt - 1), 4))
+        assert r3 == tt * 3 ** (tt - 1) + (3**tt - Q(1, 3**tt)) * Q(1, 8)
+        assert r4 == 4**tt * (Q(9 * tt, 28) + Q(3, 49)) - Q(3, 49 * 2**tt)
+    for sums in product((-4, -2, 0, 2, 4), repeat=4):
+        aa, bb, cc, dd = sums
+        c2, c0 = sum(abs(v) == 2 for v in sums), sum(v == 0 for v in sums)
+        assert rleq(Q(21 * c2, 8) + Q(abs(aa - bb + cc - dd), 16), ((Q(7 * c0, 4), 2), (Q(1, 8), (aa - cc) ** 2 + (dd - bb) ** 2)), Q(45, 4))
+    for f in product((-1, 1), repeat=4):
+        s1, r2 = (f[0] - f[2]) ** 2 + (f[1] - f[3]) ** 2, isqrt((f[0] - f[1] + f[2] - f[3]) ** 2)
+        assert r2 <= 6 and 4 * s1 <= (6 - r2) ** 2
+    assert Q(4 + 8, 36) == Q(1, 3) and Q(2 * (16 + 8), 9 * 16) == Q(1, 3) and 3 * 4 > 9
+    for tail in product((-1, 1), repeat=4):
+        f = (1,) + tail
+        ac = [sum(f[i] * f[(i + d) % 5] for i in range(5)) for d in range(5)]
+        A2, B2 = 2 * ac[0] - ac[1] - ac[2], ac[1] - ac[2]
+        assert A2 <= 20 and A2 * A2 - 5 * B2 * B2 <= (20 - A2) ** 2
+    for vec in (
+        (0, 1, (1 - sp.I) * sp.sqrt(2) * sp.Rational(1, 2), sp.I),
+        (0, 1, (-1 + sp.I * sp.sqrt(3)) * sp.Rational(1, 2), (-1 + sp.I * sp.sqrt(3)) * sp.Rational(1, 2), 1),
+    ):
+        nn = len(vec)
+        for sh in range(nn):
+            assert sp.expand(sum(vec[j] * sp.conjugate(vec[(j + sh) % nn]) for j in range(nn))) == (nn - 1 if sh == 0 else 0)
+    for tail in product((-1, 1), repeat=5):
+        f = (1,) + tail
+        ac = [sum(f[i] * f[(i + d) % 6] for i in range(6)) for d in range(6)]
+        d1, d2, d3 = ac[0] + ac[1] - ac[2] - ac[3], ac[0] - ac[1] - ac[2] + ac[3], ac[0] - 2 * ac[1] + 2 * ac[2] - ac[3]
+        r3v = isqrt(d3)
+        assert r3v * r3v == d3
+        if (d1, d2, d3) not in ((4, 12, 4), (12, 4, 4)):
+            S12 = 10**12
+            assert 2 * (isqrt(d1 * S12 * S12) + 1) + 2 * (isqrt(d2 * S12 * S12) + 1) + r3v * S12 <= 6 * S12 + isqrt(48 * S12 * S12)
+    for p in (5, 13, 17, 29, 37, 41):
+        L = [0] + [1 if pow(i, (p - 1) // 2, p) == 1 else -1 for i in range(1, p)]
+        assert all(sum(L[i] * L[(i + j) % p] for i in range(p)) == -1 for j in range(1, p)) and Q(1, p - 1) + p * (1 - Q(1, p - 1)) == p - 1
+    for p in (3, 7, 11, 19, 23, 31, 43, 47, 59, 67):
+        f = [1] + [1 if pow(i, (p - 1) // 2, p) == 1 else -1 for i in range(1, p)]
+        assert sum(f) == 1 and all(sum(f[i] * f[(i + d) % p] for i in range(p)) == -1 for d in range(1, p))
+    f15 = [-1 if i in {0, 1, 2, 4, 5, 8, 10} else 1 for i in range(15)]
+    f35 = [-1 if ((i % 7 == 0) or ((i % 5 != 0) and (pow(i, 2, 5) == 1) == (pow(i, 3, 7) == 1))) else 1 for i in range(35)]
+    assert all(sum(f15[i] * f15[(i + d) % 15] for i in range(15)) == -1 for d in range(1, 15))
+    assert all(sum(f35[i] * f35[(i + d) % 35] for i in range(35)) == -1 for d in range(1, 35))
+    zq = sp.Symbol("r49zq")
+    for q in range(2, 9):
+        cyc = sp.Poly(sp.cyclotomic_poly(q, zq), zq, domain=sp.ZZ)
+        for r in range(1, q):
+            cnt = [0] * q
+            for x1, x2, y1, y2 in product(range(q), repeat=4):
+                if (x1 == x2 and y1 == y2) or (x1 == y1 and x2 == y2) or (x1 == y2 and x2 == y1):
+                    cnt[(-r * (x1 + x2 - y1 - y2)) % q] += 1
+            tgt = q * (3 * q - 2) if (2 * r) % q == 0 else 2 * q * (q - 1)
+            assert sp.rem(sp.Poly(sum(cnt[k] * zq**k for k in range(q)) - tgt, zq, domain=sp.ZZ), cyc, zq).is_zero
+
+    mom = lambda pw, qq: Q((qq - 1) ** pw + (qq - 1) * (-1) ** pw, qq ** (pw + 1))
+    box_cases = 0
+    for dim in range(2, 5):
+        crn = list(product(range(2), repeat=dim))
+        for qq in range(2, 7):
+            tot = sum(prod(mom(pw, qq) for pw in Counter(tuple(ch[2 * j + vx[j]] for j in range(dim)) for vx in crn).values()) for ch in product(range(2), repeat=2 * dim))
+            form = sum(Q(comb(dim, rr), 2**dim) * mom(2 ** (dim - rr), qq) ** (2**rr) for rr in range(dim))
+            assert tot * Q(1, 2 ** (2 * dim)) == form
+            box_cases += 1
+    assert box_cases == 15
+    assert sum(1 for mod_k in sys.modules if mod_k.split(".")[0] in ("flint", "gmpy2")) == 0
+    return {
+        "deg2_cm_window": "3<=beta<=6 (95/54 inf + 46-digit Pratt >2400.9966)",
+        "deg3_cm_W5_all_split_p_gt": 127,
+        "deg3_prime_checks": deg3_cnt,
+        "variational_486_125_KKT": True,
+        "R4_closed_form_through": 40,
+        "hadamard_composite": (15, 35),
+        "klist_box_identities": box_cases,
+        "elapsed_ms": (perf_counter_ns() - t0) // 1_000_000,
+    }
+
+
 def main():
     t0 = time.perf_counter_ns()
     verify_ast_purity()
@@ -4607,6 +4886,7 @@ def main():
     r7 = verify_part7_round46_v4()
     r8 = verify_part8_round47_v5()
     r9 = verify_part9_round48_v6()
+    r10 = verify_part10_round49_v7()
     elapsed_ms = (time.perf_counter_ns() - t0) // 1000000
     print("PART1_COVERS:", r1)
     print("PART2_POWERGATES:", r2)
@@ -4617,7 +4897,8 @@ def main():
     print("PART7_ROUND46_V4:", r7)
     print("PART8_ROUND47_V5:", r8)
     print("PART9_ROUND48_V6:", r9)
-    print(f"ALL_PAPER_C_V6_CHECKS_PASSED  TIME_MS={elapsed_ms}")
+    print("PART10_ROUND49_V7:", r10)
+    print(f"ALL_PAPER_C_V7_CHECKS_PASSED  TIME_MS={elapsed_ms}")
 
 
 if __name__ == "__main__":

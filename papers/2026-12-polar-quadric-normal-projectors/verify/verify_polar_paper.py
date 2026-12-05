@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone exact verification script for Paper A1 (Version 11):
+"""Standalone exact verification script for Paper A1 (Version 12):
   "Exact Complex Orthogonal Ranks, Vertex-Star Rigidity, Deletion Robustness,
    and Fano Degeneracy of Binary Polar Quadrics"
 
@@ -4347,6 +4347,692 @@ def verify_round48_polar_v11():
     print(f"[Round 48 V11 Upgrade] u>=5 ({five_count}) & u=4[4] ({four_count}) knockouts, {{30:3584}}, 132 ambient K_6 systems (120 gens), <=9 increments, 3/5/7/9/11-proj + 8-proj C^3 countermodel, & rigidity (4/8) PASS in {ms11} ms.")
 
 
+def verify_round49_polar_v12():
+    """Round 49 V12 Double Nuclear Knockout:
+      (1) 100% Complete Exclusion of Complete K_6 (32,767) across ALL 42,020 S_6-orbits
+          (41,993 2-plane + 10 <=7-proj + 2 K_5-core + 12 plane-linear + 2 midpoint
+           + 1 unique k=7 Bloch-cube orbit doubly killed across 40/40 embeddings)
+          => ALL 27,449 / 27,449 6-label supports on BOTH cores impossible!
+      (2) 100% Elimination of Non-36-Zero 8-Color Rank-3 Branch (u >= 3):
+          53,760 u=4 [2,2] + 896 u=3 K_{6,6}-M + 4,096 induced subgraphs
+          + 9-orbit 3-star plane propagation (<=5 colors at u=4, <=4 at u=3)
+          + 11-orbit paired-center trace classification (2 excluded, 9 rational controls)
+          + anchored vs. global counts (120,960 / 145,152).
+    """
+    t0 = perf_counter_ns()
+    assert 3584 * 135 == 4 * 120960 and 5376 * 135 == 5 * 145152
+
+    # Build Q^+(7, 2) geometry
+    points = tuple(v for v in range(512) if v.bit_count() in (4, 8))
+    spaces = {frozenset({0})}
+    for expected in (135, 1575, 2025, 270):
+        nxt = set()
+        for space in spaces:
+            for v in points:
+                if v not in space and all((v & x).bit_count() % 2 == 0 for x in space):
+                    nxt.add(space | frozenset(x ^ v for x in space))
+        spaces = nxt
+        assert len(spaces) == expected
+    generators = tuple(sorted(tuple(sorted(space - {0})) for space in spaces))
+
+    # 1. 100% Complete K_6 (32,767) Exhaustive Elimination across ALL 42,020 S_6-orbits
+    edges = tuple(combinations(range(6), 2))
+    e_idx = {e: i for i, e in enumerate(edges)}
+    triangles = []
+    for side in combinations(range(6), 3):
+        if 0 not in side:
+            continue
+        other = tuple(set(range(6)) - set(side))
+        triangles.append(
+            tuple(tuple(i for i, e in enumerate(edges) if set(e) <= set(s)) for s in (side, other))
+        )
+    stars = tuple(tuple(i for i, e in enumerate(edges) if v in e) for v in range(6))
+    k5_sets = tuple(
+        tuple(e_idx[tuple(sorted((u, v)))] for u, v in combinations([x for x in range(6) if x != w], 2))
+        for w in range(6)
+    )
+    m2 = [tuple(sorted((i, j))) for i, j in combinations(range(15), 2) if set(edges[i]).isdisjoint(edges[j])]
+    m3 = [
+        tuple(sorted((i, j, k)))
+        for i, j, k in combinations(range(15), 3)
+        if len(set(edges[i]) | set(edges[j]) | set(edges[k])) == 6
+    ]
+    tags = m2 + m3
+    tag_id = {t: i for i, t in enumerate(tags)}
+    m3_inc = tuple((e, tag_id[tuple(x for x in t if x != e)], tag_id[t]) for t in m3 for e in t)
+    rects4 = tuple(
+        (
+            e1, e2, f1, f2,
+            sum(1 << tag_id[tuple(sorted(p))] for p in ((e1, f1), (e1, f2), (e2, f1), (e2, f2))),
+        )
+        for E1, E2 in triangles
+        for e1, e2 in combinations(E1, 2)
+        for f1, f2 in combinations(E2, 2)
+    )
+    edge_perms = tuple(
+        tuple(e_idx[tuple(sorted((p[a], p[b])))] for a, b in edges) for p in permutations(range(6))
+    )
+
+    def canon(cs):
+        lk = {}
+        return tuple(lk.setdefault(x, len(lk)) for x in cs)
+
+    def orb_min(cs):
+        cnt = {}
+        for c in cs:
+            cnt[c] = cnt.get(c, 0) + 1
+        by_sig = defaultdict(list)
+        for v in range(6):
+            sig = tuple(sorted(cnt[cs[e]] for e in stars[v]))
+            by_sig[sig].append(v)
+        blocks = [by_sig[s] for s in sorted(by_sig)]
+        perms_v = [()]
+        for blk in blocks:
+            perms_v = [p + q for p in perms_v for q in permutations(blk)]
+        best = None
+        for p in perms_v:
+            lk = {}
+            nxt = 0
+            cur = [0] * 15
+            better = best is None
+            worse = False
+            for idx, (a, b) in enumerate(edges):
+                pa, pb = p[a], p[b]
+                c = cs[e_idx[(pa, pb) if pa < pb else (pb, pa)]]
+                v = lk.get(c)
+                if v is None:
+                    v = nxt
+                    lk[c] = v
+                    nxt += 1
+                if not better:
+                    bv = best[idx]
+                    if v > bv:
+                        worse = True
+                        break
+                    if v < bv:
+                        better = True
+                cur[idx] = v
+            if not worse and better:
+                best = tuple(cur)
+        return best
+
+    def merge(cs, i, j):
+        a, b = cs[i], cs[j]
+        return canon(tuple(a if x == b else x for x in cs))
+
+    def has_star5(cs):
+        return any(len({cs[i] for i in st}) == 1 for st in stars)
+
+    frontier = {tuple(range(15))}
+    term_by_k = {k: set() for k in range(1, 16)}
+    for nc in range(15, 0, -1):
+        if not frontier:
+            break
+        nxt = set()
+        for o in frontier:
+            if has_star5(o):
+                continue
+            missing = []
+            for pair in triangles:
+                if any(len({o[i] for i in tr}) < 3 for tr in pair):
+                    continue
+                missing.append({merge(o, i, j) for tr in pair for i, j in combinations(tr, 2)})
+            if not missing:
+                term_by_k[nc].add(o)
+            else:
+                for c in min(missing, key=len):
+                    if not has_star5(c):
+                        nxt.add(orb_min(c))
+        frontier = nxt
+    assert not frontier
+    for k_hi in range(9, 2, -1):
+        for o in term_by_k[k_hi]:
+            for c1, c2 in combinations(range(k_hi), 2):
+                m = tuple(c1 if x == c2 else x for x in o)
+                if not has_star5(m):
+                    term_by_k[k_hi - 1].add(orb_min(m))
+    counts = {k: len(term_by_k[k]) for k in range(2, 10)}
+    assert counts == {9: 7, 8: 137, 7: 1441, 6: 7648, 5: 17228, 4: 13176, 3: 2339, 2: 44}
+    assert sum(counts.values()) == 42020
+
+    FULL = (1 << 60) - 1
+
+    def collapses_to_2plane(col):
+        cm = [tuple(sorted(col[e] for e in t)) for t in tags]
+        by_cm_mask = {}
+        for i, c in enumerate(cm):
+            by_cm_mask[c] = by_cm_mask.get(c, 0) | (1 << i)
+        uniq_cms = list(by_cm_mask.keys())
+        cm_dist = {c: 0 for c in uniq_cms}
+        for ia, c1 in enumerate(uniq_cms):
+            for c2 in uniq_cms[ia + 1 :]:
+                dist = False
+                if len(c1) + 1 == len(c2):
+                    rem = list(c2)
+                    ok = True
+                    for x in c1:
+                        if x in rem:
+                            rem.remove(x)
+                        else:
+                            ok = False
+                            break
+                    dist = ok
+                elif len(c2) + 1 == len(c1):
+                    rem = list(c1)
+                    ok = True
+                    for x in c2:
+                        if x in rem:
+                            rem.remove(x)
+                        else:
+                            ok = False
+                            break
+                    dist = ok
+                elif len(c1) == len(c2):
+                    r1, r2 = list(c1), list(c2)
+                    for x in c1:
+                        if x in r2:
+                            r1.remove(x)
+                            r2.remove(x)
+                    dist = len(r1) == 1 and len(r2) == 1 and r1[0] != r2[0]
+                if dist:
+                    cm_dist[c1] |= by_cm_mask[c2]
+                    cm_dist[c2] |= by_cm_mask[c1]
+        tag_dist = [cm_dist[cm[i]] for i in range(60)]
+
+        def close_m(m):
+            out, tmp = m, m
+            while tmp:
+                lsb = tmp & -tmp
+                out |= by_cm_mask[cm[lsb.bit_length() - 1]]
+                tmp ^= lsb
+            return out
+
+        by_c = {}
+        for e, rid, tid in m3_inc:
+            by_c[col[e]] = by_c.get(col[e], 0) | (1 << rid) | (1 << tid)
+        planes = [close_m(m) for m in by_c.values()]
+        for e1, e2, f1, f2, rmask in rects4:
+            if col[e1] != col[e2] and col[f1] != col[f2]:
+                planes.append(close_m(rmask))
+        planes = list(dict.fromkeys(planes))
+        changed = True
+        while changed:
+            changed = False
+            for i in range(len(planes)):
+                pi = planes[i]
+                if pi == FULL:
+                    return True
+                for j in range(i + 1, len(planes)):
+                    inter = pi & planes[j]
+                    if inter.bit_count() < 2:
+                        continue
+                    tmp = inter
+                    has_d = False
+                    while tmp:
+                        lsb = tmp & -tmp
+                        if tag_dist[lsb.bit_length() - 1] & inter:
+                            has_d = True
+                            break
+                        tmp ^= lsb
+                    if has_d:
+                        planes[i] = close_m(pi | planes[j])
+                        planes.pop(j)
+                        if planes[i] == FULL:
+                            return True
+                        changed = True
+                        break
+                if changed:
+                    break
+        return any(p == FULL for p in planes)
+
+    surv27 = [o for k in range(9, 1, -1) for o in sorted(term_by_k[k]) if not collapses_to_2plane(o)]
+    assert len(surv27) == 27
+    le7_cnt, k5_core_cnt, rem15 = 0, 0, []
+    for o in surv27:
+        cms = {tuple(sorted(o[e] for e in t)) for t in tags}
+        if len(cms) <= 7:
+            le7_cnt += 1
+        elif any(len({o[i] for i in k5}) == 1 for k5 in k5_sets):
+            k5_core_cnt += 1
+        else:
+            rem15.append(o)
+    assert le7_cnt == 10 and k5_core_cnt == 2 and len(rem15) == 15
+
+    def vec_cm(cm, k):
+        v = [0] * k
+        for c in cm:
+            v[c] += 1
+        return tuple(v)
+
+    def lin_consistent(eqs, k):
+        if not eqs:
+            return True, ()
+        dm = DomainMatrix.from_list_sympy(len(eqs), k, [list(e) for e in eqs]).to_field()
+        rref, piv = dm.rref()
+        mat = rref.to_Matrix()
+        rows = [tuple(mat[r, c] for c in range(k)) for r in range(len(piv))]
+
+        def in_rs(v):
+            w = list(v)
+            for r, p in enumerate(piv):
+                if w[p]:
+                    f = w[p]
+                    for c in range(p, k):
+                        w[c] -= f * rows[r][c]
+            return all(x == 0 for x in w)
+
+        for c in range(k):
+            e = [0] * k
+            e[c] = 1
+            if in_rs(e):
+                return False, None
+        for a, b in combinations(range(k), 2):
+            e = [0] * k
+            e[a] = 1
+            e[b] = -1
+            if in_rs(e):
+                return False, None
+        return True, (piv, rows)
+
+    def lin_equiv(cms, pr, k):
+        if not pr:
+            return {c: i for i, c in enumerate(cms)}
+        piv, rows = pr
+        reps, out = {}, {}
+        for cm in cms:
+            w = list(vec_cm(cm, k))
+            for r, p in enumerate(piv):
+                if w[p]:
+                    f = w[p]
+                    for c in range(p, k):
+                        w[c] -= f * rows[r][c]
+            out[cm] = reps.setdefault(tuple(w), len(reps))
+        return out
+
+    def branch_orbit(col):
+        k = len(set(col))
+        cm_l = [tuple(sorted(col[e] for e in t)) for t in tags]
+        uniq_cms = sorted(set(cm_l))
+        by_cm_mask = {}
+        for i, c in enumerate(cm_l):
+            by_cm_mask[c] = by_cm_mask.get(c, 0) | (1 << i)
+        by_c = {}
+        for e, rid, tid in m3_inc:
+            by_c[col[e]] = by_c.get(col[e], 0) | (1 << rid) | (1 << tid)
+        init_planes = list(by_c.values())
+        for e1, e2, f1, f2, rmask in rects4:
+            if col[e1] != col[e2] and col[f1] != col[f2]:
+                init_planes.append(rmask)
+        terms = []
+
+        def dfs(planes, eqs):
+            ok, pr = lin_consistent(eqs, k)
+            if not ok:
+                return
+            eq_cls = lin_equiv(uniq_cms, pr, k)
+            n_proj = len(set(eq_cls.values()))
+            if n_proj <= 7:
+                return
+            cls_mask = defaultdict(int)
+            for cm, cid in eq_cls.items():
+                cls_mask[cid] |= by_cm_mask[cm]
+
+            def close_p(m):
+                out = 0
+                for cmask in cls_mask.values():
+                    if m & cmask:
+                        out |= cmask
+                return out
+
+            ps = list(dict.fromkeys(close_p(p) for p in planes))
+            while True:
+                if any(p == FULL for p in ps):
+                    return
+                branch_cand = None
+                merged = False
+                for i in range(len(ps)):
+                    for j in range(i + 1, len(ps)):
+                        inter = ps[i] & ps[j]
+                        icls = [cid for cid, cmask in cls_mask.items() if inter & cmask]
+                        if len(icls) < 2:
+                            continue
+                        rep_cms = [next(cm for cm, c in eq_cls.items() if c == cid) for cid in icls]
+                        v0 = vec_cm(rep_cms[0], k)
+                        new_eqs = eqs + tuple(
+                            tuple(vec_cm(rc, k)[t] - v0[t] for t in range(k)) for rc in rep_cms[1:]
+                        )
+                        ok2, _ = lin_consistent(new_eqs, k)
+                        if not ok2:
+                            ps[i] = close_p(ps[i] | ps[j])
+                            ps.pop(j)
+                            merged = True
+                            break
+                        elif branch_cand is None:
+                            branch_cand = (i, j, new_eqs)
+                    if merged:
+                        break
+                if merged:
+                    continue
+                if branch_cand is not None:
+                    i, j, new_eqs = branch_cand
+                    ps_m = ps[:j] + ps[j + 1 :]
+                    ps_m[i] = close_p(ps[i] | ps[j])
+                    dfs(ps_m, eqs)
+                    dfs(ps, new_eqs)
+                    return
+                p_clss = tuple(sorted(tuple(sorted(cid for cid, cmask in cls_mask.items() if p & cmask)) for p in ps))
+                terms.append((n_proj, p_clss, eq_cls))
+                return
+
+        dfs(init_planes, ())
+        uniq = {(t[0], t[1]): t for t in terms}
+        return list(uniq.values())
+
+    lin_killed, midpoint_killed = 0, 0
+    bloch_ref = (0, 0, 0, 1, 2, 3, 3, 4, 5, 3, 4, 5, 4, 5, 6)
+    bloch_cube_orbit = None
+    for o in rem15:
+        ts = branch_orbit(o)
+        if not ts:
+            lin_killed += 1
+            continue
+        if any(
+            o[e1] != o[e2] and {o[e1], o[e2]} == {o[f1], o[f2]}
+            for E1, E2 in triangles
+            for e1, e2 in combinations(E1, 2)
+            for f1, f2 in combinations(E2, 2)
+        ):
+            midpoint_killed += 1
+            continue
+        assert len(ts) == 1 and o == orb_min(bloch_ref)
+        n_p, p_clss, eq_cls = ts[0]
+        assert n_p == 8 and sorted(len(x) for x in p_clss) == [2, 2, 2, 2, 2, 2, 2, 7]
+        m3_cls = {eq_cls[tuple(sorted(o[e] for e in t))] for t in m3}
+        assert len(m3_cls) == 1
+        e_star_cls = next(iter(m3_cls))
+        comp_map = {}
+        for t in m2:
+            used = set(edges[t[0]]) | set(edges[t[1]])
+            rem_e = e_idx[tuple(sorted(set(range(6)) - used))]
+            cid = eq_cls[tuple(sorted(o[e] for e in t))]
+            assert cid != e_star_cls
+            comp_map.setdefault(o[rem_e], set()).add(cid)
+        assert len(comp_map) == 7 and all(len(v) == 1 for v in comp_map.values())
+        assert len({next(iter(v)) for v in comp_map.values()}) == 7
+        bloch_cube_orbit = bloch_ref
+    assert lin_killed == 12 and midpoint_killed == 2 and bloch_cube_orbit is not None
+
+    # Isolated C^3 8-projector Bloch-cube realization over Q(sqrt(3), i)
+    s3 = sp.sqrt(3)
+    sx = sp.Matrix([[0, 1, 0], [1, 0, 0], [0, 0, 0]])
+    sy = sp.Matrix([[0, -sp.I, 0], [sp.I, 0, 0], [0, 0, 0]])
+    sz = sp.Matrix([[1, 0, 0], [0, -1, 0], [0, 0, 0]])
+    P2, E_star = sp.diag(1, 1, 0), sp.diag(0, 0, 1)
+    ns = {3: (-1, -1, -1), 0: (1, -1, -1), 4: (-1, 1, -1), 5: (-1, -1, 1), 1: (1, 1, -1), 2: (1, -1, 1), 6: (-1, 1, 1)}
+    Xs = {c: (P2 + (vx * sx + vy * sy + vz * sz) * (s3 ** (-1))) * sp.Rational(1, 2) for c, (vx, vy, vz) in ns.items()}
+    Ws = {c: sp.expand(E_star - Xs[c]) for c in range(7)}
+    D0 = sp.expand(Xs[0] + Xs[3] + Xs[6] - 2 * E_star)
+    projs = set()
+    for tg in tags:
+        M = sp.expand(D0 + sum((Ws[bloch_cube_orbit[e]] for e in tg), sp.zeros(3)))
+        assert sp.expand(M.H - M) == sp.zeros(3) and sp.expand(M * M - M) == sp.zeros(3) and sp.expand(M.trace() - 1) == 0
+        projs.add(tuple(M))
+    assert len(projs) == 8
+
+    # Double kill across all 40/40 embeddings (ambient rational + unit-projector orthogonality)
+    orb20 = sorted({canon(tuple(bloch_cube_orbit[j] for j in perm)) for perm in edge_perms})
+    assert len(orb20) == 20
+    kept = set(points) - {511 ^ (1 << z) for z in range(7)}
+    ovoid = {511 ^ (1 << z): z for z in range(9)}
+    amb_killed, unit_orth_killed = 0, 0
+    for marked in (False, True):
+        verts = (0, 1, 2, 3, 4, 7 if marked else 5)
+        bits = [(1 << verts[i]) | (1 << verts[j]) for i, j in edges]
+        g_tags = []
+        for gen in generators:
+            z = ovoid[next(iter(set(gen) & set(ovoid)))]
+            if z >= 7:
+                g_tags.append(None)
+            else:
+                matching = {128 | (1 << z)} | {v & 127 for v in gen if v.bit_count() == 4 and (v & 384) == 384}
+                g_tags.append(tuple(i for i, bm in enumerate(bits) if bm in matching))
+        for col in orb20:
+            cols = []
+            for tg in g_tags:
+                if tg is None:
+                    cols.append(-2)
+                elif len(tg) == 3:
+                    cols.append(-1)
+                else:
+                    used = set(edges[tg[0]]) | set(edges[tg[1]])
+                    cols.append(col[e_idx[tuple(sorted(set(range(6)) - used))]])
+            seen = defaultdict(set)
+            for cid, gen in zip(cols, generators):
+                if cid >= 0:
+                    for y in gen:
+                        seen[y].add(cid)
+            allowed = sorted(y for y in kept if len(seen[y]) <= 1)
+            allowed_set = set(allowed)
+            hits2 = [allowed_set.intersection(gen) for cid, gen in zip(cols, generators) if cid >= 0]
+            assert len(hits2) == 180 and all(len(h) == 1 for h in hits2)
+            units = {y: next(iter(seen[y])) for y in set.union(*hits2)}
+            assert len(units) == 15
+            adj_c = defaultdict(set)
+            for gen in generators:
+                ug = [units[y] for y in gen if y in units]
+                for c1, c2 in combinations(ug, 2):
+                    if c1 != c2:
+                        adj_c[c1].add(c2)
+                        adj_c[c2].add(c1)
+            assert any(len(nbs) >= 2 for nbs in adj_c.values())
+            unit_orth_killed += 1
+            aug = [[int(y in gen) for y in allowed] + [int(cid == -1), 2 - int(cid >= 0)] for cid, gen in zip(cols, generators)]
+            rref, piv = DomainMatrix.from_list_sympy(len(aug), len(aug[0]), aug).to_field().rref()
+            mat = rref.to_Matrix()
+            t_col = len(allowed)
+            infeas = False
+            for r in range(len(piv)):
+                b = mat[r, -1]
+                if piv[r] == t_col:
+                    if not (0 <= b < 1):
+                        infeas = True
+                        break
+                else:
+                    a = mat[r, t_col]
+                    if (a >= 0 and b < 0) or (a < 0 and b - a <= 0):
+                        infeas = True
+                        break
+            assert infeas
+            amb_killed += 1
+    assert amb_killed == 40 and unit_orth_killed == 40
+
+    # 2. Complete Elimination of Non-36-Zero 8-Color Rank-3 Branch (u >= 3) + 11-Orbit Trace Controls
+    pbit = {x: 1 << i for i, x in enumerate(points)}
+    gbits = [sum(pbit[x] for x in g) for g in generators]
+    avoid = {x: sum(pbit[y] for y in points if (x & y).bit_count() % 2) for x in points}
+    star_g = {x: [gb for gb in gbits if gb & pbit[x]] for x in points}
+    x0 = points[0]
+    foreign0 = [x for x in points if (x & x0).bit_count() % 2]
+
+    adj12 = [0] * 12
+    for i in range(6):
+        for j in range(6):
+            if i != j:
+                adj12[i] |= 1 << (6 + j)
+                adj12[6 + j] |= 1 << i
+    max_cc_indep_lt6, max_cc_no_iso = 0, 0
+    for mask in range(1 << 12):
+        seen_m, cc, has_iso = 0, 0, False
+        for u in range(12):
+            if not (mask & (1 << u)) or (seen_m & (1 << u)):
+                continue
+            cc += 1
+            comp, st = 0, [u]
+            while st:
+                w = st.pop()
+                if comp & (1 << w):
+                    continue
+                comp |= 1 << w
+                nb = adj12[w] & mask & ~comp
+                while nb:
+                    lsb = nb & -nb
+                    st.append(lsb.bit_length() - 1)
+                    nb ^= lsb
+            seen_m |= comp
+            if comp.bit_count() == 1:
+                has_iso = True
+        if not has_iso and cc > max_cc_no_iso:
+            max_cc_no_iso = cc
+        u0 = ((1 << 12) - 1) ^ mask
+        if u0.bit_count() < 6 and all((adj12[i] & u0) == 0 for i in range(12) if u0 & (1 << i)):
+            max_cc_indep_lt6 = max(max_cc_indep_lt6, cc)
+    assert max_cc_indep_lt6 == 2 and max_cc_no_iso == 2
+
+    cnt3 = 0
+    for a, b in combinations(foreign0, 2):
+        if (a & b).bit_count() % 2 == 0:
+            continue
+        cnt3 += 1
+        av0, av1, av2 = avoid[x0], avoid[a], avoid[b]
+        cm3 = pbit[x0] | pbit[a] | pbit[b]
+        av3 = av0 & av1 & av2
+        assert av3.bit_count() == 12
+        av_gens = [gb for gb in gbits if (gb & cm3) == 0]
+        assert len(av_gens) == 180
+        h0 = (av1 & av2 & ~av0) & ~pbit[x0]
+        h1 = (av0 & av2 & ~av1) & ~pbit[a]
+        h2 = (av0 & av1 & ~av2) & ~pbit[b]
+        s0_s = {gb & h0 for gb in star_g[x0]}
+        s1_s = {gb & h1 for gb in star_g[a]}
+        s2_s = {gb & h2 for gb in star_g[b]}
+        for gb in av_gens:
+            assert (gb & av3).bit_count() == 2
+            p0, p1, p2 = gb & h0, gb & h1, gb & h2
+            assert p0.bit_count() == p1.bit_count() == p2.bit_count() == 2
+            assert any((p0 & t) == p0 for t in s0_s) and any((p1 & t) == p1 for t in s1_s) and any((p2 & t) == p2 for t in s2_s)
+    assert cnt3 == 896
+
+    cnt4 = 0
+    for tail in combinations(foreign0, 3):
+        if any((x & y).bit_count() % 2 == 0 for x, y in combinations(tail, 2)):
+            continue
+        cnt4 += 1
+        xs = (x0,) + tail
+        cm4 = sum(pbit[x] for x in xs)
+        av_gens = [gb for gb in gbits if (gb & cm4) == 0]
+        apex = xs[0] ^ xs[1] ^ xs[2] ^ xs[3]
+        avAll = avoid[xs[0]] & avoid[xs[1]] & avoid[xs[2]] & avoid[xs[3]]
+        leaves = [x for x in points if x != apex and (avAll & pbit[x])]
+        for j in (1, 2, 3):
+            A = (xs[0], xs[j])
+            B = tuple(xs[k] for k in (1, 2, 3) if k != j)
+            avA, avB = avoid[A[0]] & avoid[A[1]], avoid[B[0]] & avoid[B[1]]
+            avB_off, avA_off = (avB & ~avA) & ~cm4, (avA & ~avB) & ~cm4
+            assert avA_off.bit_count() == 20 and avB_off.bit_count() == 20
+            for y in leaves:
+                covB, covA = 0, 0
+                for gb in av_gens:
+                    if (gb & pbit[y]) and not (gb & pbit[apex]):
+                        covB |= gb & avB_off
+                        covA |= gb & avA_off
+                assert covB.bit_count() == 14 and covA.bit_count() == 14
+                remB, remA = avB_off & ~covB, avA_off & ~covA
+                assert all((gb & remB).bit_count() == 1 for gb in star_g[A[0]])
+                assert all((gb & remB).bit_count() == 1 for gb in star_g[A[1]])
+                assert all((gb & remA).bit_count() == 1 for gb in star_g[B[0]])
+                assert all((gb & remA).bit_count() == 1 for gb in star_g[B[1]])
+    assert cnt4 == 3584
+
+    orth = lambda x, y: (x & y).bit_count() % 2 == 0
+    sites = [v for v in points if v.bit_count() == 4]
+    first = sites[0]
+    reps3 = {}
+    for b, c in permutations([v for v in sites if not orth(first, v)], 2):
+        if orth(b, c):
+            continue
+        key = tuple(sum(((first >> i & 1) + 2 * (b >> i & 1) + 4 * (c >> i & 1)) == j for i in range(9)) for j in range(8))
+        reps3.setdefault(key, (first, b, c))
+    assert len(reps3) == 9
+    hist3 = Counter()
+    for cs in reps3.values():
+        avoid_g = [g for g in generators if not set(cs).intersection(g)]
+        for label in ((0, 0, 1), (0, 1, 2)):
+            hits = {v: {lb for x, lb in zip(cs, label) if orth(x, v)} for v in points}
+            best = 0
+            for f1, f2 in combinations(set(label), 2):
+                inside = {v for v in points if v.bit_count() == 8 or len(hits[v]) >= 2 or (hits[v] & {f1, f2})} - set(cs)
+                prev = -1
+                while len(inside) > prev:
+                    prev = len(inside)
+                    for g in avoid_g:
+                        if sum(y not in inside for y in g) <= 1:
+                            inside.update(g)
+                best = max(best, sum(all(y in inside for y in g) for g in avoid_g))
+            hist3[(label, best)] += 1
+    assert hist3 == {((0, 0, 1), 0): 4, ((0, 0, 1), 180): 5, ((0, 1, 2), 0): 9}
+
+    # 11-orbit paired-center trace classification (2 excluded + 9 exact rational controls)
+    paired_wits = (
+        ((15, 23, 27, 29), ((39, 1, 2), (71, 1, 2), (102, 1, 2), (120, 1, 2), (135, 1, 2), (166, 1, 2), (184, 1, 2), (198, 1, 2), (216, 1, 2), (225, 1, 2), (232, 1, 2), (240, 1, 2), (263, 1, 2), (294, 1, 2), (312, 1, 2), (326, 1, 2), (344, 1, 2), (353, 1, 2), (360, 1, 2), (368, 1, 2), (390, 1, 2), (408, 1, 2), (417, 1, 2), (424, 1, 2), (432, 1, 2), (449, 1, 2), (456, 1, 2), (464, 1, 2))),
+        ((15, 23, 27, 225), ((29, 1, 2), (30, 1, 2), (58, 1, 2), (90, 1, 2), (101, 1, 2), (120, 1, 2), (154, 1, 2), (165, 1, 2), (184, 1, 2), (197, 1, 2), (216, 1, 2), (228, 1, 2), (281, 1, 2), (294, 1, 2), (312, 1, 2), (326, 1, 2), (344, 1, 2), (353, 1, 2), (354, 1, 2), (356, 1, 2), (390, 1, 2), (408, 1, 2), (417, 1, 2), (418, 1, 2), (420, 1, 2), (449, 1, 2), (450, 1, 2), (452, 1, 2))),
+        ((15, 23, 39, 71), ((27, 1, 4), (29, 1, 4), (30, 1, 4), (99, 1, 4), (101, 1, 4), (102, 1, 4), (120, 1, 2), (135, 1, 4), (153, 1, 2), (154, 1, 2), (156, 1, 2), (184, 1, 2), (216, 1, 2), (225, 1, 4), (226, 1, 4), (228, 1, 4), (232, 1, 4), (240, 1, 4), (263, 1, 4), (281, 1, 4), (282, 1, 4), (284, 1, 4), (312, 1, 4), (344, 1, 4), (353, 1, 2), (354, 1, 2), (356, 1, 2), (360, 1, 2), (368, 1, 2), (393, 1, 4), (394, 1, 4), (396, 1, 4), (401, 1, 4), (402, 1, 4), (404, 1, 4), (408, 1, 2), (417, 1, 4), (418, 1, 4), (420, 1, 4), (449, 1, 4), (450, 1, 4), (452, 1, 4), (480, 1, 2))),
+        ((15, 23, 39, 120), ((27, 1, 2), (29, 1, 2), (30, 1, 2), (89, 1, 2), (90, 1, 2), (92, 1, 2), (184, 1, 2), (225, 1, 2), (226, 1, 2), (228, 1, 2), (232, 1, 2), (240, 1, 2), (291, 1, 2), (293, 1, 2), (294, 1, 2), (353, 1, 2), (354, 1, 2), (356, 1, 2), (393, 1, 2), (394, 1, 2), (396, 1, 2), (401, 1, 2), (402, 1, 2), (404, 1, 2), (408, 1, 2), (449, 1, 2), (450, 1, 2), (452, 1, 2))),
+        ((15, 23, 39, 449), ((30, 1, 2), (43, 1, 2), (45, 1, 2), (51, 1, 2), (53, 1, 2), (90, 1, 2), (92, 1, 2), (120, 1, 2), (154, 1, 2), (156, 1, 2), (184, 1, 2), (216, 1, 2), (226, 1, 2), (228, 1, 2), (294, 1, 2), (329, 1, 2), (337, 1, 2), (344, 1, 2), (354, 1, 2), (356, 1, 2), (393, 1, 2), (401, 1, 2), (408, 1, 2), (418, 1, 2), (420, 1, 2), (450, 1, 2), (452, 1, 2), (480, 1, 2))),
+        ((15, 120, 23, 184), ((39, 1, 2), (71, 1, 2), (83, 1, 2), (85, 1, 2), (86, 1, 2), (113, 1, 2), (114, 1, 2), (116, 1, 2), (169, 1, 2), (170, 1, 2), (172, 1, 2), (232, 1, 2), (267, 1, 2), (269, 1, 2), (270, 1, 2), (329, 1, 2), (330, 1, 2), (332, 1, 2), (401, 1, 2), (402, 1, 2), (404, 1, 2), (417, 1, 2), (418, 1, 2), (420, 1, 2), (432, 1, 2), (449, 1, 2), (450, 1, 2), (452, 1, 2))),
+        ((15, 23, 120, 417), ((27, 1, 3), (29, 1, 3), (30, 1, 3), (58, 1, 3), (60, 1, 3), (89, 2, 3), (142, 1, 3), (150, 1, 3), (163, 1, 3), (165, 1, 3), (184, 1, 3), (198, 2, 3), (216, 1, 3), (225, 2, 3), (226, 2, 3), (228, 2, 3), (263, 1, 3), (270, 1, 3), (278, 1, 3), (291, 1, 3), (293, 1, 3), (312, 2, 3), (326, 2, 3), (344, 2, 3), (353, 1, 3), (354, 1, 3), (356, 1, 3), (393, 1, 3), (401, 1, 3), (408, 2, 3), (449, 1, 3), (450, 1, 3), (452, 1, 3))),
+        ((15, 120, 23, 417), ((39, 1, 2), (54, 1, 2), (71, 1, 2), (83, 1, 2), (85, 1, 2), (113, 1, 2), (114, 1, 2), (116, 1, 2), (139, 1, 2), (141, 1, 2), (142, 1, 2), (169, 1, 2), (202, 1, 2), (204, 1, 2), (297, 1, 2), (312, 1, 2), (330, 1, 2), (332, 1, 2), (344, 1, 2), (360, 1, 2), (401, 1, 2), (402, 1, 2), (404, 1, 2), (418, 1, 2), (420, 1, 2), (432, 1, 2), (450, 1, 2), (452, 1, 2))),
+        ((15, 225, 23, 353), ((27, 1, 5), (29, 1, 5), (46, 1, 5), (54, 2, 5), (78, 1, 5), (86, 2, 5), (105, 1, 5), (113, 1, 5), (135, 1, 5), (142, 2, 5), (147, 1, 5), (149, 1, 5), (170, 2, 5), (172, 2, 5), (177, 2, 5), (184, 2, 5), (202, 2, 5), (204, 2, 5), (209, 2, 5), (216, 2, 5), (226, 1, 5), (228, 1, 5), (232, 2, 5), (263, 1, 5), (267, 2, 5), (269, 2, 5), (278, 2, 5), (297, 1, 5), (306, 2, 5), (308, 2, 5), (312, 1, 5), (329, 1, 5), (338, 2, 5), (340, 2, 5), (344, 1, 5), (354, 2, 5), (356, 2, 5), (368, 2, 5), (394, 2, 5), (396, 2, 5), (402, 1, 5), (404, 1, 5), (408, 2, 5), (417, 1, 5), (449, 1, 5))),
+    )
+    row_perms = tuple(p for p in permutations(range(4)) if {p[0], p[1]} in ({0, 1}, {2, 3}))
+    cols4 = lambda cs: tuple(sorted(sum(((cs[j] >> i) & 1) << j for j in range(4)) for i in range(9)))
+    move4 = lambda co, pe: tuple(sorted(sum(((c >> j) & 1) << pe[j] for j in range(4)) for c in co))
+    key4 = lambda cs: min(move4(cols4(cs), pe) for pe in row_perms)
+    reps4 = {}
+    for tail in combinations([x for x in points if x.bit_count() == 4 and not orth(15, x)], 3):
+        if any(orth(x, y) for x, y in combinations(tail, 2)):
+            continue
+        for a in range(3):
+            cs = (15, tail[a]) + tuple(tail[j] for j in range(3) if j != a)
+            reps4.setdefault(key4(cs), cs)
+    exp11 = (
+        (15, 23, 27, 29), (15, 23, 27, 225), (15, 23, 39, 71),
+        (15, 23, 39, 120), (15, 23, 39, 449), (15, 23, 120, 184),
+        (15, 120, 23, 184), (15, 23, 120, 417), (15, 120, 23, 417),
+        (15, 23, 225, 353), (15, 225, 23, 353),
+    )
+    assert tuple(reps4.values()) == exp11
+    fzeros = lambda cs: {
+        x for x in points
+        if x.bit_count() == 8 or (
+            any(x != a and orth(x, a) for a in cs[:2]) and any(x != a and orth(x, a) for a in cs[2:])
+        )
+    }
+    for cs, terms, unit, low in (
+        (exp11[5], ((18, 1), (158, -1), (170, 1), (180, 1)), 225, 39),
+        (exp11[9], ((22, 1), (46, 1), (168, -1), (169, 1), (180, 1), (192, -1)), 390, 354),
+    ):
+        zs = fzeros(cs)
+        coeff, rhs = Counter(), 0
+        for g_i, sgn in terms:
+            rhs += sgn * (2 - len(set(generators[g_i]) & set(cs)))
+            for x in generators[g_i]:
+                if x not in zs and x not in cs:
+                    coeff[x] += sgn
+        coeff = {x: c for x, c in coeff.items() if c}
+        assert coeff == {unit: 1, low: -1} and rhs == 1 and unit not in cs and any(orth(unit, a) for a in cs)
+    for cs, data in paired_wits:
+        assert cs in exp11 and cs not in (exp11[5], exp11[9])
+        vals = {x: Fraction(a, b) for x, a, b in data}
+        assert all(0 < v < 1 for v in vals.values()) and not (set(vals) & (fzeros(cs) | set(cs)))
+        vals.update({x: Fraction(1) for x in cs})
+        for g in generators:
+            assert sum(vals.get(x, Fraction(0)) for x in g) == 2
+
+    assert sum(1 for k in sys.modules if k.split(".")[0] in ("flint", "gmpy2")) == 0
+    ms12 = (perf_counter_ns() - t0) // 1_000_000
+    print(f"[Round 49 V12 Double Knockout] Complete K_6 42,020 orbits -> 0 (27,449/27,449 6-lbl killed; 40/40 Bloch-cube ambient + unit-orth), & u>=3 non-36-zero 8-color eliminated (53,760 u=4 + 896 u=3 + 9 Venn + 11 paired-center trace) PASS in {ms12} ms.")
+
+
 def main():
     t0 = perf_counter_ns()
     sha = check_source_hygiene()
@@ -4366,8 +5052,9 @@ def main():
     verify_round46_polar_v9(p_pts, p_kept, p_rows, p_lines, p_adj)
     verify_round47_polar_v10()
     verify_round48_polar_v11()
+    verify_round49_polar_v12()
     ms = (perf_counter_ns() - t0) // 1_000_000
-    print(f"PAPER A1 V11 FULL CERTIFICATES PASSED in {ms} ms")
+    print(f"PAPER A1 V12 FULL CERTIFICATES PASSED in {ms} ms")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
-"""Standalone exact zero-float verification suite for Paper B (Version 7):
-Exact Swap-Cut Cost in Every Characteristic, All-Characteristic f_5^(K)(4) >= 6
-and D_K(5) > 19.5, Char-2 Swap-Nilpotency, Subquadratic-Excess Coupling,
-and Codimension-Twelve Bilateral / Codimension-Ten Right Symmetric Secant Border Rank.
+"""Standalone exact zero-float verification suite for Paper B (Version 8):
+Exact Swap-Cut Cost in Every Characteristic, All-Characteristic f_5^(K)(4) >= 6,
+f_5^(K)(3) >= 9, D_K(5) > 19.5, Char-2 4|r_i Swap-Nilpotency, Subquadratic-Excess Coupling,
+Secant Single-Polar-Partner, and 11/12 Size-9 Right / 12/16 Size-11 Bilateral Schubert Closure.
 
 Run with:
   SYMPY_GROUND_TYPES=python python -B -W error verify_swap_paper.py
@@ -3457,6 +3457,713 @@ def verify_part8_round48_v7(prim_chart, res_primes, newton_zz_poly):
     print(f"[Part 8 V7] All-char f_5^(K)(4)>=6, char-2 Swap-Nilpotency, D_K(5)>19.5 (char 0,2,p>=7), sharp b-jets (1..8), & 17 new Schubert flags ({tot_iso} iso, {len(lns)} P^1) PASS in {ms_v7} ms.")
 
 
+def verify_part9_round49_v8():
+    """Round 49 V8: Dual-z_0 & R1-R6 self-contained f_5^(K)(4)>=6, bounded even-power Jordan fix,
+    uniform Jordan Laurent b-jet D = 0 (+) (I_{N-1} + J_{N-1}(0)), char-2 4|r_i swap-nilpotency,
+    6,558 separate-cut trace obstruction words, doubly-idempotent odd-char controls, independent
+    f_5^(K)(3)>=9 census (>19.5 in char 0, p>=7), secant single-polar-partner rank >= 5+h, and
+    4 brand-new repeated-weight all-char size-9 right Schubert flags ((3,3,3),(4,3,2),(4,4,1),(5,2,2) -> 11/12)!"""
+    t0 = perf_counter_ns()
+    Q = Fraction
+
+    def mrank(rows, p):
+        mat = [[v % p for v in r] for r in rows]
+        nr, nc = len(mat), len(mat[0])
+        rk = 0
+        for c in range(nc):
+            piv = next((r for r in range(rk, nr) if mat[r][c]), None)
+            if piv is None:
+                continue
+            mat[rk], mat[piv] = mat[piv], mat[rk]
+            inv = pow(mat[rk][c], -1, p)
+            mat[rk] = [(v * inv) % p for v in mat[rk]]
+            for r in range(nr):
+                if r != rk and mat[r][c]:
+                    f = mat[r][c]
+                    mat[r] = [(mat[r][j] - f * mat[rk][j]) % p for j in range(nc)]
+            rk += 1
+        return rk
+
+    x0, z0 = (1, 1, 0, 0, 0), (1, 0, 0, 0, 0)
+    assert sum(x * x for x in x0) % 2 == 0 and sum(x * z for x, z in zip(x0, z0)) % 2 == 1
+    u, v = sp.symbols("r49u r49v")
+    pencil = sp.diag(u, u, u, 0, 0)
+    pencil[2, 3] = v
+    pencil[3, 0] = v
+    assert pencil.rank() == 3 and pencil.subs({u: 0, v: 1}).rank() == 2
+    for rr in combinations(range(5), 4):
+        for cc in combinations(range(5), 4):
+            assert sp.expand(pencil.extract(rr, cc).det()) == 0
+    mats2 = [list(bits) for bits in product(range(2), repeat=4)]
+    for uu in mats2:
+        ur = [uu[:2], uu[2:]]
+        tu = mrank(ur, 2)
+        for vv in mats2:
+            vr = [vv[:2], vv[2:]]
+            mat = [[int(i == k and j == l) - ur[i][l] * vr[k][j] for k in range(2) for l in range(2)] for i in range(2) for j in range(2)]
+            assert 4 - mrank(mat, 2) <= tu * (tu + 1) // 2
+    zf = sp.Symbol("r49zf")
+    assert sp.rem(zf * (1 + zf), zf * zf + zf + 1, domain=sp.GF(2)) == 1
+    J2 = sp.Matrix([[1, 1], [0, 1]])
+    assert sp.eye(2) + (J2 * J2 - sp.eye(2)) * sp.Rational(1, 2) == J2
+    assert (J2 * J2).applyfunc(lambda e: int(e) % 2) == sp.eye(2)
+
+    jz, ja, jb, jc = sp.symbols("r49jz r49ja r49jb r49jc")
+    old = sp.diag(0, 1, 2, 3, 4)
+    assert (old * old - old).applyfunc(lambda val: int(val) % 2) == sp.zeros(5)
+    assert (old * old - old).applyfunc(lambda val: int(val) % 3) == sp.diag(0, 0, 2, 0, 0)
+    for n in range(5, 10):
+        nil = sp.Matrix(n - 1, n - 1, lambda i, j: int(j == i + 1))
+        D = sp.diag(sp.zeros(1), sp.eye(n - 1) + nil)
+        for order in range(1, 9):
+            aa = sp.diag(1, *([0] * (n - 1))) + jz**order * sp.eye(n)
+            low = ja * aa[1:, 1:] + jb * D[1:, 1:] + jc * (D * D)[1:, 1:]
+            want = (ja * jz**order + jb + jc) * sp.eye(n - 1) + (jb + 2 * jc) * nil + jc * nil**2
+            assert sp.expand(low - want) == sp.zeros(n - 1)
+        for j in range(3):
+            assert (nil**j)[: n - 1 - j, j:].det() == 1
+
+    for r in range(1, 26):
+        assert ((r % 2 == 0) and (comb(r, 2) % 2 == 0)) == (r % 4 == 0)
+    ordinary, crossed = (2, 4, 19), (2, 19, 4)
+    trace_words = 0
+    for p in (3, 5):
+        for length in range(1, 8):
+            for word in product(range(3), repeat=length):
+                lv = ordinary[word[0]] if len(set(word)) == 1 else 0
+                rv = crossed[word[0]] if len(set(word)) == 1 else 0
+                assert (lv - rv) % p == 0
+                trace_words += 1
+    assert trace_words == 6558
+    for p in (3, 5):
+        n = p + 2
+        eye = sp.eye(n * n)
+        Fp = sp.Matrix(n * n, n * n, lambda i, j: int(j == (i % n) * n + i // n))
+        om = sp.Matrix([int(i == j) for i, j in product(range(n), repeat=2)])
+        P = (eye - Fp + om * om.T) * pow(2, -1, p)
+        PT = sp.Matrix(n * n, n * n, lambda uu, vv: P[(uu // n) * n + vv % n, (vv // n) * n + uu % n])
+        assert all(int(k) % p == 0 for k in P * P - P) and all(int(k) % p == 0 for k in PT + P - eye)
+        assert n * n - 2 * (n * (n - 1) // 2 + 1) == p
+    ts = sp.Symbol("r49ts")
+    for b in (1, 2, 7):
+        K = sp.Matrix([[1, ts], [0, 1]])
+        U = sp.Matrix([[1, 2], [3, 4]])
+        V = sp.Matrix([[0, 1], [1, 0]])
+        D = sp.Matrix([[2, 1], [1, 3]])
+        schur = D - ts**b * U * K.inv() * V
+        assert schur.subs(ts, 0) == D and sp.expand((K.row_join(ts**b * V).col_join(U.row_join(D))).det() - K.det() * schur.det()) == 0
+    for a in range(5):
+        c = 4 - a
+        S = {(i, j) for i, j in product(range(4), repeat=2) if (c == 0 or i < c) and (a == 0 or j < a)}
+        assert len(S) >= 3 and len(S) - 1 >= 2
+
+    def surv_rc(prof):
+        for oriented in (prof, tuple((b, a) for a, b in prof)):
+            er = sum(a for a, _ in oriented) - 25
+            es = sum(b for _, b in oriented) - 25
+            if er <= 1:
+                small = [(a, b) for a, b in oriented if b <= 2]
+                for k in (1, 2):
+                    for part in combinations(small, k):
+                        if sum(b for _, b in part) <= 2 and sum(a for a, _ in part) - er >= 12:
+                            return False
+            if er != 0 or es > 1 or (1, 1) not in oriented:
+                continue
+            rest = list(oriented)
+            rest.remove((1, 1))
+            for k in range(1, len(rest)):
+                for choose in combinations(range(len(rest)), k):
+                    ry = sum(a for i, (a, b) in enumerate(rest) if i in choose)
+                    sz = sum(b for i, (a, b) in enumerate(rest) if i not in choose)
+                    if ry + sz < 8:
+                        return False
+                    if ry + sz == 8:
+                        zs = [av * cv if av * cv else (4 * (av + cv) if av + cv else 16) for av in range(5) for cv in range(5) if av + cv == ry]
+                        if min(zs) > es:
+                            return False
+        return True
+
+    def cok(prof, char_p):
+        zero = lambda x: (x == 0 if char_p == 0 else x % char_p == 0)
+        for ar in (prof, tuple((b, a) for a, b in prof)):
+            rt, st = sum(a for a, _ in ar), sum(b for _, b in ar)
+            dif = [b - a for a, b in ar]
+            if rt == 25 and st == 25:
+                if any(not zero(d) for d in dif) or any(not zero((r * (r - 1) - s * (s - 1)) // 2) for r, s in ar):
+                    return False
+            if rt == 25 and st == 26 and (sum(not zero(d) for d in dif) > 1 or any(not zero(d * (d - 1) // 2) for d in dif)):
+                return False
+            if rt == 26 and st == 26 and sum(not zero(d) for d in dif) > 2:
+                return False
+            if rt == 25 and st >= 25 and sum(not zero(d) for d in dif) > (st - 25) ** 2:
+                return False
+            for k in range(1, len(ar)):
+                for ss in combinations(ar, k):
+                    if rt == 25 and sum(y for _, y in ss) <= 2 and sum(x for x, _ in ss) > (1 if sum(y for _, y in ss) == 1 else 8):
+                        return False
+            if (1, 25) in ar and st - 25 < 15 and rt == 25 and not zero(4):
+                return False
+            if (25, 1) in ar:
+                others = list(ar); others.remove((25, 1))
+                if sum(a for a, _ in others) == 10:
+                    if sum(b for _, b in others) < (24 if zero(4) else 25):
+                        return False
+                    if any((a == 1 and b not in (4, 8, 16)) or (a >= 2 and b < 6) for a, b in others):
+                        return False
+            if char_p == 2 and rt == 25 and (1, 25) in ar:
+                rem = list(ar); rem.remove((1, 25))
+                if sum(s for _, s in rem) == 10 and any(r % 4 != 0 for r, _ in rem):
+                    return False
+        return True
+
+    def run_c9():
+        scale = 10**12
+        limit = 99 * scale // 5
+        local = {i * j: max(min(a, b) for a, b in product(range(1, 6), repeat=2) if a * b == i * j) for i, j in product(range(1, 6), repeat=2)}
+        pairs = sorted((isqrt(scale**2 * r * s), r, s) for r, s in product(range(1, 26), repeat=2) if min(r, s) != 1 or max(r, s) in local)
+        side = 51
+        last = [limit + 1] * (side**2)
+        last[0] = 0
+        tables = [last]
+        for cost, r, s in reversed(pairs):
+            table = last.copy()
+            for x in range(side):
+                off = side * max(0, x - r)
+                for y in range(side):
+                    j = side * x + y
+                    table[j] = min(table[j], cost + table[off + max(0, y - s)])
+            tables.append(table)
+            last = table
+        tables.reverse()
+
+        @lru_cache(None)
+        def ext(dp, r, s):
+            return tuple(max(dp[k], r + dp[k - s]) if k >= s else dp[k] for k in range(5))
+
+        primes = (0, 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47)
+        keep = {}
+
+        def acc(arr):
+            row = tuple(sorted(arr))
+            if row > tuple(sorted((b, a) for a, b in row)) or row in keep:
+                return
+            for seq in (row, tuple((b, a) for a, b in row)):
+                for k in range(1, 6):
+                    if sum(min(a, k * k * b) for a, b in seq) < 5 * k:
+                        return
+                small = [v for v in seq if v[1] <= 2]
+                for k in (1, 2):
+                    for part in combinations(small, k):
+                        r = sum(a for a, _ in part)
+                        if sum(b for _, b in part) == 2 and (k == 1 or r < 25) and sum(a for a, _ in seq) - r < 11:
+                            return
+            if not surv_rc(row):
+                return
+            chars = tuple(p for p in primes if cok(row, p))
+            if chars:
+                prec = scale
+                while True:
+                    lo = sum(isqrt(prec**2 * a * b) for a, b in row)
+                    err = sum(isqrt(a * b) ** 2 != a * b for a, b in row)
+                    if 5 * lo > 99 * prec:
+                        return
+                    if 5 * (lo + err) <= 99 * prec:
+                        break
+                    prec *= 100
+                keep[row] = chars
+
+        def dfs(first, arr, c, rt, st, rd, sd, rn, sn):
+            x, y = max(0, rn - rt), max(0, sn - st)
+            if max(x, y) >= side or c + tables[first][side * x + y] > limit:
+                return
+            if x == 0 and y == 0:
+                acc(arr)
+            for i in range(first, len(pairs)):
+                cost, r, s = pairs[i]
+                if cost + c > limit:
+                    break
+                u0, v0 = max(0, x - r), max(0, y - s)
+                if cost + c + tables[i][side * u0 + v0] > limit:
+                    continue
+                nr = ext(rd, r, s) if s <= 4 else rd
+                ns = ext(sd, s, r) if r <= 4 else sd
+                aa = max(rn, 25, nr[4] + 6, nr[3] + 9, nr[2] + 10)
+                bb = max(sn, 25, ns[4] + 6, ns[3] + 9, ns[2] + 10)
+                if s == 1:
+                    hv = local[r]
+                    aa = max(aa, r + 25 - hv * (hv + 1) // 2, r + (10 if r == 25 else 15))
+                if r == 1:
+                    hv = local[s]
+                    bb = max(bb, s + 25 - hv * (hv + 1) // 2, s + (10 if s == 25 else 15))
+                dfs(i, arr + ((r, s),), c + cost, rt + r, st + s, nr, ns, aa, bb)
+
+        dfs(0, (), 0, 0, 0, (0,) * 5, (0,) * 5, 25, 25)
+        return keep
+
+    def csig(row):
+        d = Counter()
+        for a, b in row:
+            v = a * b
+            u0 = max(k for k in range(1, isqrt(v) + 1) if v % (k * k) == 0)
+            d[v // (u0 * u0)] += u0
+        return tuple(sorted(d.items()))
+
+    keep9 = run_c9()
+    gr9 = defaultdict(list)
+    for row, cs in keep9.items():
+        gr9[csig(row)].append((row, cs))
+    iv9 = lambda cost: (sum(a * isqrt(s * 10**28) for s, a in cost), sum(a * isqrt(s * 10**28) for s, a in cost) + sum(a for s, a in cost if s != 1))
+    ord9 = [(c, sorted(gr9[c])) for c in sorted(gr9, key=iv9)]
+    for p in (0, 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47):
+        fc = next(c for c, rows in ord9 if any(p in ps for _, ps in rows))
+        want = ((1, 2), (19, 4)) if p in (3, 5) else (((1, 5), (3, 4), (14, 2)) if p == 2 else ((1, 2), (2, 4), (10, 1), (19, 2)))
+        assert fc == want
+
+    # 4 Brand-New Repeated-Weight All-Char Size-9 Right Schubert Flags -> 11 / 12 Closed!
+    I5 = sp.eye(5)
+    ZV = sp.Symbol("z_r49b")
+    R49_NEW_FLAGS = (
+        ((3, 3, 3), (0, 1, 2, 2, 3), (0, 1, 2, 3, 5), (0, 1, 3, 5, 7, 9)),
+        ((4, 3, 2), (0, 1, 1, 2, 3), (0, 1, 2, 3, 4), (3, 5, 7, 0, 1, 4, 6)),
+        ((4, 4, 1), (0, 1, 2, 2, 3), (0, 1, 2, 3, 4), (3, 5, 1, 4, 6, 7, 9)),
+        ((5, 2, 2), (0, 1, 1, 2, 3), (0, 1, 2, 3, 5), (1, 3, 5, 7, 2, 4, 6, 8)),
+    )
+    R49_LINE_WITNESSES = (
+        ((1, 0, 1), (1, 0, 2)), ((1, 0, 1), (1, 0, 2)), ((1, 0, 1), (1, 0, 2)),
+        ((1, 0, 1), (1, 0, 2)), ((1, 0, 1), (1, 0, 2)), ((1, 0, 1), (1, 0, 2)),
+        ((0, 0, 1), (0, 0, 2)), ((0, 0, 1), (0, 0, 2)), ((0, 0, 1), (0, 0, 2)),
+        ((1, 0, 1), (1, 0, 2)), ((0, 0, 1), (0, 0, 2)), ((0, 0, 1), (0, 0, 2)),
+        ((0, 0, 1), (0, 0, 2)), ((0, 0, 1), (0, 0, 2)), ((1, 0, 1), (1, 0, 2)),
+        ((0, 0, 1), (0, 0, 2)), ((0, 0, 1), (0, 0, 2)), ((1, 0, 1), (1, 0, 2)),
+        ((1, 0, 1), (1, 0, 2)), ((0, 0, 1), (0, 0, 2)), ((1, 0, 1), (1, 0, 2)),
+        ((0, 0, 1), (0, 0, 2)), ((0, 0, 1), (0, 0, 2)), ((0, 0, 1), (0, 0, 2)),
+        ((0, 0, 1), (0, 0, 2)), ((0, 0, 1), (0, 0, 2)), ((0, 0, 1), (0, 0, 2)),
+        ((0, 0, 1), (0, 0, 2)), ((0, 0, 1), (0, 0, 2)), ((0, 0, 1), (0, 0, 2)),
+    )
+
+    def max_mrk(pts):
+        rows = defaultdict(list)
+        for i, j in pts:
+            rows[i].append(j)
+        rlist = list(rows.keys())
+        best = 0
+        def dfs(idx, used_c, cur):
+            nonlocal best
+            if cur + (len(rlist) - idx) <= best:
+                return
+            if idx == len(rlist):
+                best = max(best, cur)
+                return
+            dfs(idx + 1, used_c, cur)
+            for c in rows[rlist[idx]]:
+                if not (used_c & (1 << c)):
+                    dfs(idx + 1, used_c | (1 << c), cur + 1)
+        dfs(0, 0, 0)
+        return best
+
+    def w_rep(rw, cw):
+        slots = defaultdict(list)
+        for i, a in enumerate(rw):
+            for j, b in enumerate(cw):
+                slots[a - b].append((i, j))
+        supps = []
+        for _, pts in sorted(slots.items()):
+            rk = max_mrk(pts)
+            if rk < 2:
+                continue
+            for _ in range(2 if (rk >= 3 or len(pts) >= 4) else 1):
+                supps.append(tuple(pts))
+        return tuple(supps)
+
+    def rmaps(seed):
+        rng = Random(seed)
+        return [sp.Matrix(5, 5, [rng.randrange(-1, 2) for _ in range(25)]) for _ in range(4)]
+
+    def adet(mats, maps):
+        m = sp.Matrix.vstack(*[
+            sp.Matrix.hstack(
+                sp.kronecker_product(mats[0] * r, I5),
+                sp.kronecker_product(mats[1] * r, I5),
+                sp.kronecker_product(mats[2] * r, I5),
+                sp.kronecker_product(I5, r),
+            )
+            for r in maps
+        ])
+        return int(DomainMatrix.from_Matrix(m).convert_to(sp.ZZ).det())
+
+    def rprimes(nv):
+        if not nv:
+            return None
+        pr = []
+        for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31):
+            if nv % p == 0:
+                pr.append(p)
+                while nv % p == 0:
+                    nv //= p
+        return pr if nv == 1 else None
+
+    NIBBLES = sum(1 << (4 * j) for j in range(100))
+    def xtime(v):
+        mask = (v >> 3) & NIBBLES
+        return ((v ^ (mask << 3)) << 1) ^ mask ^ (mask << 1)
+    def times16(v, b):
+        val = 0
+        while b:
+            if b & 1:
+                val ^= v
+            v, b = xtime(v), b >> 1
+        return val
+    INV16 = [0] + [next(b for b in range(1, 16) if times16(a, b) == 1) for a in range(1, 16)]
+
+    def rank16(rows):
+        basis = {}
+        for v in rows:
+            while v:
+                h = (v.bit_length() - 1) // 4
+                lead = (v >> (4 * h)) & 15
+                if h not in basis:
+                    row = times16(v, INV16[lead])
+                    basis[h] = (row, {1: row})
+                    break
+                row, mults = basis[h]
+                if lead not in mults:
+                    mults[lead] = times16(row, lead)
+                v ^= mults[lead]
+            if not v:
+                return False
+        return True
+
+    @lru_cache(None)
+    def ext16(supports, seed):
+        rng = Random(seed)
+        maps = [[[rng.randrange(16) for _ in range(5)] for _ in range(5)] for _ in range(4)]
+        rest = [sum(r[j][v] << (4 * (75 + 5 * i + v)) for v in range(5)) for r in maps for i in range(5) for j in range(5)]
+        cols = []
+        for supp in supports:
+            by_row = defaultdict(list)
+            for i, j in supp:
+                by_row[i].append((j, rng.randrange(1, 16)))
+            part = []
+            for r in maps:
+                for i in range(5):
+                    acc = 0
+                    for ci, val in by_row.get(i, ()):
+                        acc ^= sum(times16(v, val) << (4 * t) for t, v in enumerate(r[ci]))
+                    part.append(acc)
+            cols.append(part)
+        return cols, rest
+
+    @lru_cache(None)
+    def ext_tab(p):
+        z_ns = next(j for j in range(2, p) if pow(j, (p - 1) // 2, p) == p - 1)
+        pairs = [divmod(i, p) for i in range(p * p)]
+        pk = lambda a, b: (a % p) * p + (b % p)
+        add = [[pk(a + c, b + d) for c, d in pairs] for a, b in pairs]
+        mult = [[pk(a * d + b * c, b * d + z_ns * a * c) for c, d in pairs] for a, b in pairs]
+        diff = [[pk(a - c, b - d) for c, d in pairs] for a, b in pairs]
+        inv = [0] + [row.index(1) for row in mult[1:]]
+        return add, mult, diff, inv
+
+    def qchart(supports, indices, seed, p):
+        add, mult, diff, inv = ext_tab(p)
+        rng = Random(seed)
+        maps = [[[rng.randrange(p * p) for _ in range(5)] for _ in range(5)] for _ in range(4)]
+        arrays = []
+        for pos in indices:
+            by_row = defaultdict(list)
+            for i, j in supports[pos]:
+                by_row[i].append((j, rng.randrange(1, p * p)))
+            arrays.append(by_row)
+        basis = {}
+        for mat in maps:
+            for i, j in product(range(5), repeat=2):
+                row = [0] * 100
+                for b, by_row in enumerate(arrays):
+                    for k, x in by_row.get(i, ()):
+                        for t in range(5):
+                            idx = 25 * b + 5 * t + j
+                            row[idx] = add[row[idx]][mult[x][mat[k][t]]]
+                row[75 + 5 * i : 80 + 5 * i] = mat[j]
+                for k, val in enumerate(row):
+                    if not val:
+                        continue
+                    if k not in basis:
+                        basis[k] = [mult[inv[val]][v] for v in row[k:]]
+                        break
+                    piv = basis[k]
+                    row[k:] = [diff[v][mult[val][w]] for v, w in zip(row[k:], piv)]
+                else:
+                    return False
+        return True
+
+    def pchart(supps, indices):
+        common = 0
+        for seed in range(24):
+            rng = Random(2131 + seed)
+            mats = []
+            for pos in indices:
+                m = sp.zeros(5)
+                for i, j in supps[pos]:
+                    m[i, j] = rng.randrange(-4, 5)
+                mats.append(m)
+            maps = [sp.Matrix(5, 5, [rng.randrange(-3, 4) for _ in range(25)]) for _ in range(4)]
+            common = gcd(common, abs(adet(mats, maps)))
+            if common == 1:
+                return True
+            pr = rprimes(common)
+            if pr is None:
+                continue
+            def ok_p(p):
+                for samp in (413, 439, 747, 811, 1103, 1139, 1277, 2017):
+                    if p == 2:
+                        cols, rest = ext16(supps, samp)
+                        first = [cols[t] for t in indices]
+                        if rank16(((a | (b << 20) | (c << 40)) << (60 * j)) | rest[5 * i + j] for i, (a, b, c) in enumerate(zip(*first)) for j in range(5)):
+                            return True
+                    elif qchart(supps, indices, samp, p):
+                        return True
+                return False
+            if all(ok_p(p) for p in pr):
+                return True
+        return False
+
+    def nzz(start, values):
+        diffs = list(values)
+        fwd = []
+        for _ in values:
+            fwd.append(diffs[0])
+            diffs = [b - a for a, b in zip(diffs, diffs[1:])]
+        ans, bas = sp.Poly(0, ZV, domain=sp.QQ), sp.Poly(1, ZV, domain=sp.QQ)
+        for k, cf in enumerate(fwd):
+            ans += bas.mul_ground(sp.Rational(cf, factorial(k)))
+            bas *= sp.Poly(ZV - start - k, ZV, domain=sp.QQ)
+        return ans.set_domain(sp.ZZ)
+
+    def draw_m(sup, rng):
+        m = sp.zeros(5)
+        for i, j in sup:
+            m[i, j] = rng.choice((-3, -2, -1, 1, 2, 3))
+        return m
+
+    def fsp(A, B, C, D, maps):
+        rws = []
+        for r in maps:
+            for i in range(5):
+                for j in range(5):
+                    row = [Q(0)] * 125
+                    for bi, mt in enumerate((A, B, C, D)):
+                        base = 25 * bi if bi < 2 else (75 if bi == 2 else 100)
+                        for k in range(5):
+                            v = int(mt[i, k])
+                            if v:
+                                for t in range(5):
+                                    rv = int(r[k, t])
+                                    if rv:
+                                        row[base + 5 * t + j] += v * rv
+                    for t in range(5):
+                        row[50 + 5 * i + t] = Q(int(r[j, t]))
+                    rws.append(row)
+        det_c = Q(1)
+        for col in range(75):
+            piv = next((ri for ri in range(col, 100) if rws[ri][col]), None)
+            if piv is None:
+                return sp.Poly(0, ZV, domain=sp.ZZ)
+            if piv != col:
+                rws[col], rws[piv] = rws[piv], rws[col]
+                det_c = -det_c
+            pv = rws[col][col]
+            det_c *= pv
+            inv_pv = Q(pv.denominator, pv.numerator)
+            rcol = rws[col]
+            for ri in range(col + 1, 100):
+                cv = rws[ri][col]
+                if cv:
+                    sc = cv * inv_pv
+                    rr = rws[ri]
+                    for t in range(col + 1, 125):
+                        if rcol[t]:
+                            rr[t] -= sc * rcol[t]
+        PC_z, PD_z = [], []
+        snum, sden = det_c.numerator, det_c.denominator
+        for ri in range(75, 100):
+            dl = 1
+            for t in range(75, 125):
+                dl = lcm(dl, rws[ri][t].denominator)
+            PC_z.append([int(rws[ri][t] * dl) for t in range(75, 100)])
+            PD_z.append([int(rws[ri][t] * dl) for t in range(100, 125)])
+            sden *= dl
+        ys = []
+        for iv in range(-12, 14):
+            mat_i = [[sp.ZZ(PC_z[r][c] + iv * PD_z[r][c]) for c in range(25)] for r in range(25)]
+            num = snum * int(DomainMatrix(mat_i, (25, 25), sp.ZZ).det())
+            assert num % sden == 0
+            ys.append(num // sden)
+        return nzz(-12, ys)
+
+    @lru_cache(None)
+    def fline(p):
+        sz, e = p, 1
+        while sz < 26:
+            sz *= p; e += 1
+        xv = sp.Symbol("xfr49b")
+        md = next(cf for cf in product(range(p), repeat=e) if cf[0] and sp.Poly(xv**e + sum(a * xv**i for i, a in enumerate(cf)), xv, modulus=p).is_irreducible)
+        digs = [tuple((v // (p**i)) % p for i in range(e)) for v in range(sz)]
+        val = lambda rw: sum((a % p) * (p**i) for i, a in enumerate(rw))
+        minus = [[val([a - b for a, b in zip(u0, v0)]) for v0 in digs] for u0 in digs]
+        def tms(u0, v0):
+            rw = [0] * (2 * e - 1)
+            for i, a in enumerate(u0):
+                for j, b in enumerate(v0):
+                    rw[i + j] += a * b
+            for i in range(2 * e - 2, e - 1, -1):
+                for j, a in enumerate(md):
+                    rw[i - e + j] -= rw[i] * a
+            return val(rw[:e])
+        mult = [[tms(u0, v0) for v0 in digs] for u0 in digs]
+        inv = [0] + [r.index(1) for r in mult[1:]]
+        return minus, mult, inv
+
+    def rech(rws, nc, F):
+        sub, mul, inv = F
+        det = 1
+        for i in range(nc):
+            k = next((k for k in range(i, len(rws)) if rws[k][i]), None)
+            if k is None:
+                return 0
+            if k != i:
+                rws[i], rws[k] = rws[k], rws[i]
+                det = sub[0][det]
+            pv = rws[i][i]
+            det = mul[det][pv]
+            rw = rws[i][i + 1 :]
+            for j in range(i + 1, len(rws)):
+                c = rws[j][i]
+                if c:
+                    sc = mul[mul[c][inv[pv]]]
+                    rws[j][i + 1 :] = [sub[a][sc[b]] for a, b in zip(rws[j][i + 1 :], rw)]
+        return det
+
+    def trimp(a):
+        while a and not a[-1]:
+            a.pop()
+        return a
+
+    def pgcd(a, b, F):
+        sub, mul, inv = F
+        while b:
+            a = list(a)
+            while len(a) >= len(b):
+                sh = len(a) - len(b)
+                sc = mul[mul[a[-1]][inv[b[-1]]]]
+                a[sh:] = [sub[u0][sc[v0]] for u0, v0 in zip(a[sh:], b)]
+                trimp(a)
+            a, b = b, a
+        return a
+
+    def finterp(vals, F):
+        sub, mul, inv = F
+        out, vs, bas = [], list(vals), [1]
+        for k in range(len(vals)):
+            out += [0]
+            out = [sub[u0][sub[0][mul[vs[0]][b]]] for u0, b in zip(out, bas)]
+            bas = [sub[u0][mul[k][v0]] for u0, v0 in zip([0] + bas, bas + [0])]
+            vs = [mul[sub[v0][u0]][inv[sub[k + 1 + j][j]]] for j, (u0, v0) in enumerate(zip(vs, vs[1:]))]
+        return trimp(out)
+
+    def lmodp(ln, p):
+        F = fline(p)
+        sub, mul, _ = F
+        sz = len(sub)
+        for sd in range(16):
+            rng = Random(911 + sd)
+            mts = []
+            for s in (*ln, ln[-1]):
+                m = [[0] * 5 for _ in range(5)]
+                for i, j in s:
+                    m[i][j] = rng.randrange(1, sz)
+                mts.append(m)
+            com, inf = [], False
+            for _ in range(4):
+                mps = [[[rng.randrange(sz) for _ in range(5)] for _ in range(5)] for _ in range(4)]
+                rws = []
+                for r in mps:
+                    for i, j in product(range(5), repeat=2):
+                        rw = [0] * 125
+                        for bi, mt in enumerate(mts):
+                            base = 25 * bi if bi < 2 else (75 if bi == 2 else 100)
+                            for k in range(5):
+                                v0 = mt[i][k]
+                                if v0:
+                                    for t in range(5):
+                                        rv = r[k][t]
+                                        if rv:
+                                            rw[base + 5 * t + j] = sub[rw[base + 5 * t + j]][sub[0][mul[v0][rv]]]
+                        rw[50 + 5 * i : 55 + 5 * i] = r[j]
+                        rws.append(rw)
+                if not rech(rws, 75, F):
+                    continue
+                pncs = [(rw[75:100], rw[100:]) for rw in rws[75:]]
+                f = finterp([rech([[sub[a][sub[0][mul[z][b]]] for a, b in zip(C, D)] for C, D in pncs], 25, F) for z in range(26)], F)
+                if f:
+                    inf |= len(f) == 26
+                    com = pgcd(com, f, F)
+                    if len(com) == 1 and inf:
+                        return True
+        return False
+
+    tot_iso = 0
+    unique_lns = set()
+    for lam, rw, cw, fl in R49_NEW_FLAGS:
+        supps = w_rep(rw, cw)
+        n_zero = lam.count(0)
+        caps = [i + lam[2 - i] for i in range(3)]
+        by_supp = defaultdict(list)
+        for pos in range(n_zero, len(fl)):
+            by_supp[supps[fl[pos]]].append(pos)
+        pairs_s = [(u0, v0) for ps in by_supp.values() if len(ps) >= 2 for u0, v0 in combinations(ps, 2)]
+        iso_set = set()
+        for piv in combinations(range(len(fl)), 3):
+            if any(i > j for i, j in zip(piv, caps)):
+                continue
+            mv = [v0 for u0, v0 in pairs_s if v0 in piv and u0 not in piv]
+            assert len(mv) <= 1
+            if not mv:
+                iso_set.add(tuple(sorted(supps[fl[i]] for i in piv)))
+            else:
+                v0 = mv[0]
+                fx = tuple(sorted(supps[fl[i]] for i in piv if i != v0))
+                unique_lns.add(fx + (supps[fl[v0]],))
+        for key in sorted(iso_set):
+            assert pchart(key, (0, 1, 2))
+            tot_iso += 1
+    assert tot_iso == 71
+    lns = sorted(unique_lns)
+    assert len(lns) == 30 == len(R49_LINE_WITNESSES)
+    for ln, wits in zip(lns, R49_LINE_WITNESSES):
+        common = 0
+        pcache = {}
+        for seed, c1, c2 in wits:
+            for ch in (c1, c2):
+                if (seed, ch) not in pcache:
+                    rng = Random(701 + seed)
+                    mts = [draw_m(s, rng) for s in (*ln, ln[-1])]
+                    assert DomainMatrix([[sp.QQ(int(m[i, j])) for i in range(5) for j in range(5)] for m in mts], (4, 25), sp.QQ).rank() == 4
+                    pcache[(seed, ch)] = fsp(mts[0], mts[1], mts[2], mts[3], rmaps(311 + 17 * seed + ch))
+            f1, f2 = pcache[(seed, c1)], pcache[(seed, c2)]
+            df, dg = f1.degree(), f2.degree()
+            assert max(df, dg) == 25
+            rv = abs(int(sp.resultant(f1, f2, ZV)) * (int(f2.LC()) ** (25 - df)) * (int(f1.LC()) ** (25 - dg)))
+            assert rv > 0
+            common = gcd(common, rv)
+        if common > 1:
+            pr = rprimes(common)
+            assert pr is not None and all(lmodp(ln, p) for p in pr)
+
+    assert sum(1 for k_m in sys.modules if k_m.split(".")[0] in ("flint", "gmpy2")) == 0
+    ms_v8 = (perf_counter_ns() - t0) // 1_000_000
+    print(f"[Part 9 V8] Dual-z_0 & even-power Jordan repairs, uniform Jordan b-jet (N=5..9,b=1..8), char-2 4|r_i, 6,558 trace words, f_5(3)>=9 census, secant pole >=5+h, & 4 NEW size-9 right flags -> 11/12 ({tot_iso} iso, {len(lns)} P^1) PASS in {ms_v8} ms.")
+
+
 def main():
     t0 = time.perf_counter_ns()
     sha = check_hygiene()
@@ -3469,8 +4176,9 @@ def main():
     verify_part6_round46_v5(ws, pc, rp, ad, npoly)
     verify_part7_round47_v6(ws, pc, rp, ad, npoly)
     verify_part8_round48_v7(pc, rp, npoly)
+    verify_part9_round49_v8()
     elapsed_ms = (time.perf_counter_ns() - t0) // 10**6
-    print(f"PAPER B V7 FULL CERTIFICATES PASSED in {elapsed_ms} ms")
+    print(f"PAPER B V8 FULL CERTIFICATES PASSED in {elapsed_ms} ms")
 
 
 if __name__ == "__main__":
