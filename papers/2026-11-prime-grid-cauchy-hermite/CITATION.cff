@@ -4,7 +4,8 @@ title: "Prime-Grid Cauchy-Hermite Minimax Tapers, Odd-Prime Locality, and Depth-
 authors:
   - family-names: Bulgaru
     given-names: Cristian
-date-released: 2026-11-28
+date-released: 2026-12-07
+version: "1.1"
 license: MIT
 keywords:
   - computational complexity

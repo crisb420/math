@@ -42,8 +42,9 @@
 \title{Prime-Grid Cauchy--Hermite Minimax Tapers, Odd-Prime Locality, and Depth-Adaptive Nonuniform Packing for Boolean Tensor Contraction}
 
 \author{Cristian Bulgaru}
-\date{November 2026}
+\date{December 2026 (v1.1)}
 
+\emergencystretch=1em
 \begin{document}
 \maketitle
 
@@ -252,7 +253,7 @@ Part~(2) applies to the full doubled Cauchy polynomial on $[-q^a, q^a-1]$; a red
 \end{remark}
 
 % ============================================================================
-\section{Sharpened Contraction Constants via Depth-Adaptive Nonuniform Packing}
+\section{Sharpened Contraction Constants via Depth-Adaptive Packing}
 \label{sec:contraction}
 
 We now work in the binary base $q = 2$ under the input model of~\cite[Theorem~D.1]{OpenAI26} and~\cite[Theorem~2.1]{Vandebroek26}: a bipartite Boolean tensor network with $M \le C s$ wires, maximum degree $\Delta$, polynomially many vertices, and entries in $\mathcal{B}_{P_0,\ell} = (\Z/2^{P_0}\Z)[V]/(V^\ell)$ ($1 \le P_0, \ell \le C s$), each entry computable in time $(s+\calL)^b 2^{A s^{9/10}}$ and space $(s+\calL)^b$.
@@ -434,7 +435,7 @@ In the sparse $m = 5$ index-calculus reduction for prime-field ECDLP over a $b$-
 \[
  \log_2 b \simeq \left(\frac{5 c'\, C_{\mathrm{total}}}{0.3}\right)^2 - \log_2(5 c').
 \]
-Replacing Vandebroek's $C_{\mathrm{total}} = 66.52$ by $33.97$ reduces this leading estimate by $(66.52/33.97)^2 = \mathbf{3.84\times}$: at an assumed post-split constant $c' = 10$, $\log_2 b$ drops from $1.23 \times 10^8$ to $\mathbf{3.20 \times 10^7}$ ($3.27 \times 10^7$ at $\mu = 0.98$); at $c' = 66.76$, it drops from $5.48 \times 10^9$ to $\mathbf{1.43 \times 10^9}$ ($1.46 \times 10^9$ at $\mu = 0.98$). These are leading-term model estimates (not certified finite-size ECDLP thresholds), and cryptographic 256-bit curves ($\log_2 b = 8$) remain astronomically below the crossover—consistent with Majdoddin's signed-network-sum thresholds~\cite{Majdoddin26} (where Proposition~3.12 requires $K_1 > 2^{28}$ for a first-step gain). Similarly, in Strassle and Subercaseaux's transfer theorem $\mathrm{NTIME}[t] \subseteq \mathrm{DTIME}[2^{O(t/\sqrt{\log t})}]$~\cite{SS26}, Theorem~\ref{thm:contraction-constants} cuts the leading constant of the $\Delta \le s^{0.90}$ BTN contraction subroutine itself by $52.8\%$ ($223.62 \to 105.66$), while leaving the outer segmented Cook--Levin reduction constants unchanged.
+Replacing Vandebroek's $C_{\mathrm{total}} = 66.52$ by $33.97$ cuts this estimate by $(66.52/33.97)^2 = \mathbf{3.84\times}$: at an assumed post-split constant $c' = 10$, $\log_2 b$ drops from $1.23 \times 10^8$ to $\mathbf{3.20 \times 10^7}$ ($3.27 \times 10^7$ at $\mu = 0.98$); at $c' = 66.76$, it drops from $5.48 \times 10^9$ to $\mathbf{1.43 \times 10^9}$ ($1.46 \times 10^9$ at $\mu = 0.98$). These are leading-term model estimates (not certified finite-size ECDLP thresholds), and cryptographic 256-bit curves ($\log_2 b = 8$) remain astronomically below the crossover---consistent with Majdoddin's signed-network-sum thresholds~\cite{Majdoddin26} (where Proposition~3.12 requires $K_1 > 2^{28}$ for a first-step gain). In the transfer theorem of Strassle and Subercaseaux for $\mathrm{NTIME}[t] \subseteq \mathrm{DTIME}[2^{O(t/\sqrt{\log t})}]$~\cite{SS26}, Theorem~\ref{thm:contraction-constants} cuts the leading constant of the $\Delta \le s^{0.90}$ BTN contraction subroutine itself by $52.8\%$ ($223.62 \to 105.66$), while leaving the outer segmented Cook--Levin reduction constants unchanged.
 
 % ============================================================================
 \section{Conclusion, Verification Scope, and Provenance}
@@ -443,6 +444,9 @@ Replacing Vandebroek's $C_{\mathrm{total}} = 66.52$ by $33.97$ reduces this lead
 Within the binary Cauchy--Hermite + Newton-mode contraction architecture, we proved exact $q$-adic minimax taper optimality (Theorem~\ref{thm:minimax-taper}), classified odd-prime packet locality across fixed-group, sparse doubled-grid, and balanced cyclic-word leading-unit constructions (Theorem~\ref{thm:odd-prime}), cut Vandebroek's contraction constants nearly in half via depth-adaptive nonuniform packing and leaf cutoff $H = \lceil s/\lambda\rceil$ (Theorems~\ref{thm:contraction-constants} and~\ref{thm:finite-3sat}), and established the exact color-preserving bipartite trivalent wire count $b_d = d - 3 + \1_{3\nmid d}$ (Theorem~\ref{thm:trivalent-wires}).
 
 Three natural open questions remain: (i) whether the $2L$ packet-vertex degree barrier in~\cite{OpenAI26} can be reduced without proportional wire blowup; (ii) whether mode bases with faster than $2$-adic Newton divisibility exist; and (iii) whether making the polynomial exponent $c_*$ and packet-entry constant of~\cite[Theorem~D.1]{OpenAI26} explicit turns Theorem~\ref{thm:finite-3sat} into an unconditional total running-time bound.
+
+\paragraph{Postscript and companion developments (v1.1).}
+Open Question~(ii) has since been resolved in the sequel~\cite{Bulgaru26CSB}, which constructs an exact two-sided Cauchy--Schur LDU factorization attaining the optimal $2$-adic Smith normal form slope $w = 4$ (doubling Vandebroek's one-sided Newton slope $w = 2$), paired with active-coordinate rational Bernstein packing and a flat-plateau small-prime NTT $S_3$-tree BTN (using smooth prime moduli via~\cite{ErdosOdlyzko79} and classical symmetrized summation-polynomial context~\cite{FGHR14,FHJRV14}). That companion work lowers the flat-plateau constant to $C_0 \le 20.189$, the high-degree scaling constant to $K \le 13.841$, and the certified $\#\text{3-SAT}$ threshold to $\log_2 n \ge 28{,}000$. Complementing this, Brito~\cite{Brito26} established exponent-$1/2$ optimality for graded swap-cut pieces of Anthropic's shape. At cryptographic $256$-bit curve sizes, even a $69{,}862$-wire four-summand $S_3$ circuit~\cite{Bulgaru26CSB} would require an effective contraction constant $C \le 0.00489$ under $2^{C\cdot S/\sqrt{\log_2 S}}$ to approach $2^{85.3}$---more than $4{,}100\times$ smaller than the SNF-optimal constant $20.189$---confirming that wire-count BTN contraction does not threaten deployed $256$-bit prime-field curves.
 
 \paragraph{Machine verification and provenance.}
 The ancillary files verify the exact subclaims stated below:
@@ -503,6 +507,33 @@ IACR Cryptology ePrint Archive, Report 2026/3020, November 2026.
 R.~Impagliazzo, R.~Paturi, and F.~Zane,
 \emph{Which problems have strongly exponential complexity?},
 J.\ Comput.\ Syst.\ Sci.\ 63 (2001), 512--530.
+
+\bibitem{Bulgaru26CSB}
+C.~Bulgaru,
+\emph{SNF-Optimal Two-Sided Cauchy--Schur Contraction, Active-Coordinate Bernstein Packing, and Flat-Plateau Arithmetic Tensor Networks},
+preprint, November 2026,
+\url{https://github.com/crisb420/math/tree/main/papers/2026-11-cauchy-schur-bernstein-contraction}.
+
+\bibitem{Brito26}
+C.~Stein~Brito,
+\emph{The partition exponent in the graded pieces of the Claude 3-SAT algorithm is optimal for pieces of that shape},
+preprint, hexagon:2610.00692v1, October 2026,
+\url{https://hexagonmath.org/pdf/2610.00692v1}.
+
+\bibitem{ErdosOdlyzko79}
+P.~Erd\H{o}s and A.~M.~Odlyzko,
+\emph{On the density of odd integers of the form $(p-1)2^{-n}$ and related questions},
+J.\ Number Theory 11 (1979), 257--263.
+
+\bibitem{FGHR14}
+J.-C.~Faug\`ere, P.~Gaudry, L.~Huot, and G.~Renault,
+\emph{Using symmetries in the index calculus for elliptic curves discrete logarithm},
+J.\ Cryptology 27 (2014), 595--635.
+
+\bibitem{FHJRV14}
+J.-C.~Faug\`ere, L.~Huot, A.~Joux, G.~Renault, and V.~Vitse,
+\emph{Symmetrized summation polynomials: using small order subgroups to speed up elliptic curve index calculus},
+in \emph{Advances in Cryptology -- EUROCRYPT 2014}, LNCS 8441 (2014), 40--57.
 
 \end{thebibliography}
 
