@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Exact Swap-Cut Cost in Every Characteristic, Exact f_5^(K)(4) = 7, f_5^(K)(5) >= 6, Border-Rank Separation, D_K(5) > 19.944, and Exact Codimensions 11 and 14 of the Secant Bad Loci"
+title: "Exact Swap-Cut Cost in Every Characteristic, D_K(5) > 20 (char K != 7), Exact f_bar_5^(K)(4) = 5 < 7 = f_5^(K)(4), Universal D_K(N) >= 5N - 10, and Exact Codimensions 11 and 14 of the Secant Bad Loci"
 authors:
   - family-names: "Bulgaru"
     given-names: "Cristian"
-date-released: 2026-12-07
-version: "10.0"
+date-released: 2026-12-08
+version: "11.0"
 url: "https://github.com/crisb420/math/tree/main/papers/2026-12-swap-cuts-secant-schubert"
 license: MIT

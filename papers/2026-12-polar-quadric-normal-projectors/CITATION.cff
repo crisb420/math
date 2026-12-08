@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Exact Complex Orthogonal Ranks (Through Seven Ovoid Holes), Complete Rank-3 Branch-2 Elimination, Deletion Robustness, and Fano Degeneracy of Binary Polar Quadrics"
+title: "Exact Complex Orthogonal Ranks (Through Seven Ovoid Holes), Complete Elimination of Normal Rank 3 (4 <= r <= 9), Deletion Robustness, and Fano Degeneracy of Binary Polar Quadrics"
 authors:
   - family-names: "Bulgaru"
     given-names: "Cristian"
-date-released: 2026-12-07
-version: "14.0"
+date-released: 2026-12-08
+version: "15.0"
 url: "https://github.com/crisb420/math/tree/main/papers/2026-12-polar-quadric-normal-projectors"
 license: MIT
